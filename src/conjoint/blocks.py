@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .cases import case1, case2, case3, evaluate_lineup, hulu_willing, joint
+from .cases import case1, case2, case3, evaluate_lineup, hulu_placement, hulu_willing, joint
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
 from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
                      THRESHOLD_ALT)
@@ -126,15 +126,17 @@ def block_c(st):
                                                                "annual": (0, 1, 1, C["c2b"].p_annual)})})
     C["c3"], C["c3b"] = case3(E)
     C["jg"], C["jb"] = jg, jb = joint(E)
+    C["hulu_placement"] = hulu_placement(jg)
     c1b = C["c1b"]
     obo = (c1b.p_ads, c1b.p_premium, C["c2b"].discount, min(C["c3b"].upcharge, PMAX - c1b.p_premium))
     C["obo_revenue"], _ = evaluate_lineup(E, *obo)
-    j_best_revenue, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge)
+    j_best_revenue, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge,
+                                                    hulu_on_ads=bool(jb.hulu_on_ads))
     C["jvo"] = pd.DataFrame([
-        dict(version="one-by-one optima", p_ads=obo[0], p_premium=obo[1], annual_discount=obo[2],
+        dict(version="one-by-one optima", hulu_on_ads=False, p_ads=obo[0], p_premium=obo[1], annual_discount=obo[2],
              bundle_upcharge=obo[3], revenue=C["obo_revenue"]),
-        dict(version="joint optimum", p_ads=jb.p_ads, p_premium=jb.p_premium, annual_discount=jb.annual_discount,
-             bundle_upcharge=jb.bundle_upcharge, revenue=j_best_revenue)])
+        dict(version="joint optimum", hulu_on_ads=bool(jb.hulu_on_ads), p_ads=jb.p_ads, p_premium=jb.p_premium,
+             annual_discount=jb.annual_discount, bundle_upcharge=jb.bundle_upcharge, revenue=j_best_revenue)])
     C["ad_stress"] = ad_revenue_stress_test(st)
     if "segment" in ok:
         C.update(segments_by_case(st, C))
@@ -154,7 +156,7 @@ def ad_revenue_stress_test(st, ad_rev_per_hour=(0.0, 0.12, 0.24, 0.45)):
             rows.append({"ad_revenue_per_viewing_hour": v,
                          "median_ad_revenue_per_month_if_on_ads": float(np.median(E.ad)),
                          "case1_p_ads": c1b.p_ads, "case1_p_premium": c1b.p_premium, "case1_revenue": c1b.revenue_both,
-                         "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
+                         "joint_hulu_on_ads": bool(jb.hulu_on_ads), "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
                          "joint_annual_discount": jb.annual_discount, "joint_bundle_upcharge": jb.bundle_upcharge,
                          "joint_revenue": jb.revenue, "joint_share_ads": jb["share_Ads monthly"]})
     finally:
@@ -194,13 +196,13 @@ def threshold_sensitivity(st, C):
     return pd.DataFrame({
         "result": ["Case 1 best P_ads", "Case 1 best P_premium", "Case 1 revenue (both plans)",
                    "Case 2 best discount", "Case 2 net revenue gain",
-                   "Joint P_ads", "Joint P_premium", "Joint annual discount", "Joint bundle upcharge", "Joint revenue",
+                   "Joint Hulu also on ads", "Joint P_ads", "Joint P_premium", "Joint annual discount", "Joint bundle upcharge", "Joint revenue",
                    "Joint share subscribing"],
         f"threshold_{THRESHOLD}": [c1b.p_ads, c1b.p_premium, c1b.revenue_both, c2b.discount, c2b.net,
-                                   jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge, jb.revenue,
+                                   bool(jb.hulu_on_ads), jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge, jb.revenue,
                                    1 - jb.share_none],
         f"threshold_{THRESHOLD_ALT}": [c1b70.p_ads, c1b70.p_premium, c1b70.revenue_both, c2b70.discount, c2b70.net,
-                                       jb70.p_ads, jb70.p_premium, jb70.annual_discount, jb70.bundle_upcharge,
+                                       bool(jb70.hulu_on_ads), jb70.p_ads, jb70.p_premium, jb70.annual_discount, jb70.bundle_upcharge,
                                        jb70.revenue, 1 - jb70.share_none]})
 
 

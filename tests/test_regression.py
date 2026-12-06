@@ -37,7 +37,7 @@ def key_results():
         "case1_p_ads": c1b.p_ads, "case1_p_premium": c1b.p_premium, "case1_revenue": c1b.revenue_both,
         "case2_discount": c2b.discount, "case2_net": c2b.net,
         "case3_upcharge": c3b.upcharge, "case3_revenue": c3b.revenue_per_100_month,
-        "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
+        "joint_hulu_on_ads": float(jb.hulu_on_ads), "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
         "joint_discount": jb.annual_discount, "joint_upcharge": jb.bundle_upcharge, "joint_revenue": jb.revenue,
         "one_by_one_revenue": C["obo_revenue"],
         "n_segments": int(B["profile"]["segment"].nunique()),

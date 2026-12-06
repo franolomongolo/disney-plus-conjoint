@@ -23,7 +23,8 @@ README = [
     ("case2_annual_grid", "Block C case 2: net revenue gain per annual discount, split into new subscribers / switchers"),
     ("case2_people", "Block C case 2 at the best discount: months a year, liking for annual and choice per person"),
     ("case3_hulu_revenue", "Block C case 3: people willing to pay each Hulu upcharge and monthly revenue per 100"),
-    ("joint_top", "Block C case 4: top 25 line-ups (all prices at once) with plan shares"),
+    ("joint_top", "Block C case 4: top 25 line-ups (all prices + Hulu placement at once) with plan shares"),
+    ("hulu_placement", "Block C case 4: best line-up with Hulu only on premium vs Hulu on premium and on ads"),
     ("revenue_stress_test", "Block C: recommended prices and revenue if an ad viewing hour is worth $0 / 0.12 / 0.24 / 0.45"),
     ("joint_vs_one_by_one", "Block C case 4: joint best vs plugging the one-by-one optima into the same line-up"),
     ("seg_x_case", "Block C: who is acquired / downgrades (case 1), takes annual (case 2), pays the Hulu upcharge (case 3)"),
@@ -70,7 +71,7 @@ def main(path=DATA_FILE):
         "seg_members": B["members"], "seg_partworths": B["seg_pw"], "seg_profile": B["profile"],
         # Block C
         "case1_ads_grid": C["c1"], "case2_annual_grid": C["c2"], "case2_people": C["c2_people"],
-        "case3_hulu_revenue": C["c3"], "joint_top": C["jg"].head(25), "revenue_stress_test": C["ad_stress"], "joint_vs_one_by_one": C["jvo"],
+        "case3_hulu_revenue": C["c3"], "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "revenue_stress_test": C["ad_stress"], "joint_vs_one_by_one": C["jvo"],
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
         # Block D
         "check_d1_price_sanity": D["d1"], "check_d1_people": D["d1_people"], "check_d2_annual": D["d2"],
@@ -107,7 +108,7 @@ def main(path=DATA_FILE):
         f"${c2b.from_new_subscribers:,.0f} of it from new subscribers",
         f"- Case 3 (Hulu, revenue only): best upcharge +${c3b.upcharge:.2f} (bundle ${c3b.bundle_price:.2f}), "
         f"{int(c3b.n_willing)} willing -> ${c3b.revenue_per_100_month:,.0f}/month per 100",
-        f"- Case 4 (joint): ads ${jb.p_ads:.2f} · premium ${jb.p_premium:.2f} · annual -{jb.annual_discount:.0%} · "
+        f"- Case 4 (joint): Hulu {'on premium and ads' if jb.hulu_on_ads else 'only on premium'} · ads ${jb.p_ads:.2f} · premium ${jb.p_premium:.2f} · annual -{jb.annual_discount:.0%} · "
         f"bundle +${jb.bundle_upcharge:.2f} -> ${jb.revenue:,.0f}/yr per 100 "
         f"(one-by-one optima in the same line-up: ${C['obo_revenue']:,.0f})", "",
         "## D. Checks",
@@ -119,8 +120,8 @@ def main(path=DATA_FILE):
         (f"- D4 current subscribers ({len(d4)}): plan today {d4['plan_match'].mean():.0%} match · "
          f"+$2 reaction {d4['plus2_match'].mean():.0%} match") if len(d4) else
         "- D4: no current subscriber with a plan the conjoint covers",
-        f"- D5 threshold 70: joint premium ${d5.iloc[6, 0]:.2f} -> ${d5.iloc[6, 1]:.2f}, "
-        f"revenue ${d5.iloc[9, 0]:,.0f} -> ${d5.iloc[9, 1]:,.0f}",
+        f"- D5 threshold 70: joint premium ${d5.loc['Joint P_premium'].iloc[0]:.2f} -> ${d5.loc['Joint P_premium'].iloc[1]:.2f}, "
+        f"revenue ${d5.loc['Joint revenue'].iloc[0]:,.0f} -> ${d5.loc['Joint revenue'].iloc[1]:,.0f}",
         "", "All tables: outputs/results.xlsx (see README sheet).",
     ]
     (OUTPUTS / "summary.md").write_text("\n".join(lines), encoding="utf-8")

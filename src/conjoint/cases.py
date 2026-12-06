@@ -79,32 +79,49 @@ def case3(E, base=WTP_FROM, step=STEP_CASE):
 
 
 # CASE 4: full line-up, all prices at once
-def lineup(pa, pp, d, x):
-    """Plans in the joint line-up: (hulu, noads, annual, monthly price). Edit here to change it."""
-    return {"Ads monthly": (0, 0, 0, pa), "Premium monthly": (0, 1, 0, pp),
-            "Premium annual": (0, 1, 1, round(pp * (1 - d), 2)), "Bundle monthly": (1, 1, 0, round(pp + x, 2))}
+def lineup(pa, pp, d, x, hulu_on_ads=False):
+    """Plans in the joint line-up: (hulu, noads, annual, monthly price). Edit here to change it.
+    hulu_on_ads=False: Hulu only as an add-on to premium (4 plans).
+    hulu_on_ads=True: Hulu also on the ad plan, same upcharge (5 plans)."""
+    plans = {"Ads monthly": (0, 0, 0, pa), "Premium monthly": (0, 1, 0, pp),
+             "Premium annual": (0, 1, 1, round(pp * (1 - d), 2)), "Bundle monthly": (1, 1, 0, round(pp + x, 2))}
+    if hulu_on_ads:
+        plans["Bundle with ads"] = (1, 0, 0, round(pa + x, 2))
+    return plans
 
 
 def joint(E, T=THRESHOLD):
+    """Exhaustive search over the 4 prices AND the Hulu placement (premium only vs premium + ads).
+    Returns every line-up sorted by revenue and the best one."""
     rows = []
-    for pa in price_grid(PMIN, PMAX, STEP_JOINT):
-        for pp in price_grid(PMIN, PMAX, STEP_JOINT):
-            if pp <= pa:
-                continue
-            for d in DISC_JOINT:
-                if pp * (1 - d) < PMIN:
+    for hulu_on_ads in (False, True):
+        for pa in price_grid(PMIN, PMAX, STEP_JOINT):
+            for pp in price_grid(PMIN, PMAX, STEP_JOINT):
+                if pp <= pa:
                     continue
-                for x in price_grid(0, PMAX - pp, STEP_JOINT):
-                    plans = lineup(pa, pp, d, x)
-                    c = E.choose(plans, T)
-                    rows.append(dict(p_ads=pa, p_premium=pp, annual_discount=d, bundle_upcharge=x,
-                                     revenue=E.per100(E.revenue(c, plans)),
-                                     **{f"share_{k}": (c == k).mean() for k in [*plans, "none"]}))
-    g = pd.DataFrame(rows).sort_values("revenue", ascending=False).reset_index(drop=True)
+                for d in DISC_JOINT:
+                    if pp * (1 - d) < PMIN:
+                        continue
+                    for x in price_grid(0, PMAX - pp, STEP_JOINT):
+                        plans = lineup(pa, pp, d, x, hulu_on_ads)
+                        c = E.choose(plans, T)
+                        rows.append(dict(hulu_on_ads=hulu_on_ads, p_ads=pa, p_premium=pp, annual_discount=d,
+                                         bundle_upcharge=x, revenue=E.per100(E.revenue(c, plans)),
+                                         **{f"share_{k}": (c == k).mean() for k in [*plans, "none"]}))
+    g = pd.DataFrame(rows).fillna({"share_Bundle with ads": 0.0})
+    g = g.sort_values("revenue", ascending=False).reset_index(drop=True)
     return g, g.iloc[0]
 
 
-def evaluate_lineup(E, pa, pp, d, x, T=THRESHOLD):
-    plans = lineup(pa, pp, d, x)
+def hulu_placement(g):
+    """Best line-up of each Hulu placement, side by side."""
+    best = g.loc[g.groupby("hulu_on_ads")["revenue"].idxmax()].copy()
+    best.insert(0, "version", best["hulu_on_ads"].map({False: "Hulu only with premium (4 plans)",
+                                                        True: "Hulu with premium and with ads (5 plans)"}))
+    return best.sort_values("hulu_on_ads").reset_index(drop=True)
+
+
+def evaluate_lineup(E, pa, pp, d, x, T=THRESHOLD, hulu_on_ads=False):
+    plans = lineup(pa, pp, d, x, hulu_on_ads)
     c = E.choose(plans, T)
     return E.per100(E.revenue(c, plans)), c

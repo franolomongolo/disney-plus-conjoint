@@ -12,7 +12,8 @@
    - Ads monthly
    - Premium monthly
    - Premium annual
-   - Bundle
+   - Bundle (no ads)
+   - Bundle with ads
    - None (always grey)
    - Segments get their own fixed colours too.
 4. **Thin marks, light grid, labels on the data.** Write the key number on the chart itself; never put a number on every point.
@@ -59,14 +60,15 @@
 |---|---|---|---|---|---|---|
 | **C1a** | The ad tier pays off at \$11.49 + \$16.49 | Heatmap | `case1_ads_grid`: p_ads, p_premium, revenue_both | x = ad price, y = premium price, colour = revenue (one-hue scale); best cell outlined | Appendix | ⬜ |
 | **C1b** | New subscribers far outweigh downgraders | Waterfall | `case1_ads_grid`, best row | Premium only (same price) → + won (acquisition) → − price lost → + ads recovered → ads + premium | **Deck** | ⬜ |
-| **C2a** | 15% off captures almost all of the annual gain | Stacked bars per discount + net line | `case2_annual_grid` | x = discount; bars = new subscribers, switchers gaining (up), switchers losing (down); net line; 15% highlighted | **Deck** | ⬜ |
+| **C2a** | An annual plan pays at any discount from 15%: new subscribers drive the gain | Stacked bars per discount + net line | `case2_annual_grid` | x = discount; bars = new subscribers, switchers gaining (up), switchers losing (down); net line; 15% highlighted | **Deck** | ⬜ |
 | **C2b** | People who'd pay a few months still take the annual plan (survey bias) | Dot plot | `case2_people` | x = months a year; colour = choice at the best discount; break-even line at 12 × (1 − discount) | Appendix | ⬜ |
-| **C3a** | Hulu: charge a lot to a few or a little to most | Two small charts side by side (no double axis) | `case3_hulu_revenue` | Left: % willing vs upcharge. Right: revenue vs upcharge; +\$2.50 and +\$7.50 marked | **Deck** | ⬜ |
+| **C3a** | Hulu: a few would pay a lot, most only a little | Two small charts side by side (no double axis) | `case3_hulu_revenue` | Left: % willing vs upcharge. Right: revenue vs upcharge; +\$2.50 and +\$7.50 marked | **Deck** | ⬜ |
 | **C3b** | A third of people value Hulu beyond what we tested | Strip plot | `respondents`: wtp_hulu, wtp_hulu_beyond_range | One dot per respondent; chosen upcharge marked; cap at +\$8 shown | Appendix | ⬜ |
-| **C4a** | The recommended line-up | Price card (table-like graphic) | `joint_top`, first row | 4 plans: price, share of respondents; plan colours | **Deck** | ⬜ |
-| **C4b** | Pricing the plans together adds 17% | Two bars | `joint_vs_one_by_one` | One-by-one vs joint revenue per 100, labelled | **Deck** | ⬜ |
+| **C4a** | The recommended line-up | Price card (table-like graphic) | `joint_top`, first row | 5 plans: price, share of respondents; plan colours | **Deck** | ⬜ |
+| **C4e** | Offer Hulu on both tiers: +6% vs premium only | Two bars + plan-share strip under each | `hulu_placement` | Bar = revenue per 100 for each version, labelled; under it, the plan shares as one stacked strip | **Deck** | ⬜ |
+| **C4b** | Pricing the plans together adds 24% | Two bars | `joint_vs_one_by_one` | One-by-one vs joint revenue per 100, labelled | **Deck** | ⬜ |
 | **C4c** | Each segment picks its own plan | Heatmap | `seg_x_plan` | Rows = segment, columns = plan, cell = share; labels in cells | Appendix | ⬜ |
-| **C4d** | The ad price doesn't change any recommended price | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × recommended prices and revenue | Appendix | ⬜ |
+| **C4d** | The ad price only matters if ads are worth almost double | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × recommended prices and revenue | Appendix | ⬜ |
 
 ## D. Can we trust it? (notebook 07)
 
