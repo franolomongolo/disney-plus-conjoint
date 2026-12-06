@@ -5,7 +5,8 @@
 import pandas as pd
 
 from .blocks import block_a, block_b, block_c, block_d, load_study
-from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, DISNEY_HOURS_SHARE, OUTPUTS,
+from .config import (AD_MINUTES_PER_HOUR, AD_REV_PER_HOUR, ADS_PER_MINUTE, CASE2_MONTHLY, CPM, CURRENT_PRICE,
+                     DATA_FILE, OUTPUTS,
                      STEP_CASE, STEP_JOINT, THRESHOLD, THRESHOLD_ALT, WTP_FROM)
 
 README = [
@@ -23,6 +24,7 @@ README = [
     ("case2_people", "Block C case 2 at the best discount: months a year, liking for annual and choice per person"),
     ("case3_hulu_revenue", "Block C case 3: people willing to pay each Hulu upcharge and monthly revenue per 100"),
     ("joint_top", "Block C case 4: top 25 line-ups (all prices at once) with plan shares"),
+    ("revenue_stress_test", "Block C: recommended prices and revenue if an ad viewing hour is worth $0 / 0.12 / 0.24 / 0.45"),
     ("joint_vs_one_by_one", "Block C case 4: joint best vs plugging the one-by-one optima into the same line-up"),
     ("seg_x_case", "Block C: who is acquired / downgrades (case 1), takes annual (case 2), pays the Hulu upcharge (case 3)"),
     ("seg_x_plan", "Block C: share of each segment choosing each plan in the best line-up"),
@@ -40,12 +42,13 @@ README = [
 
 def assumptions_table():
     return pd.DataFrame({
-        "parameter": ["OBJECTIVE", "THRESHOLD", "THRESHOLD_ALT", "AD_REV_PER_HOUR", "DISNEY_HOURS_SHARE", "WTP_FROM",
-                      "CASE2_MONTHLY", "CURRENT_PRICE", "STEP_CASE / STEP_JOINT"],
-        "value": ["revenue (no cost data)", THRESHOLD, THRESHOLD_ALT, AD_REV_PER_HOUR, DISNEY_HOURS_SHARE, WTP_FROM,
-                  CASE2_MONTHLY, str(CURRENT_PRICE), f"{STEP_CASE} / {STEP_JOINT}"],
-        "source": ["our choice", "survey design", "check D5", "ASSUMPTION (CPM x ad load)", "ASSUMPTION (Nielsen)",
-                   "reference price (WTP and case 3)", "reference price", "ASSUMPTION placeholders", "grid resolution"]})
+        "parameter": ["OBJECTIVE", "THRESHOLD", "THRESHOLD_ALT", "AD_MINUTES_PER_HOUR", "ADS_PER_MINUTE", "CPM",
+                      "AD_REV_PER_HOUR (derived)", "WTP_FROM", "CASE2_MONTHLY", "CURRENT_PRICE", "STEP_CASE / STEP_JOINT"],
+        "value": ["revenue (no cost data)", THRESHOLD, THRESHOLD_ALT, AD_MINUTES_PER_HOUR, ADS_PER_MINUTE, CPM,
+                  round(AD_REV_PER_HOUR, 3), WTP_FROM, CASE2_MONTHLY, str(CURRENT_PRICE), f"{STEP_CASE} / {STEP_JOINT}"],
+        "source": ["our choice", "survey design", "check D5", "ASSUMPTION (Disney's stated ad load)", "30-second spots",
+                   "ASSUMPTION (trade press)", "minutes x ads per minute x CPM / 1000", "reference price (WTP and case 3)",
+                   "reference price", "ASSUMPTION placeholders", "grid resolution"]})
 
 
 def main(path=DATA_FILE):
@@ -67,7 +70,7 @@ def main(path=DATA_FILE):
         "seg_members": B["members"], "seg_partworths": B["seg_pw"], "seg_profile": B["profile"],
         # Block C
         "case1_ads_grid": C["c1"], "case2_annual_grid": C["c2"], "case2_people": C["c2_people"],
-        "case3_hulu_revenue": C["c3"], "joint_top": C["jg"].head(25), "joint_vs_one_by_one": C["jvo"],
+        "case3_hulu_revenue": C["c3"], "joint_top": C["jg"].head(25), "revenue_stress_test": C["ad_stress"], "joint_vs_one_by_one": C["jvo"],
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
         # Block D
         "check_d1_price_sanity": D["d1"], "check_d1_people": D["d1_people"], "check_d2_annual": D["d2"],

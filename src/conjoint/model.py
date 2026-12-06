@@ -3,7 +3,7 @@ and importance."""
 import numpy as np
 import pandas as pd
 
-from .config import AD_REV_PER_HOUR, DISNEY_HOURS_SHARE, PMAX, PMIN, PRICE_LEVELS, TERMS, WEEKS_PER_MONTH, WTP_FROM
+from .config import AD_REV_PER_HOUR, PMAX, PMIN, PRICE_LEVELS, TERMS, WEEKS_PER_MONTH, WTP_FROM
 
 
 def design(df):
@@ -68,6 +68,6 @@ def fit_individuals(resp, long):
     ok = pw["flag"] == "ok"
     derived = add_derived(pw[ok])
     pw = pw.join(derived.drop(columns=pw.columns.intersection(derived.columns)))
-    pw["ad_rev_month"] = (pw["hours"].fillna(pw["hours"].median()) * WEEKS_PER_MONTH
-                          * DISNEY_HOURS_SHARE * AD_REV_PER_HOUR)
+    # Ad revenue per month if they're on a plan with ads: survey hours per week x weeks per month x $ per hour
+    pw["ad_revenue_per_month"] = pw["hours"].fillna(pw["hours"].median()) * WEEKS_PER_MONTH * AD_REV_PER_HOUR
     return pw

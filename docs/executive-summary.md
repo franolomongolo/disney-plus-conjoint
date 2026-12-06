@@ -5,10 +5,10 @@
 ## The answer so far
 
 1. **Price drives half of every decision, and a dollar hurts more at low prices.** Going from \$9.99 to \$13.99 costs 5 rating points per dollar; going from \$17.99 to \$21.99 costs only 2.
-2. **Launch the ad tier.** A plan with ads at \$11.49 plus a premium plan at \$16.49 brings in **17% more revenue** than premium alone. It wins 5 new subscribers for every 1 premium subscriber it moves down.
+2. **Launch the ad tier.** A plan with ads at \$11.49 plus a premium plan at \$16.49 brings in **27% more revenue** than premium alone. It wins 5 new subscribers for every 1 premium subscriber it moves down.
 3. **An annual plan adds revenue, but treat it as a best case.** 15% off already captures 93% of the gain. The gain relies on people who'd pay only a few months committing for 12, which the survey overstates.
 4. **Hulu: charge a lot to a few, or a little to most.** +\$7.50 to the 7 in 19 who love Hulu, or +\$2.50 that 12 in 19 would pay.
-5. **Set all prices together: +15% vs setting them one at a time.** Recommended line-up:
+5. **Set all prices together: +17% vs setting them one at a time.** Recommended line-up:
    - Disney+ with ads **\$11.99**
    - Disney+ no ads **\$18.99**
    - annual **25% off** (\$14.24/month)
@@ -30,23 +30,38 @@ All figures are **revenue** (subscriptions + ads), per 100 respondents. We have 
 ### The revenue formula (slide candidate)
 
 $$
-\text{Yearly revenue from a person} = \big(\underbrace{\text{monthly price of the plan they pick}}_{\text{e.g. } \$11.99} + \underbrace{\text{ad revenue per month}}_{\text{only on plans with ads}}\big) \times \underbrace{\text{months they pay}}_{\text{monthly plan: their own answer; annual plan: 12}}
+\text{Yearly revenue per person} = \text{monthly price} \times \text{months paid} \;+\; \text{ad revenue per month} \times \text{months watching}
 $$
 
-- **Months they pay.** On a monthly plan people come and go, so we use their own answer to *"how many months a year would you pay for a service like Disney+?"*. On the annual plan they are locked in: always 12.
-- **Ad revenue per month** = weekly hours they stream × 4.33 weeks × 50% of that time on Disney+ × \$0.12 of ad revenue per hour.
-- **Didn't subscribe** → \$0.
-- We add it up over all respondents and scale to **per 100 respondents**.
+$$
+\text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks} \times \underbrace{\$0.24 \text{ per viewing hour}}_{\text{4 ad minutes} \,\times\, \text{2 ads per minute} \,\times\, \$30 \text{ CPM} \,/\, 1{,}000}
+$$
+
+| Piece | Where it comes from |
+|---|---|
+| **Monthly price** | The plan the person picks in the simulator. Picks nothing → \$0 |
+| **Months watching** | **Survey:** *"If you subscribed month to month, how many months a year would you keep paying?"* |
+| **Months paid** | Monthly plan: same as months watching. Annual plan: **12**, because they're locked in even in months they don't watch |
+| **Weekly viewing hours** | **Survey:** weekly hours on *the streaming service you watch the most*. Asked that way so people without Disney+ can answer too; we read it as the hours they'd watch Disney+ if they subscribed |
+| **\$0.24 per viewing hour** | The only outside number: 4 minutes of ads per hour (Disney's stated ad load), 30-second ads, \$30 per 1,000 ad views (trade press) |
+
+Ads only count on plans with ads, and only in months the person watches. We add everyone up and scale to **per 100 respondents**.
 
 **Example: one respondent who streams 7 hours a week and would pay 4 months a year**
 
-| What we offer them | What they'd pay in a year |
+| What they pick | What Disney gets in a year |
 |---|---|
-| Plan with ads at \$11.99 | (\$11.99 + 7 × 4.33 × 0.5 × \$0.12 = \$1.82 of ads) × 4 months = **\$55** |
-| Annual plan at \$14.24/month | \$14.24 × 12 months = **\$171** |
+| Ad plan at \$11.99 | \$11.99 × 4 months + (7 h × 4.33 × \$0.24 = \$7.27 of ads) × 4 months = **\$77** |
+| Annual plan at \$14.24/month (no ads) | \$14.24 × 12 months = **\$171** |
 | Nothing they'd rate 50+ | **\$0** |
 
-Locking someone like this into 12 months triples what they pay. That is why the annual plan looks so good, and why the survey bias matters (case 2).
+Locking someone like this into 12 months more than doubles what they pay. That is why the annual plan looks so good, and why the survey bias matters (case 2).
+
+**We stress-tested the formula:**
+- **Rebuilt by hand.** We recomputed it person by person from the raw survey answers, and it matches the model to the cent.
+- **Units add up:** hours per week → per month → \$ per month → \$ per year.
+- **Edge cases behave:** someone who streams 0 hours brings \$0 of ads; annual subscribers pay 12 months but only see ads while they watch.
+- **The ad price doesn't change any recommended price.** With ads worth \$0, \$0.12, \$0.24 or \$0.45 per hour, every price stays the same; only total revenue moves, by ±4%.
 
 ---
 
@@ -96,9 +111,9 @@ We put each person in the group of the attribute that matters most to them.
 
 ### 1. Should Disney+ offer a cheaper plan with ads?
 
-**Yes.** Best pair: ads **\$11.49** + premium **\$16.49** → **\$7,570** a year per 100 respondents, vs \$6,495 with premium alone (best at \$12.99). **+17%.**
+**Yes.** Best pair: ads **\$11.49** + premium **\$16.49** → **\$8,222** a year per 100 respondents, vs \$6,495 with premium alone (best at \$12.99). **+27%.**
 
-- Gain from **new subscribers** (5 people, all price-first: +\$3,314) far outweighs the loss from the **1 subscriber who downgrades** (−\$132 of price, +\$48 back in ads).
+- Gain from **new subscribers** (5 people, all price-first: +\$3,823) far outweighs the loss from the **1 subscriber who downgrades** (−\$132 of price, +\$191 back in ads).
 - Bonus: once price-sensitive customers have a cheaper option, premium can be priced **higher** (\$16.49 vs \$12.99).
 
 ### 2. Should Disney+ offer an annual plan, and at what discount?
@@ -155,7 +170,7 @@ The model's maximum is at 37.5% off (+\$5,252), but the curve is almost flat fro
 | Disney+ & Hulu | **\$19.99** (+\$1) | 21% (Hulu fan, some price-first) |
 | Don't subscribe | | 26% |
 
-- **\$11,602** a year per 100 respondents. Plugging cases 1-3's prices into the same four-plan menu gives \$10,093. **Pricing the plans together: +15%.**
+- **\$11,963** a year per 100 respondents. Plugging cases 1-3's prices into the same four-plan menu gives \$10,241. **Pricing the plans together: +17%.**
 - **Why:** each case on its own ignores the other plans. For example, case 2 assumed there was no ad plan. With all four on sale, plans steal customers from each other, and the prices have to account for that.
 - **No-ads monthly is mainly an anchor:** few buy it, but it makes the annual plan and the bundle look like a deal.
 - **Hulu goes in almost free (+\$1):** in a full line-up its job is to win and keep subscribers.
@@ -169,7 +184,7 @@ The model's maximum is at 37.5% off (+\$5,252), but the curve is almost flat fro
 | | **D2.** Do people who'd pay 1-3 months still take a 12-month plan? | 3 of 5 do | ⚠ Survey bias: case 2 is a best case |
 | Does the model predict? | **D3.** Hide one card, predict it from the other 15 | Off by 14.5 points on average vs 23.2 for a naive guess; 82% correct on subscribe / not | ✅ |
 | | **D4.** Does it predict what current subscribers said they'd do if their price went up \$2? | 2 of 2 correct (only 2 subscribers so far). Those who'd keep their plan care least about price | ✅ (tiny sample) |
-| Do the results hold? | **D5.** Raise the "would subscribe" bar from 50 to 70 | Prices drop: line-up no-ads \$18.99 → \$11.99, ads \$11.99 → \$9.99; revenue −33% | ⚠ Our prices are the top of the range |
+| Do the results hold? | **D5.** Raise the "would subscribe" bar from 50 to 70 | Prices drop: line-up no-ads \$18.99 → \$11.99, ads \$11.99 → \$9.99; revenue −34% | ⚠ Our prices are the top of the range |
 
 ### Most of what looks off traces back to the survey
 
@@ -191,7 +206,7 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 ## Assumptions to state upfront
 
 - **Revenue, not profit**: we have no cost data (cost per subscriber, Hulu content cost).
-- **Ad revenue**: \$0.12 per hour watched (4 ads per hour at a \$30 CPM), and 50% of streaming time on Disney+.
+- **Ad revenue**: \$0.24 per hour watched (4 minutes of ads per hour, 30-second ads, \$30 CPM). Viewing hours and months come from the survey. Stress-tested: it doesn't change any recommended price.
 - **Sample**: mostly Ross students, more price-sensitive than the average subscriber. We report **shares** and **per 100 respondents**, not \$ millions.
 - **Today's Disney+ prices** are placeholders until we check the price list.
 

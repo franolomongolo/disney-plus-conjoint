@@ -25,8 +25,9 @@ WTP_FROM = CFG["survey"]["wtp_from"]
 TERMS = ["hulu", "noads", "annual"] + [f"p{p:.2f}" for p in PRICE_LEVELS[:-1]]
 
 # Ad revenue (assumptions). No costs: the analysis maximises revenue.
-AD_REV_PER_HOUR = CFG["ad_revenue"]["ad_rev_per_hour"]
-DISNEY_HOURS_SHARE = CFG["ad_revenue"]["disney_hours_share"]
+_ad = CFG["ad_revenue"]
+AD_MINUTES_PER_HOUR, ADS_PER_MINUTE, CPM = _ad["ad_minutes_per_hour"], _ad["ads_per_minute"], _ad["cpm"]
+AD_REV_PER_HOUR = AD_MINUTES_PER_HOUR * ADS_PER_MINUTE * CPM / 1000     # $ of ads per viewing hour
 
 # Today's prices, keyed by (hulu, noads)
 _cp = CFG["current_prices"]

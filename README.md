@@ -15,10 +15,10 @@ Disney+ sells plans that differ on four things: **content** (Disney+ alone or wi
 3. **Market simulator.** Show every respondent a line-up of plans. Each person picks the plan they rate highest, if that rating is at least 50. Then add up the revenue (we have no cost data, so every case maximises revenue):
 
 $$
-\text{Revenue} = \sum_{i} \Big( P_{\text{plan}(i)} + \text{ad revenue}_i \cdot \mathbb{1}[\text{ads}] \Big) \times \text{months paid}_i
+\text{Yearly revenue per person} = \text{monthly price} \times \text{months paid} + \text{ad revenue per month} \times \text{months watching}
 $$
 
-   Months paid are the person's own stated months per year on a monthly plan, and 12 on the annual plan.
+   Months watching and weekly viewing hours come from the survey. Months paid = months watching on a monthly plan, 12 on the annual plan. Ad revenue per month = weekly viewing hours × 4.33 × \$0.24 per viewing hour (4 ad minutes × 2 ads × \$30 CPM / 1,000).
 4. **Search for the best prices**, first one decision at a time and then all prices together.
 
 ## The analysis in four blocks
@@ -78,7 +78,7 @@ To explore the analysis interactively, open any notebook in Jupyter or VS Code. 
 
 ## Assumptions and caveats
 
-- **Revenue, not profit.** We have no cost data (cost per subscriber, Hulu's content cost, cannibalised Hulu subscribers), so every case maximises revenue. Ad revenue per viewing hour is an assumption in `config.toml`.
+- **Revenue, not profit.** We have no cost data (cost per subscriber, Hulu's content cost, cannibalised Hulu subscribers), so every case maximises revenue. The price of an ad viewing hour is the only outside number (in `config.toml`); the stress test in notebook 03 shows it doesn't change any recommended price.
 - **The annual plan is an upper bound.** The survey showed the 12-month plan as a monthly price, so some people may have rated it as if they could still cancel. Check D2 measures how much this matters.
 - **Small sample.** With about 20 respondents, segments of 1-2 people are illustrations, not segments, and single respondents move results.
 - **Stated intent.** People overstate whether they'd subscribe; check D5 (bar at 70 instead of 50) shows prices would be lower, so read ours as the top of the range.

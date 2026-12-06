@@ -13,6 +13,7 @@
 | 6 Dec | Order of the story: **A** basic read → **B** segments → **C** business cases → **D** checks | First what customers value and who they are, then the pricing decisions built on both |
 | 6 Dec | **Segments by top attribute** instead of k-means | With ~20 answers k-means only isolated 3 outliers. "You're in the price group because price drives most of your choice" is easier to explain and gives the same insight |
 | 6 Dec | **Each person's own price curve everywhere**, never one "points per dollar" for the whole range | A dollar costs 5 points between \$9.99 and \$13.99 but only 2 between \$17.99 and \$21.99. One slope gets every step wrong. The simulator already followed the curve; now WTP and the Hulu case do too. Bonus: no respondent is left out of WTP any more |
+| 6 Dec | **Revenue formula built on the survey data and stress-tested** | Viewing hours and months come straight from the survey (no assumed 50% Disney+ share); the ad price per hour was corrected (4 ad minutes = 8 ads → \$0.24/hour); every variable is named in plain English. Rebuilt by hand: matches to the cent |
 | 6 Dec | **Revenue only, in every case** (subscriptions + ads) | We have no cost data: not the cost per subscriber, not Hulu's content cost, not cannibalised Hulu subscribers. The \$2/month cost we had was our own guess |
 | 6 Dec | **Hulu case = revenue from reservation prices** | Same reason: no Hulu cost or cannibalisation data |
 | 6 Dec | **Annual plan: recommend the smallest discount that captures the gain** and show where the gain comes from | The revenue curve is flat from 15% to 40%; deeper discounts depend more on the survey bias |
@@ -48,8 +49,8 @@
 - **Base plan:** D+ only, with ads, monthly, \$21.99.
 - **Balanced design.** Each price appears on 4 cards, always with the same mix of the other attributes (2 with Hulu, 2 without; 2 with ads, 2 without; 2 annual, 2 monthly). This is what lets us read the price effect like for like (§3).
 - **Profile questions used:**
-  - **months a year** they'd pay for a Disney+-like service ($M_i$)
-  - **weekly hours** on their most-watched service ($h_i$)
+  - **months a year** they'd keep paying for a Disney+-like service, month to month ("months watching")
+  - **weekly viewing hours** on the streaming service they watch the most (asked to everyone, including people without Disney+)
   - reaction to **+\$2**
   - student · kids under 13 · Disney+ status and current plan
 - **Questions in the form with no answers in the export** (checked 6 Dec): months actually subscribed last year, weekly hours on Disney+/Hulu, other streaming services paid. The code falls back to the stated months and the most-watched-service hours. Worth checking that the form is saving them.
@@ -140,28 +141,59 @@ where $\mathcal{L}$ is the line-up of plans on offer.
 
 ### Step 5. Revenue (yearly, per respondent, so all cases add up)
 
+**Built on what we asked in the survey**, plus one market number (what an ad viewing hour is worth):
+
 $$
-\text{Rev}_i = \big(P_p + A_i \cdot \mathbb{1}[\text{plan has ads}]\big) \times T_i,
-\qquad
-T_i =
-\begin{cases}
-M_i & \text{monthly plan: the months they said they'd pay} \\
-12 & \text{annual plan: locked in}
-\end{cases}
+\text{Yearly revenue per person} = \text{monthly price of their plan} \times \text{months paid} \;+\; \text{ad revenue per month} \times \text{months watching}
 $$
 
 $$
-A_i = h_i \times 4.33 \times s \times r \quad \text{(ad revenue per month)}
-\qquad\qquad
-\text{Revenue per 100} = \frac{100}{N} \sum_{i=1}^{N} \text{Rev}_i
+\text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks per month} \times \underbrace{\text{ad minutes per hour} \times \text{ads per minute} \times \frac{\text{CPM}}{1{,}000}}_{\text{ad revenue per viewing hour} \;=\; 4 \times 2 \times \$30 / 1{,}000 \;=\; \$0.24}
 $$
 
-- $P_p$ = monthly price of the chosen plan. No subscription → $\text{Rev}_i = 0$.
-- $h_i$ = weekly hours streamed · $4.33$ = weeks per month · $s$ = share of those hours on Disney+ (50%) · $r$ = ad revenue per hour (\$0.12).
-- **Example:** someone streaming 7 h/week who'd pay 4 months a year brings in:
-  - (\$11.99 + \$1.82 of ads) × 4 = \$55 on the ad plan
-  - \$14.24 × 12 = \$171 on a 25%-off annual plan
-- **No costs:** we have no data on them, so every case maximises revenue.
+$$
+\text{Revenue per 100 respondents} = \frac{100}{\text{number of respondents}} \times \sum_{\text{respondents}} \text{yearly revenue per person}
+$$
+
+| Term | Where it comes from |
+|---|---|
+| **Monthly price of their plan** | The plan the person picks in the simulation (choice rule). Nothing picked → \$0 |
+| **Months watching** | Survey: *"If you subscribed month to month, how many months a year would you keep paying?"* |
+| **Months paid** | Monthly plan: the same as months watching. Annual plan: 12, because they're locked in even in months they don't watch |
+| **Ad revenue per month** | Only on plans with ads, and only in months they watch |
+| **Weekly viewing hours** | Survey: weekly hours on *the streaming service you watch the most*. Asked that way on purpose so it also covers people without Disney+; we take it as the hours they'd watch Disney+ if they subscribed. Answer bands → midpoints (e.g. "5-9 hours" → 7) |
+| **Ad minutes per hour** | 4: Disney's stated ad load (assumption) |
+| **Ads per minute** | 2 (30-second spots) |
+| **CPM** | \$30 per 1,000 ad views (assumption, trade press) |
+
+**Example: someone who streams 7 hours a week and would pay 4 months a year**
+
+| Plan they pick | Yearly revenue |
+|---|---|
+| Ad plan at \$11.99 | \$11.99 × 4 + (7 × 4.33 × \$0.24 = \$7.27 of ads) × 4 = **\$77** |
+| 25%-off annual plan at \$14.24/month (no ads) | \$14.24 × 12 = **\$171** |
+| Nothing rated 50+ | **\$0** |
+
+**No costs:** we have no data on them, so every case maximises revenue.
+
+**Stress test of the formula (6 Dec):**
+
+| Test | Result |
+|---|---|
+| **Units** | hours/week × weeks/month = hours/month; × \$ per hour = \$/month; × months = \$/year ✓ |
+| **Rebuilt by hand** from the raw survey answers for the recommended line-up, person by person | \$11,963 per 100: matches the code to the cent ✓ |
+| **Decomposition adds up** (case 1): won + price lost + ads recovered = total gain | \$3,823 − \$132 + \$191 = \$3,883 ✓ |
+| **Edge cases** | "I don't watch any streaming service" → \$0 of ads ✓. Nobody used in the analysis answered 0 months (R17, who did, is excluded) ✓. Annual plan: pays 12 months, ads only while watching ✓. "30+ hours" → 35 (nobody picked it) |
+| **Fixed: units error in the ad price** | We had counted "4 minutes of ads per hour" as 4 ads. It's 8 thirty-second ads → \$0.24 per hour, not \$0.12 |
+| **Fixed: no made-up Disney+ share** | We had multiplied hours by an assumed 50% "share on Disney+". The survey question already asks for hours on the service they watch most, so the 50% is gone |
+| **Sanity** | The median respondent would bring \$3.12 a month of ads if on an ad plan. The heaviest viewer (24.5 h/week) would bring \$25, but they are ad-averse and pick no ads |
+| **Does the ad price change the answer?** | No (table below): prices stay the same from \$0 to \$0.45 per hour; only the revenue level moves (±4%) |
+
+| Ad revenue per viewing hour | \$0 (ads earn nothing) | \$0.12 (half) | **\$0.24 (base)** | \$0.45 (7.5 ad min/hour, Ampere 2025) |
+|---|---|---|---|---|
+| Ad tier: best prices | \$11.49 / \$16.49 | \$11.49 / \$16.49 | **\$11.49 / \$16.49** | \$11.49 / \$16.49 |
+| Full line-up: best prices | \$11.99 · \$18.99 · −25% · +\$1 | same | **same** | same |
+| Full line-up: revenue per 100 / year | \$11,482 | \$11,723 | **\$11,963** | \$12,384 |
 
 ### How the best prices are found
 
@@ -239,30 +271,28 @@ Segment × business case and segment × plan come with the business cases (§6).
 ### Case 1. Ad tier
 
 $$
-\Delta\text{Revenue} = \underbrace{\text{new subs} \times (P_{\text{ads}} + A_i)}_{\text{won}} \;-\; \underbrace{\text{downgraders} \times \big(P_{\text{prem}} - P_{\text{ads}}\big)}_{\text{price lost}} \;+\; \underbrace{\text{downgraders} \times A_i}_{\text{ads recovered}}
+\Delta\text{Revenue} = \underbrace{\text{new subscribers' revenue}}_{\text{won}} \;-\; \underbrace{\text{downgraders} \times \big(\text{premium price} - \text{ad price}\big) \times \text{months}}_{\text{price lost}} \;+\; \underbrace{\text{downgraders' ad revenue}}_{\text{ads recovered}}
 $$
 
-Each term is per month, times the months each person pays.
-
 **Preliminary result.**
-- **Best pair:** ads at **\$11.49** + premium at **\$16.49** → **\$7,570** per 100 respondents a year, vs **\$6,495** selling premium only (best at \$12.99): **+17%**.
+- **Best pair:** ads at **\$11.49** + premium at **\$16.49** → **\$8,222** per 100 respondents a year, vs **\$6,495** selling premium only (best at \$12.99): **+27%**.
 - **Breakdown at the best pair:**
-  - 5 new subscribers: +\$3,314
-  - 1 downgrader: −\$132 of price, +\$48 back in ads
+  - 5 new subscribers: +\$3,823
+  - 1 downgrader: −\$132 of price, +\$191 back in ads
 - **Bonus:** the ad tier lets premium be priced higher (\$16.49 vs \$12.99), because the price-sensitive people now have somewhere to go.
 - All 5 new subscribers are price-first.
 
 ### Case 2. Annual plan
 
-For each person, with $P$ = \$17.99:
+For each person (no ads on either plan, so the revenue formula is just price × months paid):
 
 $$
-\text{gain}_i = \underbrace{P(1-d) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{P \times M_i}_{\text{before (0 if not subscribed)}}
+\text{gain per person} = \underbrace{\$17.99 \times (1 - \text{discount}) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{\$17.99 \times \text{months they'd pay monthly}}_{\text{before (0 if not subscribed)}}
 $$
 
 The gain comes from three groups:
 - **new subscribers:** didn't subscribe monthly, take the annual
-- **switchers who pay more:** paid fewer than $12(1-d)$ months before
+- **switchers who pay more:** paid fewer than 12 × (1 − discount) months before
 - **switchers who pay less:** 12-month payers who now get the discount
 
 **Preliminary result.**
@@ -289,8 +319,10 @@ The gain comes from three groups:
 A person pays $+x$ for Hulu if Hulu adds at least as many points as they lose going from \$13.99 to \$13.99 + $x$ on their own price curve (their **reservation price**). Equivalently, they rate D+ & Hulu at \$13.99 + $x$ at least as high as D+ alone at \$13.99:
 
 $$
-\text{Revenue}(x) = x \times \#\big\{i : \beta_{i,\text{Hulu}} \ge f_i(\$13.99) - f_i(\$13.99 + x)\big\}, \qquad x \le \$21.99 - \$13.99
+\text{Hulu revenue per month} = \text{Hulu upcharge} \times \text{people for whom}\;\big(\text{points Hulu adds} \ge \text{points lost going from \$13.99 to \$13.99 + upcharge}\big)
 $$
+
+The upcharge goes up to \$8, so the bundle stays within \$21.99.
 
 **Revenue, not profit**: we have no data on what Hulu costs Disney or on standalone Hulu subscribers the bundle would cannibalise.
 
@@ -330,7 +362,7 @@ $$
 | Bundle monthly | +\$1 → \$19.99 | 21% |
 | No subscription | | 26% |
 
-- **Joint vs one-by-one:** **\$11,602** per 100 respondents a year, vs **\$10,093** with the one-by-one prices. That's **+15% from setting prices together**: each case on its own ignores the other plans (e.g. case 2 assumed there was no ad plan).
+- **Joint vs one-by-one:** **\$11,963** per 100 respondents a year, vs **\$10,241** with the one-by-one prices. That's **+17% from setting prices together**: each case on its own ignores the other plans (e.g. case 2 assumed there was no ad plan).
 - **The premium monthly plan works mainly as an anchor:** almost nobody buys it, and it makes the annual plan and the bundle look cheap.
 - **Hulu goes in almost for free (+\$1):** in the full line-up its job is to win and keep subscribers, not to be sold on its own.
 
@@ -350,7 +382,7 @@ $$
 | | **D2. Annual consistency** | Do people who'd pay only 1-3 months still take the 12-month plan? | 3 of 5 do. Three people who say they'd pay 2-5 months a year (R04, R05, R09) take a 12-month plan → case 2 is a best case |
 | **Does the model predict?** | **D3. Holdout card** | Training / test: fit on 15 cards, predict the 16th, for every card and person | Average error 14.5 points vs 23.2 for a naive guess (the person's average); 82% on the right side of 50 |
 | | **D4. Current subscribers** | At today's prices, do they get the plan they have? If their price rose \$2, does the model predict what they said? | Only 2 subscribers covered. +\$2 reaction: 2 of 2 right. Plan today: 0 of 2 (today's prices are placeholders). Direction right: those who'd keep their plan care least about price (price importance 25% vs 68% for those who'd downgrade) |
-| **Do the results hold?** | **D5. Threshold 70** | Raise the "would subscribe" bar from 50 to 70 (people overstate intent) and rerun the cases | Prices drop: line-up premium \$18.99 → \$11.99, ads \$11.99 → \$9.99, revenue −33%. **Read our prices as the top of the range** |
+| **Do the results hold?** | **D5. Threshold 70** | Raise the "would subscribe" bar from 50 to 70 (people overstate intent) and rerun the cases | Prices drop: line-up premium \$18.99 → \$11.99, ads \$11.99 → \$9.99, revenue −34%. **Read our prices as the top of the range** |
 
 $$
 \text{MAE} = \frac{1}{\#\text{predictions}} \sum_{i,j} \big|\hat{R}_{ij} - R_{ij}\big|
@@ -379,7 +411,7 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 | Price the annual plan as the real commitment ("\$183 charged today", with the monthly equivalent) | Annual bias (D2) |
 | **Incentive-aligned conjoint**: raffle a year of the plan each respondent picks | Careless answers, stated-intent bias (D5) |
 | **Choice-based conjoint**: 3 plans + "none of these" per screen, instead of 1-100 ratings | Closer to the real decision; no arbitrary 50-point threshold |
-| Ask about **behaviour**: "months you actually paid last year", and check the answers are saved | Optimistic $M_i$; three questions came back empty here |
+| Ask about **behaviour**: "months you actually paid last year", and check the answers are saved | Optimistic months; three questions came back empty here |
 | Attention check, minimum completion time, one card shown twice (retest) | Respondents flagged in D1 |
 | Bigger sample beyond Ross students | Price-sensitive sample; segments of 1-2 people |
 | Gold standard: a live **A/B price test** on the sign-up page | Everything a survey can't capture |
@@ -390,11 +422,12 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 
 **Numbers not from the survey**
 
-| What | Symbol | Value for now | Source |
+| What | | Value for now | Source |
 |---|---|---|---|
 | Objective | | **Revenue** (subscriptions + ads), no costs | No cost data |
-| Ad revenue per hour watched | $r$ | \$0.12 (4 ads per hour × \$30 CPM) | Ad-tier launch press |
-| Share of streaming hours on Disney+ | $s$ | 50% | Nielsen *The Gauge* |
+| Ad minutes per hour | | 4 | Disney's stated ad load at launch (Ampere estimates ~7.5 in 2025: stress-tested) |
+| CPM (\$ per 1,000 ad views) | | \$30 | Trade press (\$50-60 at launch, lower since) |
+| → Ad revenue per viewing hour | | \$0.24 = 4 min × 2 thirty-second ads × \$30 / 1,000 | Derived |
 | Starting price for WTP; Disney+ alone in case 3 | $P_0$ | \$13.99 | Middle of the tested range |
 | Today's price of each plan (status quo, D4) | $P^{\text{now}}$ | Placeholders | Disney+ website |
 | "Would subscribe" bar | | 50 (70 as a check) | Survey design |
@@ -406,7 +439,7 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 ## 9. Watch-outs
 
 - **Sample** = mostly Ross students, so price-sensitive. Report **%** and **per 100 respondents**, not \$ millions.
-- **$M_i$ is self-reported**, so optimistic.
+- **Months and viewing hours are self-reported**, so optimistic. Viewing hours are for the service they watch most, which may be Netflix rather than Disney+; the stress test shows this doesn't move the prices.
 - **Small n**: single respondents move results (R13 is the Hulu fan, R04 part of the annual gain).
 - **WTP is capped at the tested prices**: for features many people love (no ads, Hulu), the median is a floor, not the full value.
 - **Revenue is not profit**: a plan that wins revenue could still lose money if its costs are high (Krishna, S5, slide 52).

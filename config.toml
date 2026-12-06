@@ -22,8 +22,12 @@ wtp_from = 13.99                              # WTP = how far the price can move
 "30 hours or more" = 35
 
 [ad_revenue]                # we maximise REVENUE (subscriptions + ads): we have no cost data
-ad_rev_per_hour = 0.12      # ASSUMPTION: ad revenue per hour watched (~4 ads/hour x $30 CPM / 1000)
-disney_hours_share = 0.50   # ASSUMPTION: share of hours on the most-watched service that would be Disney+
+# Hours watched come from the survey (weekly hours on the service they watch most, asked to everyone so it
+# also covers people who don't have Disney+ today). Only the price of an ad viewing hour is assumed:
+#   ad revenue per viewing hour = ad minutes per hour x ads per minute x CPM / 1,000
+ad_minutes_per_hour = 4.0   # ASSUMPTION: Disney's stated ad load on Disney+ (Ampere estimates ~7.5 in 2025)
+ads_per_minute = 2          # 30-second spots
+cpm = 30.0                  # ASSUMPTION: $ advertisers pay per 1,000 ad views (trade press: $50-60 at launch, ~$30 later)
 
 [current_prices]            # ASSUMPTION (placeholders): today's monthly price of each Disney+ plan
 disney_ads = 9.99

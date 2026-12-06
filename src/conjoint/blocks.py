@@ -14,7 +14,7 @@ import pandas as pd
 
 from .cases import case1, case2, case3, evaluate_lineup, hulu_willing, joint
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
-from .config import (CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
+from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
                      THRESHOLD_ALT)
 from .engine import Engine, price_grid
 from .load import load
@@ -135,9 +135,31 @@ def block_c(st):
              bundle_upcharge=obo[3], revenue=C["obo_revenue"]),
         dict(version="joint optimum", p_ads=jb.p_ads, p_premium=jb.p_premium, annual_discount=jb.annual_discount,
              bundle_upcharge=jb.bundle_upcharge, revenue=j_best_revenue)])
+    C["ad_stress"] = ad_revenue_stress_test(st)
     if "segment" in ok:
         C.update(segments_by_case(st, C))
     return C
+
+
+def ad_revenue_stress_test(st, ad_rev_per_hour=(0.0, 0.12, 0.24, 0.45)):
+    """Stress test of the revenue formula: do the recommended prices move if an ad viewing hour is worth
+    $0 (ads earn nothing), half, our base ($0.24 = 4 min x 2 ads x $30 CPM) or ~2x (7.5 min of ads per hour)?"""
+    E, base = st.E, AD_REV_PER_HOUR
+    rows = []
+    try:
+        for v in ad_rev_per_hour:
+            E.ad = st.ok["ad_revenue_per_month"].to_numpy() * (v / base)
+            _, c1b, _, _ = case1(E)
+            _, jb = joint(E)
+            rows.append({"ad_revenue_per_viewing_hour": v,
+                         "median_ad_revenue_per_month_if_on_ads": float(np.median(E.ad)),
+                         "case1_p_ads": c1b.p_ads, "case1_p_premium": c1b.p_premium, "case1_revenue": c1b.revenue_both,
+                         "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
+                         "joint_annual_discount": jb.annual_discount, "joint_bundle_upcharge": jb.bundle_upcharge,
+                         "joint_revenue": jb.revenue, "joint_share_ads": jb["share_Ads monthly"]})
+    finally:
+        E.ad = st.ok["ad_revenue_per_month"].to_numpy()
+    return pd.DataFrame(rows)
 
 
 def segments_by_case(st, C):

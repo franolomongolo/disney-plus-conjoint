@@ -12,7 +12,7 @@ class Engine:
         self.a, self.bh, self.bn, self.ba = (pw[c].to_numpy() for c in ("a", "hulu", "noads", "annual"))
         self.price_pw = np.column_stack([pw["p9.99"], pw["p13.99"], pw["p17.99"], np.zeros(self.n)])
         self.M = pw["months"].fillna(pw["months"].median()).to_numpy()
-        self.ad = pw["ad_rev_month"].to_numpy()
+        self.ad = pw["ad_revenue_per_month"].to_numpy()
 
     def f_price(self, P):
         if not PMIN - 1e-6 <= P <= PMAX + 1e-6:
@@ -33,14 +33,19 @@ class Engine:
         return out
 
     def revenue(self, choice, plans):
-        """Yearly revenue per respondent: (price + ad revenue if the plan has ads) x months.
-        Monthly plans pay the months the person said they'd stay (M_i); annual plans pay 12."""
+        """Yearly revenue per respondent = price x months paid + ad revenue per month x months watching.
+
+        Months watching = the months the person said they'd keep a service like Disney+ (survey).
+        Months paid = the same on a monthly plan; 12 on an annual plan (locked in, even if they stop watching).
+        Ads only earn money while they watch. Nothing chosen = $0.
+        """
         m = np.zeros(self.n)
         for name, (h, na, an, P) in plans.items():
             sel = choice == name
-            months = 12 if an else self.M[sel]
+            months_watching = self.M[sel]
+            months_paid = 12 if an else months_watching
             ads = 0.0 if na else self.ad[sel]
-            m[sel] = (P + ads) * months
+            m[sel] = P * months_paid + ads * months_watching
         return m
 
     def per100(self, x):
