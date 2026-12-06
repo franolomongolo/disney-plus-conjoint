@@ -1,0 +1,23 @@
+{
+  "n_used": 19.0,
+  "mean_partworth_hulu": 11.190789473684212,
+  "mean_partworth_noads": 15.032894736842104,
+  "mean_importance_price": 0.4974632541430977,
+  "median_wtp_noads": 3.0540540540540566,
+  "case1_p_ads": 11.49,
+  "case1_p_premium": 16.49,
+  "case1_margin": 6496.2536842105255,
+  "case2_discount": 0.15,
+  "case2_net": 4190.210526315789,
+  "case3_upcharge": 2.5,
+  "case3_net": 2382.9473684210525,
+  "joint_p_ads": 11.99,
+  "joint_p_premium": 18.99,
+  "joint_discount": 0.25,
+  "joint_upcharge": 1.0,
+  "joint_margin": 10097.012631578946,
+  "one_by_one_margin": 9020.907368421054,
+  "segments_k": 2.0,
+  "d1_share_monotone": 0.6842105263157895,
+  "d3_mae_model": 14.518274853801167
+}
