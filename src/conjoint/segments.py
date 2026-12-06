@@ -26,6 +26,6 @@ def segments(ok, long):
     for name, ids in ok.groupby(seg)["rid"]:
         beta, r2 = ols(long[long["rid"].isin(ids)].dropna(subset=["rating"]))
         rows.append({"segment": name, "n": len(ids), "r2": r2, **dict(zip(["a"] + TERMS, beta))})
-    seg_pw, _ = add_derived(pd.DataFrame(rows))
+    seg_pw = add_derived(pd.DataFrame(rows))
     seg_pw = seg_pw.sort_values("n", ascending=False).reset_index(drop=True)
     return seg, seg_pw

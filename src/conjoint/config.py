@@ -21,13 +21,12 @@ PRICE_LEVELS = np.array(CFG["survey"]["price_levels"])
 PMIN, PMAX = PRICE_LEVELS[0], PRICE_LEVELS[-1]
 WEEKS_PER_MONTH = CFG["survey"]["weeks_per_month"]
 HOURS_MAP = CFG["survey"]["hours_map"]
+WTP_FROM = CFG["survey"]["wtp_from"]
 TERMS = ["hulu", "noads", "annual"] + [f"p{p:.2f}" for p in PRICE_LEVELS[:-1]]
 
-# Costs (assumptions)
-VAR_COST = CFG["costs"]["var_cost"]
-AD_REV_PER_HOUR = CFG["costs"]["ad_rev_per_hour"]
-DISNEY_HOURS_SHARE = CFG["costs"]["disney_hours_share"]
-HULU_COST = CFG["costs"]["hulu_cost"]
+# Ad revenue (assumptions). No costs: the analysis maximises revenue.
+AD_REV_PER_HOUR = CFG["ad_revenue"]["ad_rev_per_hour"]
+DISNEY_HOURS_SHARE = CFG["ad_revenue"]["disney_hours_share"]
 
 # Today's prices, keyed by (hulu, noads)
 _cp = CFG["current_prices"]
@@ -39,4 +38,4 @@ _o = CFG["optimization"]
 STEP_CASE, STEP_JOINT = _o["step_case"], _o["step_joint"]
 DISC_CASE = np.round(np.arange(0, _o["discount_max"] + 1e-4, _o["discount_step_case"]), 3)
 DISC_JOINT = np.round(np.arange(0, _o["discount_max"] + 1e-4, _o["discount_step_joint"]), 3)
-CASE2_MONTHLY, CASE3_BASE = _o["case2_monthly"], _o["case3_base"]
+CASE2_MONTHLY = _o["case2_monthly"]

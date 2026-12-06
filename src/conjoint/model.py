@@ -1,8 +1,9 @@
-"""Step 1-2 of the method: one OLS regression per respondent, then lambda, WTP and importance."""
+"""Step 1-2 of the method: one OLS regression per respondent, then WTP (read off each person's price curve)
+and importance."""
 import numpy as np
 import pandas as pd
 
-from .config import AD_REV_PER_HOUR, DISNEY_HOURS_SHARE, PRICE_LEVELS, TERMS, WEEKS_PER_MONTH
+from .config import AD_REV_PER_HOUR, DISNEY_HOURS_SHARE, PMAX, PMIN, PRICE_LEVELS, TERMS, WEEKS_PER_MONTH, WTP_FROM
 
 
 def design(df):
@@ -18,19 +19,36 @@ def ols(df):
     return beta, r2
 
 
+def wtp_on_curve(price_pw, beta, p0=WTP_FROM, step=0.01):
+    """Dollars a feature is worth, read off each person's own price curve (straight lines between the tested prices).
+
+    beta >= 0: how far the price can rise from p0 before the rating drops by beta points (what they'd pay for it).
+    beta <  0: how far the price must fall from p0 to win those points back (returned negative: a discount).
+    We never go outside $9.99-$21.99, so from $13.99 the answer is capped at +$8 / -$4; `beyond` marks those people.
+    """
+    up, down = np.arange(p0, PMAX + 1e-9, step), np.arange(p0, PMIN - 1e-9, -step)
+    out, beyond = np.empty(len(beta)), np.zeros(len(beta), dtype=bool)
+    for i, (f, b) in enumerate(zip(price_pw, beta)):
+        f0 = np.interp(p0, PRICE_LEVELS, f)
+        path = up if b >= 0 else down
+        moved = (f0 - np.interp(path, PRICE_LEVELS, f)) if b >= 0 else (np.interp(path, PRICE_LEVELS, f) - f0)
+        hit = np.nonzero(moved >= abs(b) - 1e-9)[0]
+        out[i] = (path[hit[0]] if len(hit) else path[-1]) - p0
+        beyond[i] = not len(hit)
+    return out, beyond
+
+
 def add_derived(pw):
-    """lambda, WTP and importance from the part-worth columns (works for people and segments)."""
+    """WTP and importance from the part-worth columns (works for people and segments)."""
     pw = pw.copy()
-    pw["lambda_pts_per_usd"] = pw["p9.99"] / (PRICE_LEVELS[-1] - PRICE_LEVELS[0])   # class method
-    price_ok = pw["lambda_pts_per_usd"] > 0.5
-    for t in ("noads", "hulu", "annual"):
-        pw[f"wtp_{t}"] = np.where(price_ok, pw[t] / pw["lambda_pts_per_usd"], np.nan)
     price_pw = pw[["p9.99", "p13.99", "p17.99"]].assign(base=0.0)
+    for t in ("noads", "hulu", "annual"):
+        pw[f"wtp_{t}"], pw[f"wtp_{t}_beyond_range"] = wtp_on_curve(price_pw.to_numpy(), pw[t].to_numpy())
     ranges = pd.DataFrame({"Price": price_pw.max(axis=1) - price_pw.min(axis=1), "Ads": pw["noads"].abs(),
                            "Hulu": pw["hulu"].abs(), "Commitment": pw["annual"].abs()})
     for c, v in ranges.div(ranges.sum(axis=1), axis=0).items():
         pw[f"imp_{c}"] = v
-    return pw, price_ok
+    return pw
 
 
 def fit_individuals(resp, long):
@@ -48,9 +66,8 @@ def fit_individuals(resp, long):
         rows.append(rec)
     pw = resp.merge(pd.DataFrame(rows), on="rid", how="left")
     ok = pw["flag"] == "ok"
-    derived, price_ok = add_derived(pw[ok])
+    derived = add_derived(pw[ok])
     pw = pw.join(derived.drop(columns=pw.columns.intersection(derived.columns)))
-    pw.loc[ok & ~price_ok.reindex(pw.index, fill_value=False), "flag"] = "ok, no $ WTP (rating does not fall with price)"
     pw["ad_rev_month"] = (pw["hours"].fillna(pw["hours"].median()) * WEEKS_PER_MONTH
                           * DISNEY_HOURS_SHARE * AD_REV_PER_HOUR)
     return pw

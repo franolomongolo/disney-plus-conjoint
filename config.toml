@@ -9,6 +9,8 @@ threshold = 50                                # rating >= 50 means "would subscr
 threshold_alt = 70                            # stricter "would subscribe" bar (check D5)
 price_levels = [9.99, 13.99, 17.99, 21.99]    # tested monthly prices; the base level is the last one
 weeks_per_month = 4.33
+wtp_from = 13.99                              # WTP = how far the price can move from here on each person's
+                                              #   own price curve; also Disney+ alone in case 3 (bundle = this + x)
 
 [survey.hours_map]                            # weekly streaming hours: answer -> midpoint
 "i don't watch any streaming service" = 0
@@ -19,12 +21,9 @@ weeks_per_month = 4.33
 "20-29 hours" = 24.5
 "30 hours or more" = 35
 
-[costs]
-var_cost = 2.00             # ASSUMPTION: variable cost per subscriber per active month ($)
+[ad_revenue]                # we maximise REVENUE (subscriptions + ads): we have no cost data
 ad_rev_per_hour = 0.12      # ASSUMPTION: ad revenue per hour watched (~4 ads/hour x $30 CPM / 1000)
 disney_hours_share = 0.50   # ASSUMPTION: share of hours on the most-watched service that would be Disney+
-hulu_cost = 0.00            # ASSUMPTION: extra Hulu cost per bundle subscriber-month (joint line-up only;
-                            #   case 3 maximises revenue because we have no Hulu cost data)
 
 [current_prices]            # ASSUMPTION (placeholders): today's monthly price of each Disney+ plan
 disney_ads = 9.99
@@ -39,4 +38,3 @@ discount_max = 0.40         # annual discount tested from 0 to this
 discount_step_case = 0.025
 discount_step_joint = 0.05
 case2_monthly = 17.99       # monthly reference price in case 2 (no ads)
-case3_base = 13.99          # Disney+ alone in case 3 (no ads); bundle = base + x, up to the top tested price

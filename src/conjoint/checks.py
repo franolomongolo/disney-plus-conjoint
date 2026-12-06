@@ -80,7 +80,7 @@ def check_current_subscribers(ok, E, T=THRESHOLD):
     """D4. Current Disney+ subscribers at today's prices:
     (a) does the conjoint give them the plan they have?
     (b) if their price went up $2, does it predict what they said (keep / cheaper plan / cancel)?
-    (c) direction: are the people who'd keep their plan the least price-sensitive?
+    (c) direction: do the people who'd keep their plan care least about price (lowest price importance)?
     """
     names = {k: f"{'D+ & Hulu' if k[0] else 'D+ only'} · {'no ads' if k[1] else 'ads'}" for k in CURRENT_PRICE}
     today = E.choose({names[k]: (k[0], k[1], 0, P) for k, P in CURRENT_PRICE.items()}, T)
@@ -100,7 +100,7 @@ def check_current_subscribers(ok, E, T=THRESHOLD):
                          plus2_match=pred == stated))
     v = pd.DataFrame(rows, columns=["rid", "current_plan", "predicted_plan_today", "plan_match",
                                     "stated_if_plus2", "predicted_if_plus2", "plus2_match"])
-    lam = (ok[~ok["price_up_reaction"].str.contains("do not subscribe", case=False, na=True)]
-           .groupby("price_up_reaction")["lambda_pts_per_usd"].agg(["count", "median"]).reset_index()
+    imp = (ok[~ok["price_up_reaction"].str.contains("do not subscribe", case=False, na=True)]
+           .groupby("price_up_reaction")["imp_Price"].agg(["count", "median"]).reset_index()
            .sort_values("median"))
-    return v, lam
+    return v, imp

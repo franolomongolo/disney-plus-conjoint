@@ -12,9 +12,9 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .cases import case1, case2, case3, evaluate_lineup, joint
+from .cases import case1, case2, case3, evaluate_lineup, hulu_willing, joint
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
-from .config import (CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, STEP_CASE, TERMS, THRESHOLD,
+from .config import (CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
                      THRESHOLD_ALT)
 from .engine import Engine, price_grid
 from .load import load
@@ -46,6 +46,23 @@ def plan_name(h, na):
 # -----------------------------------------------------------------------------
 # Block A: basic conjoint read (Krishna S5)
 # -----------------------------------------------------------------------------
+def price_curve(ok):
+    """Average price curve: points each tested price adds vs $21.99, and what a point is worth in each step.
+
+    The 16 cards are balanced: each price appears on 4 cards with the same mix of Hulu / ads / commitment,
+    so a price part-worth = (average rating of its 4 cards) - (average of the 4 cards at $21.99): like for like.
+    The average curve weights every respondent equally.
+    """
+    pts = ok[["p9.99", "p13.99", "p17.99"]].assign(**{"p21.99": 0.0})
+    curve = pd.DataFrame({"price": PRICE_LEVELS, "mean_points": pts.mean().to_numpy(),
+                          "median_points": pts.median().to_numpy()})
+    drop = -curve["mean_points"].diff().shift(-1)                  # points lost going to the next price up
+    step = pd.Series(PRICE_LEVELS).diff().shift(-1)
+    curve["points_per_usd_to_next"] = drop / step
+    curve["usd_per_point_to_next"] = step / drop
+    return curve
+
+
 def block_a(st):
     ok, long, E = st.ok, st.long, st.E
     card_means = (long[long["rid"].isin(ok["rid"])].groupby(["hulu", "noads", "annual", "price"])["rating"]
@@ -53,20 +70,26 @@ def block_a(st):
     demand = pd.DataFrame([{"price": p, **{plan_name(h, na): (E.U(h, na, 0, p) >= THRESHOLD).mean()
                                              for h in (0, 1) for na in (0, 1)}}
                            for p in price_grid(PMIN, PMAX, STEP_CASE)])
-    basic_cols = ["a"] + TERMS + [c for c in ok.columns if c.startswith(("imp_", "wtp_"))] + ["r2"]
+    basic_cols = ["a"] + TERMS + [c for c in ok.columns if c.startswith(("imp_", "wtp_"))
+                                  and not c.endswith("_beyond_range")] + ["r2"]
     basic = pd.DataFrame({
         "mean": ok[basic_cols].mean(), "median": ok[basic_cols].median(), "sd": ok[basic_cols].std(),
         "share_positive": (ok[basic_cols] > 0).mean(), "n": ok[basic_cols].notna().sum(),
-    }).rename_axis("measure").reset_index()
+    }).rename_axis("measure")
+    # WTP is capped at the tested prices: share of people whose value goes beyond (+$8 / -$4 from WTP_FROM)
+    basic["share_beyond_tested_prices"] = pd.Series(
+        {f"wtp_{t}": ok[f"wtp_{t}_beyond_range"].mean() for t in ("noads", "hulu", "annual")})
+    basic = basic.reset_index()
     # Share at today's prices (status quo, all monthly). CURRENT_PRICE is a placeholder in config.toml.
     sq_plans = {plan_name(h, na): (h, na, 0, P) for (h, na), P in CURRENT_PRICE.items()}
     sq_choice = E.choose(sq_plans)
-    sq_margin = E.margin(sq_choice, sq_plans)
+    sq_revenue = E.revenue(sq_choice, sq_plans)
     status_quo = pd.DataFrame([{"plan": k, "price": v[3] if k != "none" else np.nan,
                                 "share": (sq_choice == k).mean(),
-                                "margin_per_100": E.per100(sq_margin * (sq_choice == k))}
+                                "revenue_per_100": E.per100(sq_revenue * (sq_choice == k))}
                                for k, v in [*sq_plans.items(), ("none", None)]])
-    return dict(card_means=card_means, demand_by_price=demand, basic_partworths=basic, status_quo=status_quo)
+    return dict(card_means=card_means, demand_by_price=demand, basic_partworths=basic, status_quo=status_quo,
+                price_curve=price_curve(ok))
 
 
 # -----------------------------------------------------------------------------
@@ -101,17 +124,17 @@ def block_c(st):
     C["c2_people"] = pd.DataFrame({"rid": ok["rid"], "months": E.M, "beta_annual": ok["annual"],
                                    "choice_at_best": E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY),
                                                                "annual": (0, 1, 1, C["c2b"].p_annual)})})
-    C["c3"], C["c3b"] = case3(ok)
+    C["c3"], C["c3b"] = case3(E)
     C["jg"], C["jb"] = jg, jb = joint(E)
     c1b = C["c1b"]
     obo = (c1b.p_ads, c1b.p_premium, C["c2b"].discount, min(C["c3b"].upcharge, PMAX - c1b.p_premium))
-    C["obo_margin"], _ = evaluate_lineup(E, *obo)
-    j_best_margin, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge)
+    C["obo_revenue"], _ = evaluate_lineup(E, *obo)
+    j_best_revenue, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge)
     C["jvo"] = pd.DataFrame([
         dict(version="one-by-one optima", p_ads=obo[0], p_premium=obo[1], annual_discount=obo[2],
-             bundle_upcharge=obo[3], margin=C["obo_margin"]),
+             bundle_upcharge=obo[3], revenue=C["obo_revenue"]),
         dict(version="joint optimum", p_ads=jb.p_ads, p_premium=jb.p_premium, annual_discount=jb.annual_discount,
-             bundle_upcharge=jb.bundle_upcharge, margin=j_best_margin)])
+             bundle_upcharge=jb.bundle_upcharge, revenue=j_best_revenue)])
     if "segment" in ok:
         C.update(segments_by_case(st, C))
     return C
@@ -130,7 +153,7 @@ def segments_by_case(st, C):
         "case1_downgraded_to_ads": (c1_cb == "ads") & (c1_co == "premium"),
         "case2_takes_annual": c2_c == "annual",
         "case2_annual_but_months_lt_breakeven": (c2_c == "annual") & (E.M < 12 * (1 - c2b.discount)),
-        "case3_would_pay_hulu_upcharge": ok["wtp_hulu"] >= c3b.upcharge - 1e-9,
+        "case3_would_pay_hulu_upcharge": hulu_willing(E, c3b.upcharge),
     }).groupby("segment").sum().reset_index()
     seg_plan = pd.crosstab(ok["segment"], C["j_choice"], normalize="index").reset_index()
     return dict(seg_case=seg_case, seg_plan=seg_plan)
@@ -140,23 +163,23 @@ def segments_by_case(st, C):
 # Block D: checks
 # -----------------------------------------------------------------------------
 def threshold_sensitivity(st, C):
-    """D5. Key results with the "would subscribe" bar at 50 vs 70. (Case 3 uses WTP, not the bar.)"""
+    """D5. Key results with the "would subscribe" bar at 50 vs 70. (Case 3 compares two plans, not the bar.)"""
     E = st.E
     c1b, c2b, jb = C["c1b"], C["c2b"], C["jb"]
     _, c1b70, _, _ = case1(E, THRESHOLD_ALT)
     _, c2b70 = case2(E, THRESHOLD_ALT)
     _, jb70 = joint(E, THRESHOLD_ALT)
     return pd.DataFrame({
-        "result": ["Case 1 best P_ads", "Case 1 best P_premium", "Case 1 profit (both plans)",
-                   "Case 2 best discount", "Case 2 net gain",
-                   "Joint P_ads", "Joint P_premium", "Joint annual discount", "Joint bundle upcharge", "Joint profit",
+        "result": ["Case 1 best P_ads", "Case 1 best P_premium", "Case 1 revenue (both plans)",
+                   "Case 2 best discount", "Case 2 net revenue gain",
+                   "Joint P_ads", "Joint P_premium", "Joint annual discount", "Joint bundle upcharge", "Joint revenue",
                    "Joint share subscribing"],
-        f"threshold_{THRESHOLD}": [c1b.p_ads, c1b.p_premium, c1b.margin_both, c2b.discount, c2b.net,
-                                   jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge, jb.margin,
+        f"threshold_{THRESHOLD}": [c1b.p_ads, c1b.p_premium, c1b.revenue_both, c2b.discount, c2b.net,
+                                   jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge, jb.revenue,
                                    1 - jb.share_none],
-        f"threshold_{THRESHOLD_ALT}": [c1b70.p_ads, c1b70.p_premium, c1b70.margin_both, c2b70.discount, c2b70.net,
+        f"threshold_{THRESHOLD_ALT}": [c1b70.p_ads, c1b70.p_premium, c1b70.revenue_both, c2b70.discount, c2b70.net,
                                        jb70.p_ads, jb70.p_premium, jb70.annual_discount, jb70.bundle_upcharge,
-                                       jb70.margin, 1 - jb70.share_none]})
+                                       jb70.revenue, 1 - jb70.share_none]})
 
 
 def block_d(st, C):
@@ -165,6 +188,6 @@ def block_d(st, C):
     D["d1"], D["d1_people"] = check_price_sanity(ok)                       # D1
     D["d2"] = check_annual_consistency(E, ok, C["c2b"].discount)           # D2
     D["d3"], D["d3_people"], D["d3_predictions"] = check_holdout(ok, st.long)   # D3
-    D["d4"], D["d4_lambda"] = check_current_subscribers(ok, E)             # D4
+    D["d4"], D["d4_price_importance"] = check_current_subscribers(ok, E)   # D4
     D["d5"] = threshold_sensitivity(st, C)                                 # D5
     return D

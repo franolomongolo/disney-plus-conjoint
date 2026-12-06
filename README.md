@@ -11,11 +11,11 @@ Disney+ sells plans that differ on four things: **content** (Disney+ alone or wi
 ## What we did
 
 1. **Survey (ratings-based conjoint).** Each respondent rated 16 plan cards from 1 to 100, where 50 means "I would subscribe". The cards cover the four attributes in a balanced design, with prices of \$9.99, \$13.99, \$17.99 and \$21.99.
-2. **One regression per person** (Krishna, Session 5). It turns each person's 16 ratings into utilities: how many points Hulu, no ads, the annual plan and each price level are worth *to them*. Dividing by their price sensitivity converts utilities into **willingness to pay in dollars**.
-3. **Market simulator.** Show every respondent a line-up of plans. Each person picks the plan they rate highest, if that rating is at least 50. Then add up the profit:
+2. **One regression per person** (Krishna, Session 5). It turns each person's 16 ratings into utilities: how many points Hulu, no ads, the annual plan and each price level are worth *to them*. Each person's own **price curve** (the points each tested price is worth, joined by straight lines) converts utilities into **willingness to pay in dollars**. A dollar matters more at low prices, so we never use one "points per dollar" for the whole range.
+3. **Market simulator.** Show every respondent a line-up of plans. Each person picks the plan they rate highest, if that rating is at least 50. Then add up the revenue (we have no cost data, so every case maximises revenue):
 
 $$
-\Pi = \sum_{i} \Big( P_{\text{plan}(i)} + \text{ad revenue}_i \cdot \mathbb{1}[\text{ads}] - c - c_H \cdot \mathbb{1}[\text{Hulu}] \Big) \times \text{months paid}_i
+\text{Revenue} = \sum_{i} \Big( P_{\text{plan}(i)} + \text{ad revenue}_i \cdot \mathbb{1}[\text{ads}] \Big) \times \text{months paid}_i
 $$
 
    Months paid are the person's own stated months per year on a monthly plan, and 12 on the annual plan.
@@ -43,18 +43,19 @@ The full method, with every equation, decision, assumption and known bias, is in
 ## Repository map
 
 ```
-├── config.toml          every number we assumed (costs, ad revenue, today's prices, grids) in one place
+├── config.toml          every number we assumed (ad revenue, today's prices, grids) in one place
 ├── data/                survey responses, anonymized
-├── docs/                discovery-doc.md (full method) and executive-summary.md (plain language)
+├── docs/                discovery-doc.md (full method), executive-summary.md (plain language), figures/
 ├── notebooks/           one notebook per block: the story, tables and charts
 ├── src/conjoint/        the analysis code; every number is computed here, once
 │   ├── load.py          read the survey export, parse the 16 cards
-│   ├── model.py         one OLS per respondent: utilities, WTP, importance
-│   ├── engine.py        market simulator: utility of any plan, choice rule, margin
+│   ├── model.py         one OLS per respondent: utilities, WTP (off each price curve), importance
+│   ├── engine.py        market simulator: utility of any plan, choice rule, yearly revenue
 │   ├── segments.py      segment = attribute with the highest importance, then one pooled regression per segment
 │   ├── cases.py         business cases 1–4 (exhaustive grid search; case 3 = Hulu reservation-price revenue)
 │   ├── checks.py        checks D1–D4 (price sanity, annual consistency, holdout card, current subscribers); D5 lives in blocks.py
 │   ├── blocks.py        the four blocks as functions; the notebooks and the report call these
+│   ├── charts.py        charts for the deck (price curve → docs/figures/)
 │   └── report.py        full run → outputs/results.xlsx + outputs/summary.md
 ├── scripts/
 │   ├── run_all.py               full report in one command
@@ -77,7 +78,7 @@ To explore the analysis interactively, open any notebook in Jupyter or VS Code. 
 
 ## Assumptions and caveats
 
-- **Costs and ad revenue are assumptions** (variable cost per subscriber, ad revenue per viewing hour). They live in `config.toml`. We have no data on Hulu's cost or on cannibalised Hulu subscribers, so the Hulu case maximises revenue only.
+- **Revenue, not profit.** We have no cost data (cost per subscriber, Hulu's content cost, cannibalised Hulu subscribers), so every case maximises revenue. Ad revenue per viewing hour is an assumption in `config.toml`.
 - **The annual plan is an upper bound.** The survey showed the 12-month plan as a monthly price, so some people may have rated it as if they could still cancel. Check D2 measures how much this matters.
 - **Small sample.** With about 20 respondents, segments of 1-2 people are illustrations, not segments, and single respondents move results.
 - **Stated intent.** People overstate whether they'd subscribe; check D5 (bar at 70 instead of 50) shows prices would be lower, so read ours as the top of the range.

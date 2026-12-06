@@ -1,7 +1,8 @@
 # Discovery doc: Disney+ conjoint analysis
 
-> **Status:** working draft (last updated 6 Dec 2026). Method simplified and frozen; numbers are **preliminary** (19 usable responses) and will move as responses come in.
-> **Code:** `src/conjoint/` (one module per step), one notebook per block in `notebooks/`, every assumed number in `config.toml`. `python scripts/run_all.py` writes all tables to `outputs/results.xlsx`. Plain-language version: [executive summary](executive-summary.md). Repo guide: [README](../README.md).
+> **Status:** working draft (last updated 6 Dec 2026). The method is simplified and frozen; numbers are **preliminary** (19 usable responses) and will move as responses come in.
+> **Code:** `src/conjoint/` (one module per step), one notebook per block in `notebooks/`, every assumed number in `config.toml`. `python scripts/run_all.py` writes all tables to `outputs/results.xlsx`.
+> Plain-language version: [executive summary](executive-summary.md). Repo guide: [README](../README.md).
 
 ---
 
@@ -11,10 +12,13 @@
 |---|---|---|
 | 6 Dec | Order of the story: **A** basic read → **B** segments → **C** business cases → **D** checks | First what customers value and who they are, then the pricing decisions built on both |
 | 6 Dec | **Segments by top attribute** instead of k-means | With ~20 answers k-means only isolated 3 outliers. "You're in the price group because price drives most of your choice" is easier to explain and gives the same insight |
-| 6 Dec | **Hulu case maximises revenue from reservation prices** (no profit) | We have no data on Hulu's cost to Disney or on standalone Hulu subscribers the bundle would cannibalise. Saying so beats inventing a cost |
-| 6 Dec | **Annual plan: report one discount** and where the gain comes from | The profit curve is flat beyond the best discount; a range confused more than it helped |
+| 6 Dec | **Each person's own price curve everywhere**, never one "points per dollar" for the whole range | A dollar costs 5 points between \$9.99 and \$13.99 but only 2 between \$17.99 and \$21.99. One slope gets every step wrong. The simulator already followed the curve; now WTP and the Hulu case do too. Bonus: no respondent is left out of WTP any more |
+| 6 Dec | **Revenue only, in every case** (subscriptions + ads) | We have no cost data: not the cost per subscriber, not Hulu's content cost, not cannibalised Hulu subscribers. The \$2/month cost we had was our own guess |
+| 6 Dec | **Hulu case = revenue from reservation prices** | Same reason: no Hulu cost or cannibalisation data |
+| 6 Dec | **Annual plan: recommend the smallest discount that captures the gain** and show where the gain comes from | The revenue curve is flat from 15% to 40%; deeper discounts depend more on the survey bias |
 | 6 Dec | **Checks cut from 10 to 5** (dropped: good-price range, bootstrap, Hulu cost grid, tornado) | Keep only what the team can explain to the professor in one sentence each |
-| 6 Dec | Respondents whose rating barely moves with price (R04, R19) **count as valid** | They may simply not care about price. They are in every simulation; we only skip their dollar WTP because dividing by a near-zero price sensitivity gives nonsense |
+| 6 Dec | **Survey weaknesses explained in Block D, with a proposal for a stronger survey** | Most odd results (annual, stated intent) trace back to a low-stakes class survey |
+| 6 Dec | Respondents whose rating barely moves with price (R04, R19) **count as valid** | They may simply not care about price. With the curve method their WTP is just "beyond what we tested" |
 | 6 Dec | Fixed check D4: a subscriber on the bundle **with ads** can now "move to a cheaper plan" (Disney+ only with ads) | Before, that answer could never match |
 
 ---
@@ -23,30 +27,40 @@
 
 | # | Question | Hypothesis | Output |
 |---|---|---|---|
-| **A** | What do customers value? | Price matters most; ads and Hulu are worth a few dollars a month | Utilities, importance, WTP, demand curves, share at today's prices |
+| **A** | What do customers value? | Price matters most; ads and Hulu are worth a few dollars a month | Utilities, price curve, importance, WTP, demand curves, share at today's prices |
 | **B** | Who are our customers? | A price-driven majority plus smaller groups who pay to avoid ads or to get Hulu | Segment sizes, profiles and WTP |
 | **C1** | Ad tier vs. premium vs. no subscription | The ad tier **acquires** more than it **cannibalises** | Best ad and premium prices; who it wins |
-| **C2** | Monthly vs. annual | An annual plan locks in on-and-off subscribers without overpaying loyal ones | Best annual discount $d$; where the gain comes from |
+| **C2** | Monthly vs. annual | An annual plan locks in on-and-off subscribers without giving too much away to loyal ones | Best annual discount $d$; where the gain comes from |
 | **C3** | Hulu bundle | Hulu is worth a few dollars a month on top of Disney+ | Revenue-maximising upcharge $x$ |
 | **C4** | Full line-up | Plans steal from each other, so prices must be set **together** | Final line-up and prices; which segment picks which plan |
-| **D** | Can we trust it? | | 5 checks: data, model, results |
+| **D** | Can we trust it? | | 5 checks covering the data, the model and the results, plus how to run a stronger survey |
 
 ---
 
 ## 2. Data
 
 - **16 cards** rated **1-100**; **50 = would subscribe**. 20 responses, 19 usable (R17 gave every card the same rating).
-- Attributes: Content (D+ only / D+ & Hulu) · Ads (with / without) · Commitment (monthly / 12-month) · Price (\$9.99 / \$13.99 / \$17.99 / \$21.99). Base plan: D+ only, with ads, monthly, \$21.99.
-- Profile questions used: **months a year** they'd pay for a Disney+-like service ($M_i$) · **weekly hours** on their most-watched service ($h_i$) · reaction to **+\$2** · student · kids under 13 · Disney+ status and current plan.
-- Questions in the form with **no answers** in the export (checked 6 Dec): months actually subscribed last year, weekly hours on Disney+/Hulu, other streaming services paid. The code falls back to the stated months and the most-watched-service hours. Worth checking the form is saving them.
-- Respondents are dropped only if they rated fewer than 12 cards or gave every card the same rating.
-- The anonymised file (no timestamps) is in `data/`; the raw export stays out of git.
+- **Attributes:**
+  - Content: D+ only / D+ & Hulu
+  - Ads: with / without
+  - Commitment: monthly / 12-month
+  - Price: \$9.99 / \$13.99 / \$17.99 / \$21.99
+- **Base plan:** D+ only, with ads, monthly, \$21.99.
+- **Balanced design.** Each price appears on 4 cards, always with the same mix of the other attributes (2 with Hulu, 2 without; 2 with ads, 2 without; 2 annual, 2 monthly). This is what lets us read the price effect like for like (§3).
+- **Profile questions used:**
+  - **months a year** they'd pay for a Disney+-like service ($M_i$)
+  - **weekly hours** on their most-watched service ($h_i$)
+  - reaction to **+\$2**
+  - student · kids under 13 · Disney+ status and current plan
+- **Questions in the form with no answers in the export** (checked 6 Dec): months actually subscribed last year, weekly hours on Disney+/Hulu, other streaming services paid. The code falls back to the stated months and the most-watched-service hours. Worth checking that the form is saving them.
+- **Who is dropped:** only respondents who rated fewer than 12 cards or gave every card the same rating.
+- **Privacy:** the anonymised file (no timestamps) is in `data/`; the raw export stays out of git.
 
 ---
 
 ## 3. Method (one engine for everything)
 
-**Step 1. One regression per respondent** (Krishna, S5, slides 13-17)
+### Step 1. One regression per respondent (Krishna, S5, slides 13-17)
 
 $$
 R_{ij} = a_i + \beta_{1i}\,\text{Hulu}_j + \beta_{2i}\,\text{NoAds}_j + \beta_{3i}\,\text{Annual}_j + \beta_{4i}\,P^{9.99}_j + \beta_{5i}\,P^{13.99}_j + \beta_{6i}\,P^{17.99}_j + \varepsilon_{ij}
@@ -54,17 +68,47 @@ $$
 
 - $R_{ij}$ = rating of respondent $i$ for card $j$. Each feature is a 0/1 dummy; the base plan is all zeros.
 - Each $\beta$ = **rating points** that feature adds for **that** person, holding everything else fixed.
-- Per person, not pooled: averaging people with opposite tastes hides both (S5, slide 17).
+- We run it per person, not pooled: averaging people with opposite tastes hides both (S5, slide 17).
 
-**Step 2. Points → dollars**
+### Step 2. The price curve, and points → dollars
+
+**Person $i$'s price curve** $f_i(P)$ gives their price part-worths at the tested prices, joined by straight lines:
 
 $$
-\lambda_i = \frac{\beta_{4i}}{\$21.99 - \$9.99} = \frac{\beta_{4i}}{12} \qquad\qquad WTP_{ik} = \frac{\beta_{ik}}{\lambda_i}
+f_i(\$9.99) = \beta_{4i}, \quad f_i(\$13.99) = \beta_{5i}, \quad f_i(\$17.99) = \beta_{6i}, \quad f_i(\$21.99) = 0
 $$
 
-- $\lambda_i$ = rating points one dollar is worth to person $i$ (median ≈ 3).
-- $WTP_{ik}$ = dollars per month person $i$ would pay for feature $k$. A negative $WTP_{\text{Annual}}$ is the discount they need to commit.
-- If $\lambda_i \le 0.5$ (a \$12 price cut moves their rating less than 6 points) we don't compute their WTP. Example: R19 gives "no ads" 40 points and $\lambda = 0.42$, which would mean \$96 a month to remove ads. They stay in every simulation; only the dollar figure is skipped. The 0.5 cut-off is our choice and we state it.
+$$
+f_i(P) = (1-w)\,f_i(P_k) + w\,f_i(P_{k+1}), \qquad w = \frac{P - P_k}{P_{k+1} - P_k}, \qquad P_k \le P \le P_{k+1}
+$$
+
+**How the curve is read, like for like.** The design is balanced, so the regression's price part-worth equals a simple difference of averages (checked in the data):
+
+$$
+\beta_{4i} = \overline{R}_i(\text{4 cards at } \$9.99) - \overline{R}_i(\text{4 cards at } \$21.99)
+$$
+
+Both groups of 4 cards contain the same mix of Hulu, ads and commitment, so only price differs. The **average curve** in the deck weights every respondent equally.
+
+**Preliminary average curve (n = 19)**
+
+| Price step | Points lost per \$1 | 1 point is worth |
+|---|---|---|
+| \$9.99 → \$13.99 | 5.0 | \$0.20 |
+| \$13.99 → \$17.99 | 3.1 | \$0.32 |
+| \$17.99 → \$21.99 | 2.1 | \$0.47 |
+
+A single slope (the class shortcut, $\lambda_i = \beta_{4i}/12$) would say 3.4 points per dollar everywhere. That is too low at cheap prices and too high at dear ones, so **we don't use it anywhere**.
+
+**WTP for feature $k$, read off the curve.** Starting from $P_0$ = \$13.99 (`wtp_from` in `config.toml`), WTP is how far the price can rise before the rating drops by as many points as the feature adds:
+
+$$
+WTP_{ik} = \Delta P \quad \text{such that} \quad f_i(P_0) - f_i(P_0 + \Delta P) = \beta_{ik}
+$$
+
+- **If $\beta_{ik} < 0$:** WTP is negative. It's how far the price must **fall** to win those points back (for annual: the discount needed to commit).
+- **We never go outside \$9.99-\$21.99**, so from \$13.99 WTP is capped at +\$8 / −\$4. People at the cap value the feature **at least** that much; we report their share (`wtp_*_beyond_range`). Medians stay valid while fewer than half are at the cap.
+- **Everyone gets a WTP.** People with a flat price curve (R04, R19) simply end up at the cap.
 
 **Attribute importance**
 
@@ -72,23 +116,17 @@ $$
 I_{ik} = \frac{\text{range}_{ik}}{\sum_{m} \text{range}_{im}}
 $$
 
-where $\text{range}_{ik}$ is the gap between the best and worst level of attribute $k$ for person $i$ (for price, the spread of its 4 levels).
+$\text{range}_{ik}$ = gap between the best and worst level of attribute $k$ for person $i$ (for price, the spread of its 4 levels).
 
-**Step 3. Predict the rating of any plan**
+### Step 3. Predict the rating of any plan
 
 $$
 U_i(\text{plan}) = a_i + \beta_{1i}\,\text{Hulu} + \beta_{2i}\,\text{NoAds} + \beta_{3i}\,\text{Annual} + f_i(P)
 $$
 
-Prices between two tested levels $P_k < P < P_{k+1}$ are interpolated in a straight line:
+### Step 4. Choice rule
 
-$$
-f_i(P) = (1-w)\,f_i(P_k) + w\,f_i(P_{k+1}), \qquad w = \frac{P - P_k}{P_{k+1} - P_k}
-$$
-
-**We never go outside \$9.99-\$21.99.**
-
-**Step 4. Choice rule.** Each person picks the plan they'd rate highest; if even that one is below 50, they don't subscribe.
+Each person picks the plan they'd rate highest; if even that one is below 50, they don't subscribe.
 
 $$
 \text{choice}_i =
@@ -100,29 +138,36 @@ $$
 
 where $\mathcal{L}$ is the line-up of plans on offer.
 
-**Step 5. Money** (yearly, per respondent, so all cases add up)
+### Step 5. Revenue (yearly, per respondent, so all cases add up)
 
 $$
-\pi_i = \big(P_p + A_i\,\mathbb{1}[\text{ads}] - c - c_H\,\mathbb{1}[\text{Hulu}]\big) \times T_i,
+\text{Rev}_i = \big(P_p + A_i \cdot \mathbb{1}[\text{plan has ads}]\big) \times T_i,
 \qquad
 T_i =
 \begin{cases}
-M_i & \text{monthly plan} \\
-12 & \text{annual plan}
+M_i & \text{monthly plan: the months they said they'd pay} \\
+12 & \text{annual plan: locked in}
 \end{cases}
 $$
 
 $$
-A_i = h_i \times 4.33 \times s \times r \quad \text{(monthly ad revenue)}
+A_i = h_i \times 4.33 \times s \times r \quad \text{(ad revenue per month)}
 \qquad\qquad
-\Pi = \frac{100}{N} \sum_{i=1}^{N} \pi_i \quad \text{(profit per 100 respondents)}
+\text{Revenue per 100} = \frac{100}{N} \sum_{i=1}^{N} \text{Rev}_i
 $$
 
-- $P_p$ = monthly price of the chosen plan · $c$ = variable cost per subscriber-month · $c_H$ = extra Hulu cost (\$0, only used in the full line-up).
-- $h_i$ = weekly hours · $4.33$ = weeks per month · $s$ = share of those hours on Disney+ · $r$ = ad revenue per hour.
-- No subscription → $\pi_i = 0$.
+- $P_p$ = monthly price of the chosen plan. No subscription → $\text{Rev}_i = 0$.
+- $h_i$ = weekly hours streamed · $4.33$ = weeks per month · $s$ = share of those hours on Disney+ (50%) · $r$ = ad revenue per hour (\$0.12).
+- **Example:** someone streaming 7 h/week who'd pay 4 months a year brings in:
+  - (\$11.99 + \$1.82 of ads) × 4 = \$55 on the ad plan
+  - \$14.24 × 12 = \$171 on a 25%-off annual plan
+- **No costs:** we have no data on them, so every case maximises revenue.
 
-**How the best prices are found.** Exhaustive search: we try every price combination on a grid (\$0.50 steps one by one, \$1 steps for the full line-up) and keep the best. Not linear programming: profit jumps when people switch plans at a price threshold, so it isn't a straight-line function and LP or Solver would get stuck. The search is exact within the grid and takes seconds.
+### How the best prices are found
+
+- **Exhaustive search:** try every price combination on a grid and keep the best. The grid uses \$0.50 steps one case at a time, and \$1 steps for the full line-up.
+- **Why not linear programming:** revenue jumps when people switch plans at a price threshold. It isn't a straight-line function, so LP or Solver would get stuck.
+- The search is exact within the grid and takes seconds.
 
 ---
 
@@ -132,8 +177,9 @@ $$
 |---|---|---|
 | **Data quality** | Can we trust each person's answers? | $R^2$ of each individual regression (median 0.85); who was dropped and why |
 | **Average utilities** | How many points does each level add? (S5, slides 14 and 16) | Mean and median of each $\beta$, and the share of people with $\beta > 0$ |
+| **Price curve** | What is a rating point worth at each price? | Average of the individual curves, equal weights (§3, step 2). **Slide candidate** (`docs/figures/price-curve.png`) |
 | **Importance** | Which attribute drives the choice? (S5, slide 20) | Mean $I_{ik}$ per attribute |
-| **WTP** | What is each feature worth in \$ per month? | Median $WTP_{ik}$ |
+| **WTP** | What is each feature worth in \$ per month? | Median $WTP_{ik}$ from \$13.99, plus the share beyond the tested prices |
 | **Demand curves** | What share would subscribe to each plan at each price? | Share with $U_i \ge 50$ at every price, plan by plan |
 | **Share at today's prices** | What does today's line-up get? (S5, slides 49-50) | Choice rule on today's plans and prices (placeholders until we check Disney's price list) |
 
@@ -143,12 +189,13 @@ $$
 |---|---|---|---|---|
 | Mean utility (points) | +11.2 | +15.0 | +0.5 | +40.8 |
 | Share who like it | 84% | 89% | 32% | 100% |
-| Median WTP (\$/month) | \$2.85 | \$3.05 | −\$0.41 | |
+| Median WTP from \$13.99 (\$/month) | \$2.82 | \$6.31 | −\$0.26 | |
+| Share beyond the tested prices | 32% | 42% | 16% | |
 
-- **Price drives half of the decision** (importance: price 50%, Hulu 21%, ads 20%, commitment 10%).
-- Hulu and no ads are each worth **about \$3 a month** to the median person.
-- **Commitment barely matters**: locking in for 12 months costs the median person only 1 point (−\$0.41). This is the annual bias of §8, not a real preference.
-- Demand falls fast with price: Disney+ only with ads goes from 53% subscribing at \$9.99 to 16% at \$13.99.
+- **Price drives half of the decision.** Importance: price 50%, Hulu 21%, ads 20%, commitment 10%.
+- **No ads is worth more than Hulu in dollars** (\$6.31 vs \$2.82), although both add a similar number of points. Above \$13.99 points are cheap (1 point ≈ \$0.32-0.47), no ads adds a few more points, and 42% of people value it beyond +\$8.
+- **Commitment barely matters**: the median person needs only a \$0.26 discount to lock in for 12 months. That is the survey bias of §7, not a real preference.
+- **Demand falls fast with price**: Disney+ only with ads goes from 53% subscribing at \$9.99 to 16% at \$13.99.
 
 ---
 
@@ -160,17 +207,18 @@ $$
 \text{segment}_i = \arg\max_k \; I_{ik} \qquad k \in \{\text{Price},\ \text{Ads},\ \text{Hulu},\ \text{Commitment}\}
 $$
 
-Commitment can drive a choice either way, so that group is split into "annual lovers" and "annual haters". Then **one pooled regression per segment** (all its members' ratings in one regression, S5 slides 29-30 and 57) gives each segment's utilities, WTP and importances.
+- **Commitment** can drive a choice either way, so that group is split into "annual lovers" and "annual haters".
+- **Then one pooled regression per segment:** all its members' ratings go into one regression (S5, slides 29-30 and 57), which gives the segment's utilities, WTP (same curve method) and importances.
 
-**Why not k-means.** We tried it (k = 2-4, silhouette): with 19 people no solution had segments of 5+, and the "segments" it found were three outliers grouped only because none of them cared about price. The rule above says the same thing in a sentence anyone can repeat.
+**Why not k-means.** We tried it (k = 2-4, silhouette). With 19 people no solution had segments of 5+, and the "segments" it found were three outliers grouped only because none of them cared about price. The rule above says the same thing in a sentence anyone can repeat.
 
 **Preliminary results**
 
 | Segment | n | Who | What stands out |
 |---|---|---|---|
-| **Price-first** | 15 | Most of the sample | Price 65% of the decision; WTP no ads \$2.86, Hulu \$3.01 |
-| **Ad-averse** | 2 | R15, R19 | Would pay ~\$26 a month to avoid ads; price matters little |
-| **Hulu fans** | 1 | R13 | Hulu worth ~\$30 a month |
+| **Price-first** | 15 | Most of the sample | Price 65% of the decision; WTP no ads \$3.12, Hulu \$3.27 |
+| **Ad-averse** | 2 | R15, R19 | Would pay more than \$8 extra to avoid ads; price matters little |
+| **Hulu fans** | 1 | R13 | Would pay more than \$8 extra for Hulu |
 | **Annual lovers** | 1 | R04 | The only person who strongly prefers the 12-month plan |
 
 **Read:** the market is **price-driven**, with a small tail willing to pay a lot for no ads (and single cases for Hulu and annual). Groups of 1-2 people are examples, not segments; with more responses they may grow into real ones.
@@ -179,70 +227,98 @@ Segment × business case and segment × plan come with the business cases (§6).
 
 ---
 
-## 6. Block C: business cases
+## 6. Block C: business cases (all revenue)
 
 | Case | What we offer | What we optimise | Output |
 |---|---|---|---|
-| **1. Ad tier** | Ad plan + premium (D+ only, monthly) | Ad price × premium price (premium always dearer) | Profit; new subscribers vs downgraders |
-| **2. Annual** | Monthly at \$17.99 + annual at $17.99\,(1-d)$ (no ads) | Discount $d$ from 0% to 40% | Profit gain and where it comes from |
+| **1. Ad tier** | Ad plan + premium (D+ only, monthly) | Ad price × premium price (premium always dearer) | Revenue; new subscribers vs downgraders |
+| **2. Annual** | Monthly at \$17.99 + annual at $17.99\,(1-d)$ (no ads) | Discount $d$ from 0% to 40% | Revenue gain and where it comes from |
 | **3. Hulu** | Add Hulu to Disney+ (\$13.99) for $+x$ | Upcharge $x$ up to \$8 (bundle ≤ \$21.99) | Revenue from reservation prices |
-| **4. Full line-up** | Ads monthly · premium monthly · premium annual · bundle monthly | All four prices at once (~2,700 combinations) | Final recommendation |
+| **4. Full line-up** | Ads monthly · premium monthly · premium annual · bundle monthly | All four prices at once (2,732 combinations) | Final recommendation |
 
 ### Case 1. Ad tier
 
 $$
-\Delta\text{Profit} = \underbrace{\text{new subs} \times \text{margin}_{\text{ads}}}_{\text{won}} \;-\; \underbrace{\text{downgraders} \times \big(P_{\text{prem}} - P_{\text{ads}}\big)}_{\text{price lost}} \;+\; \underbrace{\text{downgraders} \times \text{ad revenue}}_{\text{ads recovered}}
+\Delta\text{Revenue} = \underbrace{\text{new subs} \times (P_{\text{ads}} + A_i)}_{\text{won}} \;-\; \underbrace{\text{downgraders} \times \big(P_{\text{prem}} - P_{\text{ads}}\big)}_{\text{price lost}} \;+\; \underbrace{\text{downgraders} \times A_i}_{\text{ads recovered}}
 $$
 
 Each term is per month, times the months each person pays.
 
-**Preliminary result.** Ads at **\$11.49** + premium at **\$16.49** → **\$6,496** per 100 respondents a year, vs **\$5,495** selling premium only (best at \$12.99): **+18%**. The ad tier wins 5 new subscribers and moves only 1 premium subscriber down. It also lets premium be priced higher (\$16.49 vs \$12.99) because the price-sensitive people now have somewhere to go. All 5 new subscribers are price-first.
+**Preliminary result.**
+- **Best pair:** ads at **\$11.49** + premium at **\$16.49** → **\$7,570** per 100 respondents a year, vs **\$6,495** selling premium only (best at \$12.99): **+17%**.
+- **Breakdown at the best pair:**
+  - 5 new subscribers: +\$3,314
+  - 1 downgrader: −\$132 of price, +\$48 back in ads
+- **Bonus:** the ad tier lets premium be priced higher (\$16.49 vs \$12.99), because the price-sensitive people now have somewhere to go.
+- All 5 new subscribers are price-first.
 
 ### Case 2. Annual plan
 
-For each person, with $P$ = \$17.99 and $c$ = variable cost:
+For each person, with $P$ = \$17.99:
 
 $$
-\text{gain}_i = \underbrace{\big(P(1-d) - c\big) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{(P - c) \times M_i}_{\text{before (0 if not subscribed)}}
+\text{gain}_i = \underbrace{P(1-d) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{P \times M_i}_{\text{before (0 if not subscribed)}}
 $$
 
-The gain comes from three groups: **new subscribers** (didn't subscribe monthly, take the annual), **switchers who pay more** (paid fewer than $12(1-d)$ months before) and **switchers who pay less** (12-month payers who now get the discount).
+The gain comes from three groups:
+- **new subscribers:** didn't subscribe monthly, take the annual
+- **switchers who pay more:** paid fewer than $12(1-d)$ months before
+- **switchers who pay less:** 12-month payers who now get the discount
 
-**Preliminary result.** Best discount **15%** (annual at \$15.29/month) → **+\$4,190** per 100 a year. Beyond 15% the curve is flat (between \$3,500 and \$4,200 up to 40%): more discount wins a few more people but gives more away to the loyal ones. **Recommendation: 15%, the smallest discount that captures the gain.**
+**Preliminary result.**
 
-Where the \$4,190 comes from (worked by hand, person by person):
+| Discount | 0% | 10% | **15%** | 25% | 32.5% | **37.5%** | 40% |
+|---|---|---|---|---|---|---|---|
+| Revenue gain per 100 / year | \$1,136 | \$4,203 | **\$4,885** | \$4,827 | \$5,224 | **\$5,252** | \$4,882 |
+
+- The model's maximum is **37.5%** (annual at \$11.24/month), but the curve is flat from 15% to 40%.
+- **Recommendation: 15%** (\$15.29/month). It captures 93% of the maximum gain with a much smaller discount, and the extra from deeper discounts comes from more people taking a 12-month plan, which is exactly what the survey overstates (D2).
+
+**Where the gain at 15% comes from** (worked by hand, person by person):
 
 | Group | People | Gain per 100 |
 |---|---|---|
-| New subscribers | R04, R05, R06, R09 | +\$3,357 |
-| Switchers paying more | R08 (5 months → 12), R18 (1 → 12) | +\$1,174 |
-| Switchers paying less | R13, R15 (12 months, now with discount) | −\$341 |
+| New subscribers (each now pays 12 × \$15.29 = \$183) | R04, R05, R06, R09 | +\$3,863 |
+| Switchers paying more | R08 (5 months → 12), R18 (1 → 12) | +\$1,363 |
+| Switchers paying less (12-month payers, now with discount) | R13, R15 | −\$341 |
 
-**Watch-out.** 80% of the gain comes from new subscribers, and three of them (R04, R05, R09) say they would only pay 2-5 months a year, yet take a 12-month plan for a \$2.70 discount. That only happens because the survey showed the annual plan as a monthly price (§8). **The annual result is an upper bound.**
+**Why a deeper discount doesn't add more:** at 37.5% the annual plan wins 8 new subscribers instead of 4, but each pays less (\$135 a year instead of \$183), and the loyal subscribers lose \$1,279 instead of \$341.
 
 ### Case 3. Hulu: how much extra can we charge?
 
-Each person's $WTP_{\text{Hulu}}$ is their **reservation price** for adding Hulu to Disney+. At an upcharge $x$, everyone whose WTP is at least $x$ buys it:
+A person pays $+x$ for Hulu if Hulu adds at least as many points as they lose going from \$13.99 to \$13.99 + $x$ on their own price curve (their **reservation price**). Equivalently, they rate D+ & Hulu at \$13.99 + $x$ at least as high as D+ alone at \$13.99:
 
 $$
-\text{Revenue}(x) = x \times \#\{i : WTP_{i,\text{Hulu}} \ge x\}, \qquad x \le \$21.99 - \$13.99
+\text{Revenue}(x) = x \times \#\big\{i : \beta_{i,\text{Hulu}} \ge f_i(\$13.99) - f_i(\$13.99 + x)\big\}, \qquad x \le \$21.99 - \$13.99
 $$
 
 **Revenue, not profit**: we have no data on what Hulu costs Disney or on standalone Hulu subscribers the bundle would cannibalise.
 
-**Preliminary result.** Median WTP for Hulu **\$2.85/month**. Revenue peaks at **+\$6.50** (bundle \$20.49): 5 of 17 people pay it, \$191 a month per 100 respondents. A softer option, **+\$2.00**, keeps 13 of 17 (76%) and brings \$153. The curve is bumpy because a few people value Hulu a lot (R13: \$30): with more responses the peak will move. The trade-off to present: **charge a lot to the few Hulu fans, or a little to almost everyone.**
+**Preliminary result.**
+- **Revenue peaks at +\$7.50** (bundle \$21.49): 7 of 19 pay it, \$276 a month per 100 respondents.
+- **A softer option, +\$2.50,** keeps 12 of 19 (63%) and brings \$158.
+- **Revenue keeps rising up to the top of the tested range,** because a third of respondents value Hulu beyond +\$8. The real peak could be higher, but we don't extrapolate beyond \$21.99.
+- **The trade-off to present:** charge a lot to the Hulu fans, or a little to most people.
 
 ### Case 4. Full line-up: all prices at once
 
 $$
-\max_{P_{\text{ads}},\,P_{\text{prem}},\,d,\,x} \; \Pi
+\max_{P_{\text{ads}},\,P_{\text{prem}},\,d,\,x} \; \text{Revenue per 100}
 \quad \text{s.t.} \quad
 P_{\text{prem}} > P_{\text{ads}}, \quad
 P_{\text{prem}}(1-d) \ge \$9.99, \quad
 P_{\text{prem}} + x \le \$21.99
 $$
 
-We also plug the one-by-one optimal prices into the same line-up: if the joint optimum beats them, setting prices together matters.
+**How it runs:**
+1. **Grid:**
+   - $P_{\text{ads}}$ and $P_{\text{prem}}$: \$9.99-\$21.99 in \$1 steps
+   - $d$: 0-40% in 5% steps
+   - $x$: from \$0 in \$1 steps
+   - after the constraints, **2,732 combinations**
+2. **Simulate each combination:** each respondent sees the four plans, picks with the choice rule, and we sum their yearly revenue.
+3. **Keep the best.**
+4. **Benchmark:** plug the one-by-one optima from cases 1-3 into the same four-plan line-up. If the joint optimum beats them, setting prices together matters.
 
 **Preliminary result.**
 
@@ -254,9 +330,15 @@ We also plug the one-by-one optimal prices into the same line-up: if the joint o
 | Bundle monthly | +\$1 → \$19.99 | 21% |
 | No subscription | | 26% |
 
-**\$10,097** per 100 respondents a year, vs **\$9,477** with the one-by-one prices: **+6.5% from setting prices together**. The premium monthly plan works mainly as an anchor: almost nobody buys it, and it makes the annual and the bundle look cheap. Hulu goes in almost for free (+\$1), because in the full line-up its job is to win and keep subscribers, not to be sold on its own.
+- **Joint vs one-by-one:** **\$11,602** per 100 respondents a year, vs **\$10,093** with the one-by-one prices. That's **+15% from setting prices together**: each case on its own ignores the other plans (e.g. case 2 assumed there was no ad plan).
+- **The premium monthly plan works mainly as an anchor:** almost nobody buys it, and it makes the annual plan and the bundle look cheap.
+- **Hulu goes in almost for free (+\$1):** in the full line-up its job is to win and keep subscribers, not to be sold on its own.
 
-**Which segment picks which plan:** the Hulu fan takes the bundle, the annual lover the annual plan, the ad-averse split between premium and annual, and the price-first spread across ads (27%), bundle, annual and none (33%).
+**Which segment picks which plan:**
+- the Hulu fan takes the bundle
+- the annual lover takes the annual plan
+- the ad-averse split between premium monthly and annual
+- the price-first spread across ads (27%), bundle (20%), annual (20%) and none (33%)
 
 ---
 
@@ -265,10 +347,10 @@ We also plug the one-by-one optimal prices into the same line-up: if the joint o
 | Question | Check | What it does | Preliminary result |
 |---|---|---|---|
 | **Is the data good?** | **D1. Price sanity** | All else equal, does each person's rating fall at every price step? | 68% at every step; **100%** prefer \$9.99 to \$21.99. Flagged: R02, R04, R12, R14, R16, R19 (bumps in the middle; R16 fits worst, $R^2$ = 0.2). Kept and flagged: in a real study we'd review or drop them |
-| | **D2. Annual consistency** | Do people who'd pay only 1-3 months still take the 12-month plan? | 3 of 5 do → the annual bias is real; case 2 is an upper bound |
+| | **D2. Annual consistency** | Do people who'd pay only 1-3 months still take the 12-month plan? | 3 of 5 do. Three people who say they'd pay 2-5 months a year (R04, R05, R09) take a 12-month plan → case 2 is a best case |
 | **Does the model predict?** | **D3. Holdout card** | Training / test: fit on 15 cards, predict the 16th, for every card and person | Average error 14.5 points vs 23.2 for a naive guess (the person's average); 82% on the right side of 50 |
-| | **D4. Current subscribers** | At today's prices, do they get the plan they have? If their price rose \$2, does the model predict what they said? | Only 2 subscribers covered. +\$2 reaction: 2 of 2 right. Plan today: 0 of 2 (today's prices are placeholders). Direction right: those who'd keep their plan are the least price-sensitive ($\lambda$ = 1.0 vs 5.4 for those who'd downgrade) |
-| **Do the results hold?** | **D5. Threshold 70** | Raise the "would subscribe" bar from 50 to 70 (people overstate intent) and rerun the cases | Prices drop: joint premium \$18.99 → \$14.99, ad tier \$11.99 → \$10.99, profit −35%. **Read our prices as the top of the range** |
+| | **D4. Current subscribers** | At today's prices, do they get the plan they have? If their price rose \$2, does the model predict what they said? | Only 2 subscribers covered. +\$2 reaction: 2 of 2 right. Plan today: 0 of 2 (today's prices are placeholders). Direction right: those who'd keep their plan care least about price (price importance 25% vs 68% for those who'd downgrade) |
+| **Do the results hold?** | **D5. Threshold 70** | Raise the "would subscribe" bar from 50 to 70 (people overstate intent) and rerun the cases | Prices drop: line-up premium \$18.99 → \$11.99, ads \$11.99 → \$9.99, revenue −33%. **Read our prices as the top of the range** |
 
 $$
 \text{MAE} = \frac{1}{\#\text{predictions}} \sum_{i,j} \big|\hat{R}_{ij} - R_{ij}\big|
@@ -276,9 +358,31 @@ $$
 \text{Hit rate} = \frac{1}{n}\sum_{i} \mathbb{1}[\hat{y}_i = y_i]
 $$
 
-D4 prediction for a subscriber on plan $p$: **keep** if $U_i(p, P^{\text{now}}_p + 2)$ is at least 50 and beats the next plan down; **cheaper plan** if the next plan down (drop "no ads" first, then Hulu) at today's price scores higher and at least 50; **cancel** if both are below 50.
+**D4 prediction** for a subscriber on plan $p$:
+- **keep** if $U_i(p, P^{\text{now}}_p + 2) \ge 50$ and it beats the next plan down
+- **cheaper plan** if the next plan down at today's price scores higher and at least 50 (drop "no ads" first, then Hulu)
+- **cancel** if both are below 50
 
 **Dropped on 6 Dec** (simplicity): good-price range, bootstrap, Hulu cost grid, tornado of cost assumptions.
+
+### The survey explains most of what looks off
+
+It was a class survey: low stakes, answered quickly, no consequence for a careless answer. Two biases follow:
+
+- **Annual commitment underweighted (D2).** The annual cards showed "\$X/mo, 12-month plan", not the total ($12X$ up front). Median utility of annual is −1 point; people who'd pay 2-5 months take a 12-month plan for \$2.70 off. We keep the conjoint as it is (no ad-hoc corrections) and present annual results as a **best case**.
+- **Stated intent (D5).** A 50 on a card costs nothing; paying every month does. With a stricter bar, prices fall.
+
+### How we'd run a stronger survey next time
+
+| Fix | What it solves |
+|---|---|
+| Price the annual plan as the real commitment ("\$183 charged today", with the monthly equivalent) | Annual bias (D2) |
+| **Incentive-aligned conjoint**: raffle a year of the plan each respondent picks | Careless answers, stated-intent bias (D5) |
+| **Choice-based conjoint**: 3 plans + "none of these" per screen, instead of 1-100 ratings | Closer to the real decision; no arbitrary 50-point threshold |
+| Ask about **behaviour**: "months you actually paid last year", and check the answers are saved | Optimistic $M_i$; three questions came back empty here |
+| Attention check, minimum completion time, one card shown twice (retest) | Respondents flagged in D1 |
+| Bigger sample beyond Ross students | Price-sensitive sample; segments of 1-2 people |
+| Gold standard: a live **A/B price test** on the sign-up page | Everything a survey can't capture |
 
 ---
 
@@ -288,18 +392,14 @@ D4 prediction for a subscriber on plan $p$: **keep** if $U_i(p, P^{\text{now}}_p
 
 | What | Symbol | Value for now | Source |
 |---|---|---|---|
-| Variable cost per subscriber-month | $c$ | \$2.00 | Estimate |
+| Objective | | **Revenue** (subscriptions + ads), no costs | No cost data |
 | Ad revenue per hour watched | $r$ | \$0.12 (4 ads per hour × \$30 CPM) | Ad-tier launch press |
 | Share of streaming hours on Disney+ | $s$ | 50% | Nielsen *The Gauge* |
-| Extra Hulu cost per bundle subscriber-month | $c_H$ | \$0 (full line-up only) | Unknown: case 3 maximises revenue instead |
+| Starting price for WTP; Disney+ alone in case 3 | $P_0$ | \$13.99 | Middle of the tested range |
 | Today's price of each plan (status quo, D4) | $P^{\text{now}}$ | Placeholders | Disney+ website |
 | "Would subscribe" bar | | 50 (70 as a check) | Survey design |
-| Price sensitivity below which we skip dollar WTP | $\lambda$ | 0.5 points per \$ | Our choice |
 
-**Survey biases we take as given (and report)**
-
-- **Annual plan shown as a monthly price.** The annual cards showed "\$X/mo, 12-month plan", not the total commitment ($12X$ up front). Respondents underweighted the commitment (median utility −1 point). So the annual plan's appeal, and the gains in case 2, are **overstated**. We keep the conjoint as it is (no ad-hoc corrections) and present the annual results as an **upper bound**.
-- **Stated intent.** Ratings above 50 overstate real sign-ups; check D5 shows prices would be lower with a stricter bar.
+**Survey biases we take as given (and report):** the annual plan was shown as a monthly price, and stated intent overstates real sign-ups (§7).
 
 ---
 
@@ -307,12 +407,13 @@ D4 prediction for a subscriber on plan $p$: **keep** if $U_i(p, P^{\text{now}}_p
 
 - **Sample** = mostly Ross students, so price-sensitive. Report **%** and **per 100 respondents**, not \$ millions.
 - **$M_i$ is self-reported**, so optimistic.
-- **Small n**: single respondents move results (R13 drives the Hulu peak, R04 part of the annual gain).
-- **Conjoint ignores costs** (Krishna, S5, slide 52): profits depend on §8.
+- **Small n**: single respondents move results (R13 is the Hulu fan, R04 part of the annual gain).
+- **WTP is capped at the tested prices**: for features many people love (no ads, Hulu), the median is a floor, not the full value.
+- **Revenue is not profit**: a plan that wins revenue could still lose money if its costs are high (Krishna, S5, slide 52).
 
 ## 10. Next steps
 
-1. More responses, then rerun everything (`scripts/run_all.py` and `scripts/execute_notebooks.py`).
-2. Replace the §8 placeholders with desk research, starting with today's Disney+ prices.
-3. Charts per notebook (ideas listed at the end of each one).
-4. Check why three form questions come back empty (§2).
+1. **More responses**, then rerun everything (`scripts/run_all.py` and `scripts/execute_notebooks.py`).
+2. **Replace the §8 placeholders** with desk research, starting with today's Disney+ prices.
+3. **Charts per notebook.** The price curve is done; ideas for the rest are listed at the end of each notebook.
+4. **Check why three form questions come back empty** (§2).

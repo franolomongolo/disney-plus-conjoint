@@ -1,11 +1,11 @@
-"""Steps 3-5 of the method: predict any plan's rating, apply the choice rule, compute yearly margin."""
+"""Steps 3-5 of the method: predict any plan's rating, apply the choice rule, compute yearly revenue."""
 import numpy as np
 
-from .config import HULU_COST, PMAX, PMIN, PRICE_LEVELS, THRESHOLD, VAR_COST
+from .config import PMAX, PMIN, PRICE_LEVELS, THRESHOLD
 
 
 class Engine:
-    """Predicts each respondent's rating of any plan and turns choices into yearly margin."""
+    """Predicts each respondent's rating of any plan and turns choices into yearly revenue."""
 
     def __init__(self, pw):
         self.n = len(pw)
@@ -13,8 +13,6 @@ class Engine:
         self.price_pw = np.column_stack([pw["p9.99"], pw["p13.99"], pw["p17.99"], np.zeros(self.n)])
         self.M = pw["months"].fillna(pw["months"].median()).to_numpy()
         self.ad = pw["ad_rev_month"].to_numpy()
-        self.hulu_cost = HULU_COST
-        self.var_cost = VAR_COST
 
     def f_price(self, P):
         if not PMIN - 1e-6 <= P <= PMAX + 1e-6:
@@ -34,14 +32,15 @@ class Engine:
         out[Um.max(axis=1) < T] = "none"
         return out
 
-    def margin(self, choice, plans):
-        """Yearly margin per respondent: monthly plans pay M_i months, annual plans pay 12."""
+    def revenue(self, choice, plans):
+        """Yearly revenue per respondent: (price + ad revenue if the plan has ads) x months.
+        Monthly plans pay the months the person said they'd stay (M_i); annual plans pay 12."""
         m = np.zeros(self.n)
         for name, (h, na, an, P) in plans.items():
             sel = choice == name
             months = 12 if an else self.M[sel]
             ads = 0.0 if na else self.ad[sel]
-            m[sel] = (P + ads - self.var_cost - self.hulu_cost * h) * months
+            m[sel] = (P + ads) * months
         return m
 
     def per100(self, x):

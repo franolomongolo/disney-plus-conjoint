@@ -5,20 +5,21 @@
 import pandas as pd
 
 from .blocks import block_a, block_b, block_c, block_d, load_study
-from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CASE3_BASE, CURRENT_PRICE, DATA_FILE, DISNEY_HOURS_SHARE,
-                     HULU_COST, OUTPUTS, STEP_CASE, STEP_JOINT, THRESHOLD, THRESHOLD_ALT, VAR_COST)
+from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, DISNEY_HOURS_SHARE, OUTPUTS,
+                     STEP_CASE, STEP_JOINT, THRESHOLD, THRESHOLD_ALT, WTP_FROM)
 
 README = [
-    ("respondents", "One row per respondent: answers, part-worths (beta), lambda, WTP ($/mo), importance, segment, flags"),
+    ("respondents", "One row per respondent: answers, part-worths (beta), WTP ($/mo, read off their price curve), importance, segment, flags"),
     ("basic_partworths", "Block A: mean / median / sd / share positive of each utility, importance and WTP"),
+    ("price_curve", "Block A: average price curve (points vs $21.99) and what a point is worth in each price step"),
     ("card_means", "Block A: mean rating per card"),
     ("demand_by_price", "Block A: share rating >= threshold at each monthly price, per plan (each plan on its own)"),
-    ("status_quo", "Block A: share and profit per 100 at today's prices (CURRENT_PRICE placeholders)"),
+    ("status_quo", "Block A: share and revenue per 100 at today's prices (CURRENT_PRICE placeholders)"),
     ("seg_members", "Block B: each respondent's segment (= attribute with the highest importance)"),
-    ("seg_partworths", "Block B: pooled regression per segment: utilities, lambda, WTP, importance"),
+    ("seg_partworths", "Block B: pooled regression per segment: utilities, WTP, importance"),
     ("seg_profile", "Block B: size and profile (months, hours, student, kids, Disney+ status)"),
-    ("case1_ads_grid", "Block C case 1: yearly profit per 100 for every P_ads x P_premium, plus where it comes from"),
-    ("case2_annual_grid", "Block C case 2: net gain per annual discount, split into new subscribers / switchers"),
+    ("case1_ads_grid", "Block C case 1: yearly revenue per 100 for every P_ads x P_premium, plus where it comes from"),
+    ("case2_annual_grid", "Block C case 2: net revenue gain per annual discount, split into new subscribers / switchers"),
     ("case2_people", "Block C case 2 at the best discount: months a year, liking for annual and choice per person"),
     ("case3_hulu_revenue", "Block C case 3: people willing to pay each Hulu upcharge and monthly revenue per 100"),
     ("joint_top", "Block C case 4: top 25 line-ups (all prices at once) with plan shares"),
@@ -31,7 +32,7 @@ README = [
     ("check_d3_holdout", "Block D, D3: leave-one-card-out prediction error vs a naive benchmark"),
     ("check_d3_people", "Block D, D3: holdout error per respondent"),
     ("check_d4_subscribers", "Block D, D4: current subscribers: plan today and reaction to +$2, predicted vs stated"),
-    ("check_d4_lambda", "Block D, D4: median price sensitivity by stated reaction to +$2"),
+    ("check_d4_price_importance", "Block D, D4: median price importance by stated reaction to +$2"),
     ("check_d5_threshold70", "Block D, D5: key results with the 'would subscribe' bar at 50 vs 70"),
     ("assumptions", "Every parameter not taken from the survey"),
 ]
@@ -39,13 +40,12 @@ README = [
 
 def assumptions_table():
     return pd.DataFrame({
-        "parameter": ["THRESHOLD", "THRESHOLD_ALT", "VAR_COST", "AD_REV_PER_HOUR", "DISNEY_HOURS_SHARE", "HULU_COST",
-                      "CASE2_MONTHLY", "CASE3_BASE", "CURRENT_PRICE", "STEP_CASE / STEP_JOINT"],
-        "value": [THRESHOLD, THRESHOLD_ALT, VAR_COST, AD_REV_PER_HOUR, DISNEY_HOURS_SHARE, HULU_COST, CASE2_MONTHLY,
-                  CASE3_BASE, str(CURRENT_PRICE), f"{STEP_CASE} / {STEP_JOINT}"],
-        "source": ["survey design", "check D5", "ASSUMPTION", "ASSUMPTION (CPM x ad load)", "ASSUMPTION (Nielsen)",
-                   "ASSUMPTION (joint line-up only)", "reference price", "reference price",
-                   "ASSUMPTION placeholders", "grid resolution"]})
+        "parameter": ["OBJECTIVE", "THRESHOLD", "THRESHOLD_ALT", "AD_REV_PER_HOUR", "DISNEY_HOURS_SHARE", "WTP_FROM",
+                      "CASE2_MONTHLY", "CURRENT_PRICE", "STEP_CASE / STEP_JOINT"],
+        "value": ["revenue (no cost data)", THRESHOLD, THRESHOLD_ALT, AD_REV_PER_HOUR, DISNEY_HOURS_SHARE, WTP_FROM,
+                  CASE2_MONTHLY, str(CURRENT_PRICE), f"{STEP_CASE} / {STEP_JOINT}"],
+        "source": ["our choice", "survey design", "check D5", "ASSUMPTION (CPM x ad load)", "ASSUMPTION (Nielsen)",
+                   "reference price (WTP and case 3)", "reference price", "ASSUMPTION placeholders", "grid resolution"]})
 
 
 def main(path=DATA_FILE):
@@ -61,7 +61,7 @@ def main(path=DATA_FILE):
         "README": pd.DataFrame(README, columns=["sheet", "content"]),
         "respondents": pw.drop(columns=["hours_raw"]),
         # Block A
-        "basic_partworths": A["basic_partworths"], "card_means": A["card_means"],
+        "basic_partworths": A["basic_partworths"], "price_curve": A["price_curve"], "card_means": A["card_means"],
         "demand_by_price": A["demand_by_price"], "status_quo": A["status_quo"],
         # Block B
         "seg_members": B["members"], "seg_partworths": B["seg_pw"], "seg_profile": B["profile"],
@@ -72,7 +72,7 @@ def main(path=DATA_FILE):
         # Block D
         "check_d1_price_sanity": D["d1"], "check_d1_people": D["d1_people"], "check_d2_annual": D["d2"],
         "check_d3_holdout": D["d3"], "check_d3_people": D["d3_people"], "check_d4_subscribers": D["d4"],
-        "check_d4_lambda": D["d4_lambda"], "check_d5_threshold70": D["d5"], "assumptions": assumptions_table(),
+        "check_d4_price_importance": D["d4_price_importance"], "check_d5_threshold70": D["d5"], "assumptions": assumptions_table(),
     }
     assert [s for s, _ in README] == [s for s in sheets if s != "README"]
     with pd.ExcelWriter(OUTPUTS / "results.xlsx") as xw:
@@ -91,11 +91,13 @@ def main(path=DATA_FILE):
         f"- Importance: price {ok['imp_Price'].mean():.0%} · ads {ok['imp_Ads'].mean():.0%} · "
         f"Hulu {ok['imp_Hulu'].mean():.0%} · commitment {ok['imp_Commitment'].mean():.0%}",
         f"- Median WTP: no ads ${ok['wtp_noads'].median():.2f} · Hulu ${ok['wtp_hulu'].median():.2f} · "
-        f"annual ${ok['wtp_annual'].median():.2f} per month", "",
+        f"annual ${ok['wtp_annual'].median():.2f} per month (read off each price curve from ${WTP_FROM})",
+        "- A point is worth " + " · ".join(f"${r.usd_per_point_to_next:.2f} from ${r.price}" for r in
+                                         A["price_curve"].dropna().itertuples()), "",
         "## B. Segments (attribute with the highest importance)",
         *[f"- {r.segment}: n={r.n}" for r in B["profile"].itertuples()], "",
         "## C. Business cases",
-        f"- Case 1 (ad tier): ads ${c1b.p_ads:.2f} + premium ${c1b.p_premium:.2f} -> ${c1b.margin_both:,.0f}/yr per 100 "
+        f"- Case 1 (ad tier): ads ${c1b.p_ads:.2f} + premium ${c1b.p_premium:.2f} -> ${c1b.revenue_both:,.0f}/yr per 100 "
         f"vs ${C['c1_prem_m']:,.0f} premium only (${C['c1_prem_p']:.2f}) · acquired {int(c1b.n_acquired)}, "
         f"downgraded {int(c1b.n_cannibalized)}",
         f"- Case 2 (annual): best discount {c2b.discount:.1%} (${c2b.p_annual:.2f}/mo) -> net ${c2b.net:,.0f}/yr per 100, "
@@ -103,8 +105,8 @@ def main(path=DATA_FILE):
         f"- Case 3 (Hulu, revenue only): best upcharge +${c3b.upcharge:.2f} (bundle ${c3b.bundle_price:.2f}), "
         f"{int(c3b.n_willing)} willing -> ${c3b.revenue_per_100_month:,.0f}/month per 100",
         f"- Case 4 (joint): ads ${jb.p_ads:.2f} · premium ${jb.p_premium:.2f} · annual -{jb.annual_discount:.0%} · "
-        f"bundle +${jb.bundle_upcharge:.2f} -> ${jb.margin:,.0f}/yr per 100 "
-        f"(one-by-one optima in the same line-up: ${C['obo_margin']:,.0f})", "",
+        f"bundle +${jb.bundle_upcharge:.2f} -> ${jb.revenue:,.0f}/yr per 100 "
+        f"(one-by-one optima in the same line-up: ${C['obo_revenue']:,.0f})", "",
         "## D. Checks",
         f"- D1 price sanity: {D['d1'].share_monotone[0]:.0%} fall at every price step; flagged: {D['d1'].flagged[0] or 'none'}",
         f"- D2 annual: of people paying 1-3 months a year, {int(D['d2'].n_take_annual[0])} of {int(D['d2'].n[0])} "
@@ -115,7 +117,7 @@ def main(path=DATA_FILE):
          f"+$2 reaction {d4['plus2_match'].mean():.0%} match") if len(d4) else
         "- D4: no current subscriber with a plan the conjoint covers",
         f"- D5 threshold 70: joint premium ${d5.iloc[6, 0]:.2f} -> ${d5.iloc[6, 1]:.2f}, "
-        f"profit ${d5.iloc[9, 0]:,.0f} -> ${d5.iloc[9, 1]:,.0f}",
+        f"revenue ${d5.iloc[9, 0]:,.0f} -> ${d5.iloc[9, 1]:,.0f}",
         "", "All tables: outputs/results.xlsx (see README sheet).",
     ]
     (OUTPUTS / "summary.md").write_text("\n".join(lines), encoding="utf-8")
