@@ -23,29 +23,83 @@ All figures are **revenue** (subscriptions + ads), per 100 respondents. We have 
 
 1. **Survey.** Each respondent rated 16 Disney+ plans from 1 to 100 (50 = "I would subscribe"). The plans varied on content (Disney+ alone or with Hulu), ads, commitment (monthly or 12 months) and price (\$9.99 / \$13.99 / \$17.99 / \$21.99).
 2. **One regression per person.** It tells us how many rating points each feature and each price is worth to **that** person.
-3. **Market simulator.** Show any line-up of plans. Each person picks the plan they'd rate highest, if it scores at least 50; otherwise they don't subscribe.
-4. **Revenue.** Add up what everyone pays in a year (formula below).
+3. **Market simulator.** Show any line-up of plans. Each person picks the plan with the highest utility (predicted rating), if it scores at least 50; otherwise they don't subscribe.
+4. **Revenue.** Add up what everyone pays in a year (model below).
 5. **Search.** Try every price combination and keep the one that brings in the most.
 
-### The revenue formula (slide candidate)
+### The model in one formula (slide candidate)
+
+One model answers every business case. It has **two outputs**: **utility** tells us what each person would choose, and **revenue** tells us how much Disney makes from those choices.
+
+**1. Inputs (independent variables)**
+
+| Input | What it is | Source |
+|---|---|---|
+| **Ad plan price** | Monthly price of Disney+ with ads | We decide (the search tries them all) |
+| **Premium price** | Monthly price of Disney+ without ads | We decide |
+| **Annual discount** | % off the premium price for a 12-month plan | We decide |
+| **Hulu upcharge** | \$ added to the premium price for Disney+ & Hulu | We decide |
+| **Each person's points** for Hulu, no ads, annual, and for every price (their price curve), plus their baseline rating | How much each feature and price moves their rating | Survey, conjoint regression (one per person) |
+| **Months watching** | Months a year they'd keep paying, month to month | Survey |
+| **Weekly viewing hours** | Hours on the streaming service they watch most | Survey |
+
+**2. Assumptions**
+
+1. Each person picks the plan with the **highest utility**, and only subscribes if it is **at least 50** ("would subscribe" on the survey scale).
+2. **Months paid** = months watching on a monthly plan; **12** on the annual plan (locked in).
+3. **Ads earn \$0.24 per viewing hour** (4 ad minutes per hour × 2 thirty-second ads × \$30 CPM / 1,000), only on plans with ads and only in months they watch.
+4. **Revenue, not profit:** we have no cost data.
+5. **Prices stay within \$9.99-\$21.99**, the range we tested.
+
+**3. The plans on the menu, built from the four prices**
+
+| Plan | Monthly price | Hulu | No ads | Annual |
+|---|---|---|---|---|
+| Ads monthly | ad plan price | | | |
+| Premium monthly | premium price | | ✓ | |
+| Premium annual | premium price × (1 − annual discount) | | ✓ | ✓ |
+| Disney+ & Hulu | premium price + Hulu upcharge | ✓ | ✓ | |
+
+**4. Outputs (dependent variables)**
+
+**Utility: what each person would choose**
 
 $$
-\text{Yearly revenue per person} = \text{monthly price} \times \text{months paid} \;+\; \text{ad revenue per month} \times \text{months watching}
+\text{Utility of a plan} = \text{baseline rating} + \text{Hulu points} \cdot \mathbb{1}[\text{Hulu}] + \text{no-ads points} \cdot \mathbb{1}[\text{no ads}] + \text{annual points} \cdot \mathbb{1}[\text{annual}] + \text{price points}(\text{plan price})
 $$
 
 $$
-\text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks} \times \underbrace{\$0.24 \text{ per viewing hour}}_{\text{4 ad minutes} \,\times\, \text{2 ads per minute} \,\times\, \$30 \text{ CPM} \,/\, 1{,}000}
+\text{Choice} =
+\begin{cases}
+\text{the plan with the highest utility} & \text{if that utility} \ge 50 \\
+\text{no subscription} & \text{otherwise}
+\end{cases}
 $$
 
-| Piece | Where it comes from |
-|---|---|
-| **Monthly price** | The plan the person picks in the simulator. Picks nothing → \$0 |
-| **Months watching** | **Survey:** *"If you subscribed month to month, how many months a year would you keep paying?"* |
-| **Months paid** | Monthly plan: same as months watching. Annual plan: **12**, because they're locked in even in months they don't watch |
-| **Weekly viewing hours** | **Survey:** weekly hours on *the streaming service you watch the most*. Asked that way so people without Disney+ can answer too; we read it as the hours they'd watch Disney+ if they subscribed |
-| **\$0.24 per viewing hour** | The only outside number: 4 minutes of ads per hour (Disney's stated ad load), 30-second ads, \$30 per 1,000 ad views (trade press) |
+$\mathbb{1}[\cdot]$ = 1 if the plan has that feature, 0 if not. Price points are read off the person's own price curve.
 
-Ads only count on plans with ads, and only in months the person watches. We add everyone up and scale to **per 100 respondents**.
+**Revenue: what Disney makes**
+
+$$
+\text{Revenue per 100 respondents} = \frac{100}{\text{respondents}} \sum_{\text{respondents}} \Big( \text{price of chosen plan} \times \text{months paid} + \text{ad revenue per month} \times \text{months watching} \times \mathbb{1}[\text{ads}] \Big)
+$$
+
+$$
+\text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks} \times \$0.24
+$$
+
+No subscription → \$0.
+
+**5. Every business case is this same model with a different menu**
+
+| Case | Menu | Prices searched |
+|---|---|---|
+| 1. Ad tier | Ads monthly + premium monthly | ad plan price, premium price |
+| 2. Annual | Premium monthly (\$17.99) + premium annual | annual discount |
+| 3. Hulu | Disney+ alone (\$13.99) vs Disney+ & Hulu, for people already taking Disney+ (simplified: no 50 bar, no months) | Hulu upcharge |
+| 4. Full line-up | All four plans | all four prices at once |
+
+The search tries every price combination and keeps the one with the highest revenue.
 
 **Example: one respondent who streams 7 hours a week and would pay 4 months a year**
 
