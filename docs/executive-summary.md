@@ -22,7 +22,7 @@ All figures are **revenue** (subscriptions + ads), per 100 respondents. We have 
 
 ## How we did it
 
-1. **Survey.** Each respondent rated 16 Disney+ plans from 1 to 100 (50 = "I would subscribe"). The plans varied on content (Disney+ alone or with Hulu), ads, commitment (monthly or 12 months) and price (\$9.99 / \$13.99 / \$17.99 / \$21.99).
+1. **Survey.** Each respondent rated 16 Disney+ plans from 1 to 100 (50 = "I would subscribe"). The plans varied on content (Disney+ alone or with Hulu), ads, commitment (monthly or 12 months) and price (\$9.99 / \$13.99 / \$17.99 / \$21.99). That makes 32 possible plans; the 16 shown are an **orthogonal design**, so the model can still score all 32, including combinations nobody saw on a card.
 2. **One regression per person.** It tells us how many rating points each feature and each price is worth to **that** person.
 3. **Market simulator.** Show any line-up of plans. Each person picks the plan with the highest utility (predicted rating), if it scores at least 50; otherwise they don't subscribe.
 4. **Revenue.** Add up what everyone pays in a year (model below).
@@ -41,7 +41,7 @@ One model answers every business case. It has **two outputs**: **utility** tells
 | **Annual discount** | % off the premium price for a 12-month plan | We decide |
 | **Hulu upcharge** | \$ added to a plan's price for the Hulu bundle | We decide |
 | **Hulu placement** | Hulu only with premium, or with premium and with ads | We decide (the search tries both) |
-| **Each person's points** for Hulu, no ads, annual, and for every price (their price curve), plus their baseline rating | How much each feature and price moves their rating | Survey, conjoint regression (one per person) |
+| **Each person's points** for Hulu, no ads, annual, and for every price (their price curve), plus their baseline rating | How much each feature and price moves their rating. Enough to score **any** plan, including combinations no one saw on a card | Survey, conjoint regression (one per person) |
 | **Months watching** | Months a year they'd keep paying, month to month | Survey |
 | **Weekly viewing hours** | Hours on the streaming service they watch most | Survey |
 
@@ -52,6 +52,7 @@ One model answers every business case. It has **two outputs**: **utility** tells
 3. **Ads earn \$0.24 per viewing hour** (4 ad minutes per hour × 2 thirty-second ads × \$30 CPM / 1,000), only on plans with ads and only in months they watch.
 4. **Revenue, not profit:** we have no cost data.
 5. **Prices stay within \$9.99-\$21.99**, the range we tested.
+6. **Hulu costs the same upcharge on both tiers:** Disney+ & Hulu with ads = ad plan price + Hulu upcharge.
 
 **3. The plans on the menu, built from the four prices**
 
@@ -223,7 +224,7 @@ We put each person in the group of the attribute that matters most to them.
 3. **For each combination:** each of the 19 people sees the plans and picks their favourite, if it scores 50+. We add up the year's revenue.
 4. **Keep the combination with the highest revenue.** It's brute force: exact on this grid, and it takes seconds.
 
-**Where should Hulu go?**
+**Where should Hulu go?** The model already knows what people think of Hulu with ads (it scores every combination). The question is whether Disney should **sell** it, so we compare two menus.
 
 | Version | Best prices | Revenue per 100 / year | Subscribe |
 |---|---|---|---|
@@ -254,7 +255,7 @@ Hulu only with premium does **not** upsell enough people from the ad plan: a \$1
 | Question | Check | Result | Verdict |
 |---|---|---|---|
 | Is the data good? | **D1.** Does each person's rating fall as price rises? | Everyone prefers \$9.99 to \$21.99; 68% fall at every step. 6 people have bumps in the middle | ✅ Kept and flagged; a real study would review them |
-| | **D2.** Do people who'd pay 1-3 months still take a 12-month plan? | 3 of 5 do | ⚠ Survey bias: case 2 is a best case |
+| | **D2.** Do people who'd pay 1-3 months still take a 12-month plan? | 3 of 5 do | ⚠ Survey bias: case 2 and the annual share in the line-up are a best case |
 | Does the model predict? | **D3.** Hide one card, predict it from the other 15 | Off by 14.5 points on average vs 23.2 for a naive guess; 82% correct on subscribe / not | ✅ |
 | | **D4.** Does it predict what current subscribers said they'd do if their price went up \$2? | 2 of 2 correct (only 2 subscribers so far). Those who'd keep their plan care least about price | ✅ (tiny sample) |
 | Do the results hold? | **D5.** Raise the "would subscribe" bar from 50 to 70 | Prices drop: line-up no-ads \$17.99 → \$15.99, ads \$11.99 → \$10.99; revenue −32% | ⚠ Our prices are the top of the range |

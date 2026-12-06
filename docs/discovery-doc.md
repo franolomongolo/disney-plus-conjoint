@@ -17,7 +17,7 @@
 | 6 Dec | **Revenue only, in every case** (subscriptions + ads) | We have no cost data: not the cost per subscriber, not Hulu's content cost, not cannibalised Hulu subscribers. The \$2/month cost we had was our own guess |
 | 6 Dec | **Hulu case = revenue from reservation prices** | Same reason: no Hulu cost or cannibalisation data |
 | 6 Dec | **Only the full line-up (case 4) sets final prices; cases 2 and 3 explain behaviour** | One recommendation, from the one simulation where every plan competes. Case 2 shows who takes an annual plan and why (premium monthly vs annual only, to isolate that choice); case 3 shows how much Hulu is worth (reservation prices) |
-| 6 Dec | **Full line-up also tests where Hulu goes:** only with premium (4 plans) or with premium and with ads (5 plans, same upcharge) | Checks the idea that Hulu-only-with-premium upsells people from the ad plan. The simulator only picks among plans on the menu, so a Hulu-with-ads plan had to be added explicitly. Result: both tiers win, +6% |
+| 6 Dec | **Full line-up also tests where Hulu goes:** only with premium (4 plans) or with premium and with ads (5 plans, same upcharge) | The model can already score Hulu with ads (orthogonal design: every combination is predictable). What changes is the menu Disney sells, so we compare both menus. Tests the idea that Hulu-only-with-premium upsells people from the ad plan |
 | 6 Dec | **Checks cut from 10 to 5** (dropped: good-price range, bootstrap, Hulu cost grid, tornado) | Keep only what the team can explain to the professor in one sentence each |
 | 6 Dec | **Survey weaknesses explained in Block D, with a proposal for a stronger survey** | Most odd results (annual, stated intent) trace back to a low-stakes class survey |
 | 6 Dec | Respondents whose rating barely moves with price (R04, R19) **count as valid** | They may simply not care about price. With the curve method their WTP is just "beyond what we tested" |
@@ -48,6 +48,7 @@
   - Commitment: monthly / 12-month
   - Price: \$9.99 / \$13.99 / \$17.99 / \$21.99
 - **Base plan:** D+ only, with ads, monthly, \$21.99.
+- **Orthogonal design.** The four attributes give 2 × 2 × 2 × 4 = 32 possible plans; each respondent rated 16 of them. The attributes vary independently of each other, so the regression separates the effect of each one, and the model can score **all 32 combinations** (and any price in between), including the ones nobody saw on a card. Hulu with ads, for example, was on 4 cards (one per price); the model scores it at every price, monthly or annual.
 - **Balanced design.** Each price appears on 4 cards, always with the same mix of the other attributes (2 with Hulu, 2 without; 2 with ads, 2 without; 2 annual, 2 monthly). This is what lets us read the price effect like for like (§3).
 - **Profile questions used:**
   - **months a year** they'd keep paying for a Disney+-like service, month to month ("months watching")
@@ -75,7 +76,7 @@ One model answers every business case. It has **two outputs**: **utility** tells
 | **Annual discount** | % off the premium price for a 12-month plan | We decide |
 | **Hulu upcharge** | \$ added to a plan's price for the Hulu bundle | We decide |
 | **Hulu placement** | Hulu only with premium, or with premium and with ads | We decide (the search tries both) |
-| **Each person's points** for Hulu, no ads, annual, and for every price (their price curve), plus their baseline rating | How much each feature and price moves their rating | Survey, conjoint regression (one per person) |
+| **Each person's points** for Hulu, no ads, annual, and for every price (their price curve), plus their baseline rating | How much each feature and price moves their rating. Enough to score **any** plan, including combinations no one saw on a card | Survey, conjoint regression (one per person) |
 | **Months watching** | Months a year they'd keep paying, month to month | Survey |
 | **Weekly viewing hours** | Hours on the streaming service they watch most | Survey |
 
@@ -86,6 +87,7 @@ One model answers every business case. It has **two outputs**: **utility** tells
 3. **Ads earn \$0.24 per viewing hour** (4 ad minutes per hour × 2 thirty-second ads × \$30 CPM / 1,000), only on plans with ads and only in months they watch.
 4. **Revenue, not profit:** we have no cost data.
 5. **Prices stay within \$9.99-\$21.99**, the range we tested.
+6. **Hulu costs the same upcharge on both tiers:** Disney+ & Hulu with ads = ad plan price + Hulu upcharge.
 
 **3. The plans on the menu, built from the four prices**
 
@@ -439,7 +441,7 @@ $$
 3. **Keep the best.**
 4. **Benchmark:** plug the one-by-one optima from cases 1-3 into the 4-plan line-up. If the joint optimum beats them, setting prices together matters.
 
-**Why the Hulu placement must be tested explicitly:** the simulator only picks among plans on the menu. With 4 plans, nobody can buy Hulu with ads, whatever the prices. So "Hulu only with premium" vs "Hulu on both tiers" is a design choice we compare, not something the price search finds on its own.
+**Why we compare two menus:** the model scores Hulu with ads like any other combination (orthogonal design, §2). The open question is not what people think of it but **whether Disney should sell it**: a menu decision. So we run the search once with Hulu only on premium and once with Hulu on both tiers, and compare.
 
 **Where should Hulu go?** (`hulu_placement` sheet)
 
@@ -477,7 +479,7 @@ Hulu only with premium does **not** upsell enough people from the ad plan: a \$1
 | Question | Check | What it does | Preliminary result |
 |---|---|---|---|
 | **Is the data good?** | **D1. Price sanity** | All else equal, does each person's rating fall at every price step? | 68% at every step; **100%** prefer \$9.99 to \$21.99. Flagged: R02, R04, R12, R14, R16, R19 (bumps in the middle; R16 fits worst, $R^2$ = 0.2). Kept and flagged: in a real study we'd review or drop them |
-| | **D2. Annual consistency** | Do people who'd pay only 1-3 months still take the 12-month plan? | 3 of 5 do. Three people who say they'd pay 2-5 months a year (R04, R05, R09) take a 12-month plan → case 2 is a best case |
+| | **D2. Annual consistency** | Do people who'd pay only 1-3 months still take the 12-month plan? | 3 of 5 do. Three people who say they'd pay 2-5 months a year (R04, R05, R09) take a 12-month plan → case 2 and the annual share in the line-up are a best case |
 | **Does the model predict?** | **D3. Holdout card** | Training / test: fit on 15 cards, predict the 16th, for every card and person | Average error 14.5 points vs 23.2 for a naive guess (the person's average); 82% on the right side of 50 |
 | | **D4. Current subscribers** | At today's prices, do they get the plan they have? If their price rose \$2, does the model predict what they said? | Only 2 subscribers covered. +\$2 reaction: 2 of 2 right. Plan today: 0 of 2 (today's prices are placeholders). Direction right: those who'd keep their plan care least about price (price importance 25% vs 68% for those who'd downgrade) |
 | **Do the results hold?** | **D5. Threshold 70** | Raise the "would subscribe" bar from 50 to 70 (people overstate intent) and rerun the cases | Prices drop: line-up premium \$17.99 → \$15.99, ads \$11.99 → \$10.99, revenue −32%. **Read our prices as the top of the range** |
@@ -527,6 +529,7 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 | CPM (\$ per 1,000 ad views) | | \$30 | Trade press (\$50-60 at launch, lower since) |
 | → Ad revenue per viewing hour | | \$0.24 = 4 min × 2 thirty-second ads × \$30 / 1,000 | Derived |
 | Starting price for WTP; Disney+ alone in case 3 | $P_0$ | \$13.99 | Middle of the tested range |
+| Hulu with ads, if offered | | ad plan price + the same Hulu upcharge as premium | Our choice: one Hulu price rule, easy to explain |
 | Today's price of each plan (status quo, D4) | $P^{\text{now}}$ | Placeholders | Disney+ website |
 | "Would subscribe" bar | | 50 (70 as a check) | Survey design |
 
@@ -537,7 +540,7 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 ## 9. Watch-outs
 
 - **Sample** = mostly Ross students, so price-sensitive. Report **%** and **per 100 respondents**, not \$ millions.
-- **Months and viewing hours are self-reported**, so optimistic. Viewing hours are for the service they watch most, which may be Netflix rather than Disney+; the stress test shows this doesn't move the prices.
+- **Months and viewing hours are self-reported**, so optimistic. Viewing hours are for the service they watch most, which may be Netflix rather than Disney+. That only affects ad revenue, and the stress test shows the prices hold unless ad revenue nearly doubles.
 - **Small n**: single respondents move results (R13 is the Hulu fan, R04 part of the annual gain).
 - **WTP is capped at the tested prices**: for features many people love (no ads, Hulu), the median is a floor, not the full value.
 - **Revenue is not profit**: a plan that wins revenue could still lose money if its costs are high (Krishna, S5, slide 52).
