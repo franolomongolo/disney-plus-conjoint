@@ -66,7 +66,9 @@ Months watching and viewing hours come from the survey. We add up every responde
 
 ### Optimisation
 
-For every combination of prices: build the menu → each person picks a plan (utility) → add up the revenue → keep the prices that bring in the most. We try every combination on a grid (exhaustive search), because revenue jumps when people switch plans and linear programming can't handle that.
+The choice rule gives a **simulated market share**: the share of respondents who pick each plan, or none. We use it as our proxy for demand, and the revenue formula turns it into dollars.
+
+For every combination of prices: build the menu → simulate the market share (utility + choice rule) → apply the revenue formula → keep the prices that bring in the most. We try every combination on a grid (exhaustive search), because revenue jumps when people switch plans and linear programming can't handle that.
 
 ### Assumptions
 
