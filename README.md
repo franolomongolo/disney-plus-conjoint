@@ -45,7 +45,8 @@ The full method, with every equation, decision, assumption and known bias, is in
 ```
 ├── config.toml          every number we assumed (ad revenue, today's prices, grids) in one place
 ├── data/                survey responses, anonymized
-├── docs/                discovery-doc.md (full method), executive-summary.md (plain language), figures/
+├── docs/                discovery-doc.md (full method), executive-summary.md (plain language),
+│                        data-visualization.md (chart specs), figures/
 ├── notebooks/           one notebook per block: the story, tables and charts
 ├── src/conjoint/        the analysis code; every number is computed here, once
 │   ├── load.py          read the survey export, parse the 16 cards

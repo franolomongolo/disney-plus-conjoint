@@ -2,7 +2,7 @@
 
 > **Status:** working draft (last updated 6 Dec 2026). The method is simplified and frozen; numbers are **preliminary** (19 usable responses) and will move as responses come in.
 > **Code:** `src/conjoint/` (one module per step), one notebook per block in `notebooks/`, every assumed number in `config.toml`. `python scripts/run_all.py` writes all tables to `outputs/results.xlsx`.
-> Plain-language version: [executive summary](executive-summary.md). Repo guide: [README](../README.md).
+> Plain-language version: [executive summary](executive-summary.md). Chart specs: [data visualization](data-visualization.md). Repo guide: [README](../README.md).
 
 ---
 
@@ -209,7 +209,7 @@ $$
 |---|---|---|
 | **Data quality** | Can we trust each person's answers? | $R^2$ of each individual regression (median 0.85); who was dropped and why |
 | **Average utilities** | How many points does each level add? (S5, slides 14 and 16) | Mean and median of each $\beta$, and the share of people with $\beta > 0$ |
-| **Price curve** | What is a rating point worth at each price? | Average of the individual curves, equal weights (§3, step 2). **Slide candidate** (`docs/figures/price-curve.png`) |
+| **Price curve** | What is a rating point worth at each price? | Average of the individual curves, equal weights (§3, step 2). Chart A1 in [data visualization](data-visualization.md) |
 | **Importance** | Which attribute drives the choice? (S5, slide 20) | Mean $I_{ik}$ per attribute |
 | **WTP** | What is each feature worth in \$ per month? | Median $WTP_{ik}$ from \$13.99, plus the share beyond the tested prices |
 | **Demand curves** | What share would subscribe to each plan at each price? | Share with $U_i \ge 50$ at every price, plan by plan |
@@ -448,5 +448,5 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 
 1. **More responses**, then rerun everything (`scripts/run_all.py` and `scripts/execute_notebooks.py`).
 2. **Replace the §8 placeholders** with desk research, starting with today's Disney+ prices.
-3. **Charts per notebook.** The price curve is done; ideas for the rest are listed at the end of each notebook.
+3. **Charts:** build the ones in [data visualization](data-visualization.md) (the price curve is done).
 4. **Check why three form questions come back empty** (§2).

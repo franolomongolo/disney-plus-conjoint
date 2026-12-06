@@ -69,8 +69,6 @@ Locking someone like this into 12 months more than doubles what they pay. That i
 
 ### The price curve: a dollar matters more at low prices
 
-![Price curve](figures/price-curve.png)
-
 **How we get it.**
 - **Like for like.** Each price appears on 4 of the 16 cards, always with the same mix of Hulu / ads / commitment. So the gap between "average rating of the 4 cards at \$9.99" and "average of the 4 at \$21.99" is the pure price effect.
 - **Weighting.** We do that for every person (grey lines) and average them with equal weight (blue line).
@@ -214,4 +212,4 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 
 1. **More responses**, especially current subscribers. Then rerun everything (one command).
 2. **Today's Disney+ prices** and a better ad-revenue estimate.
-3. **Charts** for the deck (the price curve is done).
+3. **Charts** for the deck: specs in the [data visualization doc](data-visualization.md).
