@@ -1,0 +1,80 @@
+# How should Disney+ price its plans? A conjoint study
+
+MKT 608 Pricing Analytics & Strategy (Prof. Krishna) · Michigan Ross · Group 9 · Fall 2026
+
+> **Status: preliminary.** About 20 survey responses so far. The method and code are final; the numbers will move as responses come in.
+
+## The question
+
+Disney+ sells plans that differ on four things: **content** (Disney+ alone or with Hulu), **ads** (with or without), **commitment** (month to month or a 12-month plan) and **price**. We want to know which line-up of plans, at which prices, makes Disney the most money, and who each plan is for.
+
+## What we did
+
+1. **Survey (ratings-based conjoint).** Each respondent rated 16 plan cards from 1 to 100, where 50 means "I would subscribe". The cards cover the four attributes in a balanced design, with prices of \$9.99, \$13.99, \$17.99 and \$21.99.
+2. **One regression per person** (Krishna, Session 5). It turns each person's 16 ratings into utilities: how many points Hulu, no ads, the annual plan and each price level are worth *to them*. Dividing by their price sensitivity converts utilities into **willingness to pay in dollars**.
+3. **Market simulator.** Show every respondent a line-up of plans. Each person picks the plan they rate highest, if that rating is at least 50. Then add up the profit:
+
+$$
+\Pi = \sum_{i} \Big( P_{\text{plan}(i)} + \text{ad revenue}_i \cdot \mathbb{1}[\text{ads}] - c - c_H \cdot \mathbb{1}[\text{Hulu}] \Big) \times \text{months paid}_i
+$$
+
+   Months paid are the person's own stated months per year on a monthly plan, and 12 on the annual plan.
+4. **Search for the best prices**, first one decision at a time and then all prices together.
+
+## The analysis in four blocks
+
+| Block | Question | Notebook |
+|---|---|---|
+| **Data** | Who answered, and can we trust each answer? | [00 Data and quality](notebooks/00_data_quality.ipynb) |
+| **A. Basic conjoint** | What do customers value, and what is each feature worth in \$? | [01 What customers value](notebooks/01_what_customers_value.ipynb) |
+| **B. Business cases** | Ad tier: does a cheaper plan with ads pay off? | [02 Ad tier](notebooks/02_ad_tier.ipynb) |
+| | Annual plan: what discount locks people in? | [03 Annual](notebooks/03_annual.ipynb) |
+| | Hulu bundle: how much extra can we charge? | [04 Bundle](notebooks/04_bundle.ipynb) |
+| | Full line-up: all prices at once | [05 Full line-up](notebooks/05_full_lineup.ipynb) |
+| **C. Segments** | What customer groups exist, and does each pick its own plan? (k-means on importances) | [06 Segments](notebooks/06_segments.ipynb) |
+| **D. Checks** | Is the data good, does the model predict, do the results hold? (D1–D10) | [07 Can we trust it?](notebooks/07_can_we_trust_it.ipynb) |
+
+Each notebook starts with its business question, its formula and the assumptions it uses, so it can be read on its own. Outputs are saved in the notebooks, so GitHub shows the results without running anything.
+
+The full method, with every equation, assumption and known bias, is in the [discovery doc](docs/2026-12-03_discovery-doc-analisis-conjoint.md).
+
+## Repository map
+
+```
+├── config.toml          every number we assumed (costs, ad revenue, today's prices, grids) in one place
+├── data/                survey responses, anonymized
+├── docs/                discovery doc (full method) and executive summary
+├── notebooks/           one notebook per block: the story, tables and charts
+├── src/conjoint/        the analysis code; every number is computed here, once
+│   ├── load.py          read the survey export, parse the 16 cards
+│   ├── model.py         one OLS per respondent: utilities, WTP, importance
+│   ├── engine.py        market simulator: utility of any plan, choice rule, margin
+│   ├── cases.py         business cases 1–4 (grid search)
+│   ├── segments.py      k-means + pooled regression per segment
+│   ├── checks.py        checks D1–D10 (holdout, +$2 validation, bootstrap, tornado…)
+│   ├── blocks.py        the four blocks as functions; the notebooks and the report call these
+│   └── report.py        full run → outputs/results.xlsx + outputs/summary.md
+├── scripts/
+│   ├── run_all.py               full report in one command
+│   └── execute_notebooks.py     re-run every notebook and save its outputs
+└── tests/               regression test: key results must not change by accident
+```
+
+## How to run it
+
+Requires Python 3.11 or newer.
+
+```bash
+pip install -r requirements.txt
+python scripts/run_all.py              # full report (about 2 min, includes a 300-draw bootstrap)
+python scripts/execute_notebooks.py    # refresh the outputs stored in the notebooks
+python -m unittest discover tests      # check that the key results still match
+```
+
+To explore the analysis interactively, open any notebook in Jupyter or VS Code. To change an assumption, edit `config.toml` and re-run.
+
+## Assumptions and caveats
+
+- **Costs and ad revenue are assumptions** (variable cost per subscriber, ad revenue per viewing hour, Hulu content cost). They live in `config.toml`, and check D10 shows which one moves the answer most.
+- **The annual plan is an upper bound.** The survey showed the 12-month plan as a monthly price, so some people may have rated it as if they could still cancel. Check D2 measures how much this matters.
+- **Small sample.** With about 20 respondents, segments and bootstrap ranges are indicative only.
