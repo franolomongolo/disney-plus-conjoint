@@ -39,13 +39,4 @@ _o = CFG["optimization"]
 STEP_CASE, STEP_JOINT = _o["step_case"], _o["step_joint"]
 DISC_CASE = np.round(np.arange(0, _o["discount_max"] + 1e-4, _o["discount_step_case"]), 3)
 DISC_JOINT = np.round(np.arange(0, _o["discount_max"] + 1e-4, _o["discount_step_joint"]), 3)
-CASE2_MONTHLY, CASE3_BASE, GOOD_RANGE = _o["case2_monthly"], _o["case3_base"], _o["good_range"]
-
-# Segments
-K_RANGE = CFG["segments"]["k_range"]
-KMEANS_SEEDS = CFG["segments"]["kmeans_seeds"]
-MIN_SEGMENT = CFG["segments"]["min_segment"]
-
-# Checks
-HULU_COST_GRID = CFG["checks"]["hulu_cost_grid"]
-BOOT_N, BOOT_SEED = CFG["checks"]["boot_n"], CFG["checks"]["boot_seed"]
+CASE2_MONTHLY, CASE3_BASE = _o["case2_monthly"], _o["case3_base"]

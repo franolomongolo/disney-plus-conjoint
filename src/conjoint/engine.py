@@ -1,7 +1,7 @@
 """Steps 3-5 of the method: predict any plan's rating, apply the choice rule, compute yearly margin."""
 import numpy as np
 
-from .config import GOOD_RANGE, HULU_COST, PMAX, PMIN, PRICE_LEVELS, THRESHOLD, VAR_COST
+from .config import HULU_COST, PMAX, PMIN, PRICE_LEVELS, THRESHOLD, VAR_COST
 
 
 class Engine:
@@ -51,7 +51,3 @@ class Engine:
 def price_grid(lo, hi, step):
     return np.round(np.arange(lo, hi + 1e-6, step), 2)
 
-
-def good_range(df, col):
-    top = df[col].max()
-    return df[df[col] >= GOOD_RANGE * top]

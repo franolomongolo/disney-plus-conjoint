@@ -6,7 +6,7 @@ responses = "data/2026-12-03_responses.csv"   # survey export, anonymized (no ti
 
 [survey]
 threshold = 50                                # rating >= 50 means "would subscribe"
-threshold_alt = 70                            # sensitivity check (D6)
+threshold_alt = 70                            # stricter "would subscribe" bar (check D5)
 price_levels = [9.99, 13.99, 17.99, 21.99]    # tested monthly prices; the base level is the last one
 weeks_per_month = 4.33
 
@@ -23,7 +23,8 @@ weeks_per_month = 4.33
 var_cost = 2.00             # ASSUMPTION: variable cost per subscriber per active month ($)
 ad_rev_per_hour = 0.12      # ASSUMPTION: ad revenue per hour watched (~4 ads/hour x $30 CPM / 1000)
 disney_hours_share = 0.50   # ASSUMPTION: share of hours on the most-watched service that would be Disney+
-hulu_cost = 0.00            # ASSUMPTION: extra Hulu content cost per bundle subscriber-month
+hulu_cost = 0.00            # ASSUMPTION: extra Hulu cost per bundle subscriber-month (joint line-up only;
+                            #   case 3 maximises revenue because we have no Hulu cost data)
 
 [current_prices]            # ASSUMPTION (placeholders): today's monthly price of each Disney+ plan
 disney_ads = 9.99
@@ -38,15 +39,4 @@ discount_max = 0.40         # annual discount tested from 0 to this
 discount_step_case = 0.025
 discount_step_joint = 0.05
 case2_monthly = 17.99       # monthly reference price in case 2 (no ads)
-case3_base = 13.99          # Disney+ alone in case 3 (no ads); bundle = base + x <= top price level
-good_range = 0.95           # "good prices" = combinations with >= 95% of the best margin
-
-[segments]
-k_range = [2, 3, 4]
-kmeans_seeds = 50
-min_segment = 5             # smallest segment size we accept
-
-[checks]
-hulu_cost_grid = [0, 1, 2, 3, 4, 5]   # D9
-boot_n = 300                          # D8 bootstrap draws (a full run takes ~2 min)
-boot_seed = 7
+case3_base = 13.99          # Disney+ alone in case 3 (no ads); bundle = base + x, up to the top tested price

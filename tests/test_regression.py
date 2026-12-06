@@ -3,7 +3,7 @@
     python -m unittest discover tests                # check
     python tests/test_regression.py --update         # accept new numbers (new data or a deliberate change)
 
-Skips the bootstrap (D8) to stay fast (a few seconds).
+Runs in a few seconds.
 """
 import json
 import sys
@@ -26,7 +26,7 @@ def key_results():
     C = block_c(st)
     basic = A["basic_partworths"].set_index("measure")
     d1, _ = check_price_sanity(st.ok)
-    d3, _ = check_holdout(st.ok, st.long)
+    d3, _, _ = check_holdout(st.ok, st.long)
     c1b, c2b, c3b, jb = C["c1b"], C["c2b"], C["c3b"], C["jb"]
     return {
         "n_used": len(st.ok),
@@ -36,11 +36,11 @@ def key_results():
         "median_wtp_noads": basic.loc["wtp_noads", "median"],
         "case1_p_ads": c1b.p_ads, "case1_p_premium": c1b.p_premium, "case1_margin": c1b.margin_both,
         "case2_discount": c2b.discount, "case2_net": c2b.net,
-        "case3_upcharge": c3b.upcharge, "case3_net": c3b.net,
+        "case3_upcharge": c3b.upcharge, "case3_revenue": c3b.revenue_per_100_month,
         "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
         "joint_discount": jb.annual_discount, "joint_upcharge": jb.bundle_upcharge, "joint_margin": jb.margin,
         "one_by_one_margin": C["obo_margin"],
-        "segments_k": int(B["profile"]["segment"].nunique()),
+        "n_segments": int(B["profile"]["segment"].nunique()),
         "d1_share_monotone": d1.share_monotone[0],
         "d3_mae_model": d3.mae_model[0],
     }

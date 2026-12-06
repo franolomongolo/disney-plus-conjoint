@@ -1,13 +1,17 @@
-"""Block C: the four business cases (ad tier, annual, Hulu bundle, joint line-up), all by grid search."""
+"""Block C: the four business cases.
+
+Cases 1, 2 and 4 use the simulator (who picks which plan) and maximise yearly profit by grid search.
+Case 3 (Hulu) maximises revenue from each person's willingness to pay for Hulu: we have no data on
+what Hulu costs Disney or on cannibalisation of standalone Hulu.
+"""
 import numpy as np
 import pandas as pd
 
-from .config import (CASE2_MONTHLY, CASE3_BASE, DISC_CASE, DISC_JOINT, PMAX, PMIN, STEP_CASE, STEP_JOINT,
-                     THRESHOLD)
+from .config import CASE2_MONTHLY, CASE3_BASE, DISC_CASE, DISC_JOINT, PMAX, PMIN, STEP_CASE, STEP_JOINT, THRESHOLD
 from .engine import price_grid
 
 
-# 2. CASE 1: ad tier vs premium vs nothing (Disney+ only, monthly)
+# CASE 1: ad tier vs premium vs nothing (Disney+ only, monthly)
 def case1(E, T=THRESHOLD):
     rows = []
     for pa in price_grid(PMIN, PMAX, STEP_CASE):
@@ -17,8 +21,8 @@ def case1(E, T=THRESHOLD):
             both = {"ads": (0, 0, 0, pa), "premium": (0, 1, 0, pp)}
             only = {"premium": (0, 1, 0, pp)}
             cb, co = E.choose(both, T), E.choose(only, T)
-            acq = (cb == "ads") & (co == "none")
-            can = (cb == "ads") & (co == "premium")
+            acq = (cb == "ads") & (co == "none")          # new subscribers won by the ad tier
+            can = (cb == "ads") & (co == "premium")       # premium subscribers who move down
             rows.append(dict(
                 p_ads=pa, p_premium=pp,
                 margin_both=E.per100(E.margin(cb, both)), margin_premium_only=E.per100(E.margin(co, only)),
@@ -33,54 +37,43 @@ def case1(E, T=THRESHOLD):
     return g, best, prem.idxmax(), prem.max()
 
 
-def heavy_viewer_check(E, pa, pp, T=THRESHOLD):
-    """Who Disney wants on the ad tier (a_i*M > (pp-pa)*M, i.e. a_i > pp-pa) vs where they go."""
-    both = {"ads": (0, 0, 0, pa), "premium": (0, 1, 0, pp)}
-    ch = E.choose(both, T)
-    disney_prefers_ads = E.ad > (pp - pa)
-    return pd.DataFrame({"ad_rev_month": E.ad, "choice": ch, "disney_prefers_ads": disney_prefers_ads})
-
-
-# 3. CASE 2: monthly vs annual (no ads)
+# CASE 2: monthly vs annual (no ads)
 def case2(E, T=THRESHOLD, pm=CASE2_MONTHLY, discounts=DISC_CASE):
     only = {"monthly": (0, 1, 0, pm)}
     c0 = E.choose(only, T)
     m0 = E.margin(c0, only)
     rows = []
     for d in discounts:
-        plans = {"monthly": (0, 1, 0, pm), "annual": (0, 1, 1, round(pm * (1 - d), 2))}
+        pa = round(pm * (1 - d), 2)
+        plans = {"monthly": (0, 1, 0, pm), "annual": (0, 1, 1, pa)}
         c = E.choose(plans, T)
         delta = E.margin(c, plans) - m0
-        rows.append(dict(discount=d, p_annual=round(pm * (1 - d), 2), net=E.per100(delta),
-                         gains=E.per100(delta.clip(min=0)), losses=E.per100(delta.clip(max=0)),
-                         n_annual=int((c == "annual").sum()),
-                         n_switch_from_monthly=int(((c == "annual") & (c0 == "monthly")).sum()),
-                         n_new_subs=int(((c == "annual") & (c0 == "none")).sum()),
-                         breakeven_months=round(12 * (1 - d), 2)))
+        new = (c == "annual") & (c0 == "none")
+        switch = (c == "annual") & (c0 == "monthly")
+        rows.append(dict(discount=d, p_annual=pa, net=E.per100(delta),
+                         from_new_subscribers=E.per100(delta * new),
+                         from_switchers_gaining=E.per100((delta * switch).clip(min=0)),
+                         from_switchers_losing=E.per100((delta * switch).clip(max=0)),
+                         n_annual=int((c == "annual").sum()), n_new_subs=int(new.sum()),
+                         n_switch_from_monthly=int(switch.sum()), breakeven_months=round(12 * (1 - d), 2)))
     g = pd.DataFrame(rows)
     return g, g.loc[g["net"].idxmax()]
 
 
-# 4. CASE 3: Hulu bundle (no ads, monthly)
-def case3(E, T=THRESHOLD, pd_=CASE3_BASE):
-    only = {"disney": (0, 1, 0, pd_)}
-    c0 = E.choose(only, T)
-    m0 = E.margin(c0, only)
+# CASE 3: how much extra can we charge for Hulu? (reservation prices, revenue only)
+def case3(ok, base=CASE3_BASE, step=STEP_CASE):
+    """Each person's WTP for Hulu is their reservation price for the add-on. Revenue = upcharge x people willing."""
+    wtp = ok["wtp_hulu"].dropna().to_numpy()
     rows = []
-    for x in price_grid(0, PMAX - pd_, STEP_CASE):
-        plans = {"disney": (0, 1, 0, pd_), "bundle": (1, 1, 0, round(pd_ + x, 2))}
-        c = E.choose(plans, T)
-        delta = E.margin(c, plans) - m0
-        up = (c == "bundle") & (c0 == "disney")
-        new = (c == "bundle") & (c0 == "none")
-        rows.append(dict(upcharge=x, bundle_price=round(pd_ + x, 2), net=E.per100(delta),
-                         upsell=E.per100(delta * up), acquisition=E.per100(delta * new),
-                         n_upsell=int(up.sum()), n_new_subs=int(new.sum()), share_bundle=(c == "bundle").mean()))
+    for x in price_grid(step, PMAX - base, step):          # bundle stays within the tested prices
+        willing = wtp >= x - 1e-9
+        rows.append(dict(upcharge=x, bundle_price=round(base + x, 2), n_willing=int(willing.sum()),
+                         share_willing=willing.mean(), revenue_per_100_month=100 * x * willing.mean()))
     g = pd.DataFrame(rows)
-    return g, g.loc[g["net"].idxmax()]
+    return g, g.loc[g["revenue_per_100_month"].idxmax()]
 
 
-# 5. JOINT: full line-up, all prices at once
+# CASE 4: full line-up, all prices at once
 def lineup(pa, pp, d, x):
     """Plans in the joint line-up: (hulu, noads, annual, monthly price). Edit here to change it."""
     return {"Ads monthly": (0, 0, 0, pa), "Premium monthly": (0, 1, 0, pp),

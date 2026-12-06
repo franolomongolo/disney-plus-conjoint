@@ -29,31 +29,31 @@ First what customers value (A), then who they are (B), then the pricing decision
 |---|---|---|
 | **Data** | Who answered, and can we trust each answer? | [00 Data and quality](notebooks/00_data_quality.ipynb) |
 | **A. Basic conjoint** | What do customers value, and what is each feature worth in \$? | [01 What customers value](notebooks/01_what_customers_value.ipynb) |
-| **B. Segments** | What customer groups exist, who is in each, and what would each pay for? (k-means on importances) | [02 Segments](notebooks/02_segments.ipynb) |
+| **B. Segments** | What customer groups exist, who is in each, and what would each pay for? (each person goes to the attribute that matters most to them) | [02 Segments](notebooks/02_segments.ipynb) |
 | **C. Business cases** | Ad tier: does a cheaper plan with ads pay off? | [03 Ad tier](notebooks/03_ad_tier.ipynb) |
 | | Annual plan: what discount locks people in? | [04 Annual](notebooks/04_annual.ipynb) |
-| | Hulu bundle: how much extra can we charge? | [05 Bundle](notebooks/05_bundle.ipynb) |
+| | Hulu bundle: how much extra can we charge? (revenue from each person's reservation price) | [05 Bundle](notebooks/05_bundle.ipynb) |
 | | Full line-up: all prices at once, and does each segment pick its own plan? | [06 Full line-up](notebooks/06_full_lineup.ipynb) |
-| **D. Checks** | Is the data good, does the model predict, do the results hold? (D1–D10) | [07 Can we trust it?](notebooks/07_can_we_trust_it.ipynb) |
+| **D. Checks** | Is the data good, does the model predict, do the results hold? (D1–D5) | [07 Can we trust it?](notebooks/07_can_we_trust_it.ipynb) |
 
 Each notebook starts with its business question, its formula and the assumptions it uses, so it can be read on its own. Outputs are saved in the notebooks, so GitHub shows the results without running anything.
 
-The full method, with every equation, assumption and known bias, is in the [discovery doc](docs/2026-12-03_discovery-doc-analisis-conjoint.md).
+The full method, with every equation, decision, assumption and known bias, is in the [discovery doc](docs/discovery-doc.md). The plain-language version for the team is the [executive summary](docs/executive-summary.md). Both are markdown, so we keep iterating on them here.
 
 ## Repository map
 
 ```
 ├── config.toml          every number we assumed (costs, ad revenue, today's prices, grids) in one place
 ├── data/                survey responses, anonymized
-├── docs/                discovery doc (full method) and executive summary
+├── docs/                discovery-doc.md (full method) and executive-summary.md (plain language)
 ├── notebooks/           one notebook per block: the story, tables and charts
 ├── src/conjoint/        the analysis code; every number is computed here, once
 │   ├── load.py          read the survey export, parse the 16 cards
 │   ├── model.py         one OLS per respondent: utilities, WTP, importance
 │   ├── engine.py        market simulator: utility of any plan, choice rule, margin
-│   ├── segments.py      k-means + pooled regression per segment
-│   ├── cases.py         business cases 1–4 (grid search)
-│   ├── checks.py        checks D1–D10 (holdout, +$2 validation, bootstrap, tornado…)
+│   ├── segments.py      segment = attribute with the highest importance, then one pooled regression per segment
+│   ├── cases.py         business cases 1–4 (exhaustive grid search; case 3 = Hulu reservation-price revenue)
+│   ├── checks.py        checks D1–D4 (price sanity, annual consistency, holdout card, current subscribers); D5 lives in blocks.py
 │   ├── blocks.py        the four blocks as functions; the notebooks and the report call these
 │   └── report.py        full run → outputs/results.xlsx + outputs/summary.md
 ├── scripts/
@@ -68,7 +68,7 @@ Requires Python 3.11 or newer.
 
 ```bash
 pip install -r requirements.txt
-python scripts/run_all.py              # full report (about 2 min, includes a 300-draw bootstrap)
+python scripts/run_all.py              # full report (a few seconds)
 python scripts/execute_notebooks.py    # refresh the outputs stored in the notebooks
 python -m unittest discover tests      # check that the key results still match
 ```
@@ -77,6 +77,7 @@ To explore the analysis interactively, open any notebook in Jupyter or VS Code. 
 
 ## Assumptions and caveats
 
-- **Costs and ad revenue are assumptions** (variable cost per subscriber, ad revenue per viewing hour, Hulu content cost). They live in `config.toml`, and check D10 shows which one moves the answer most.
+- **Costs and ad revenue are assumptions** (variable cost per subscriber, ad revenue per viewing hour). They live in `config.toml`. We have no data on Hulu's cost or on cannibalised Hulu subscribers, so the Hulu case maximises revenue only.
 - **The annual plan is an upper bound.** The survey showed the 12-month plan as a monthly price, so some people may have rated it as if they could still cancel. Check D2 measures how much this matters.
-- **Small sample.** With about 20 respondents, segments and bootstrap ranges are indicative only.
+- **Small sample.** With about 20 respondents, segments of 1-2 people are illustrations, not segments, and single respondents move results.
+- **Stated intent.** People overstate whether they'd subscribe; check D5 (bar at 70 instead of 50) shows prices would be lower, so read ours as the top of the range.
