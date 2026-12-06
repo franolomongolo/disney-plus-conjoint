@@ -3,9 +3,9 @@ so every number is computed in exactly one place.
 
     st = load_study()        # data + individual regressions + simulation engine
     A  = block_a(st)         # what do customers value?
-    B  = block_b(st)         # business cases 1-4
-    C  = block_c(st, B)      # segments
-    D  = block_d(st, B)      # checks D1-D10 (D8 bootstrap takes ~1.5 min)
+    B  = block_b(st)         # who are they? segments (adds a `segment` column)
+    C  = block_c(st)         # business cases 1-4 (+ which segment drives each, if B ran first)
+    D  = block_d(st, C)      # checks D1-D10 (D8 bootstrap takes ~1.5 min)
 """
 from dataclasses import dataclass
 
@@ -71,64 +71,69 @@ def block_a(st):
 
 
 # -----------------------------------------------------------------------------
-# Block B: business cases, one by one and joint
+# Block B: segments (adds a `segment` column to st.ok and st.pw)
 # -----------------------------------------------------------------------------
 def block_b(st):
-    ok, E = st.ok, st.E
+    ok = st.ok
     B = {}
-    B["c1"], B["c1b"], B["c1_prem_p"], B["c1_prem_m"] = case1(E)
-    c1b = B["c1b"]
-    B["heavy_viewers"] = heavy_viewer_check(E, c1b.p_ads, c1b.p_premium).assign(rid=ok["rid"].to_numpy())
-    B["c2"], B["c2b"] = case2(E)
-    B["c2_people"] = pd.DataFrame({"rid": ok["rid"], "months": E.M, "wtp_annual": ok["wtp_annual"],
-                                   "choice_at_best": E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY),
-                                                               "annual": (0, 1, 1, B["c2b"].p_annual)})})
-    B["c3"], B["c3b"] = case3(E)
-    wtp_h = ok["wtp_hulu"].dropna()
-    addon = pd.DataFrame({"x": price_grid(0, 15, 0.5)})
-    addon["share_wtp_at_least_x"] = [(wtp_h >= x).mean() for x in addon["x"]]
-    B["addon"] = addon
-
-    B["jg"], B["jb"] = jg, jb = joint(E)
-    obo = (c1b.p_ads, c1b.p_premium, B["c2b"].discount, min(B["c3b"].upcharge, PMAX - c1b.p_premium))
-    B["obo_margin"], _ = evaluate_lineup(E, *obo)
-    j_best_margin, B["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge)
-    B["jvo"] = pd.DataFrame([
-        dict(version="one-by-one optima", p_ads=obo[0], p_premium=obo[1], annual_discount=obo[2],
-             bundle_upcharge=obo[3], margin=B["obo_margin"]),
-        dict(version="joint optimum", p_ads=jb.p_ads, p_premium=jb.p_premium, annual_discount=jb.annual_discount,
-             bundle_upcharge=jb.bundle_upcharge, margin=j_best_margin)])
-    B["jrange"] = good_range(jg, "margin")[["p_ads", "p_premium", "annual_discount", "bundle_upcharge"]].agg(
-        ["min", "max"]).T
-    return B
-
-
-# -----------------------------------------------------------------------------
-# Block C: segments (adds a `segment` column to st.ok and st.pw)
-# -----------------------------------------------------------------------------
-def block_c(st, B):
-    ok, E = st.ok, st.E
-    C = {}
-    seg, C["seg_k"], C["seg_pw"], C["seg_note"] = segments(ok, st.long)
+    seg, B["seg_k"], B["seg_pw"], B["seg_note"] = segments(ok, st.long)
     ok["segment"] = seg.values
     if "segment" not in st.pw:
         st.pw = st.pw.merge(ok[["rid", "segment"]], on="rid", how="left")
-    C["profile"] = ok.groupby("segment").agg(
+    B["profile"] = ok.groupby("segment").agg(
         n=("rid", "size"), share=("rid", lambda s: len(s) / len(ok)), months=("months", "mean"),
         hours=("hours", "mean"), student=("student", lambda s: (s == "Yes").mean()),
         kids=("kids", lambda s: (s == "Yes").mean()),
         current_subs=("status", lambda s: (s == "Subscribe now").mean())).reset_index()
-    C["seg_plan"] = pd.crosstab(ok["segment"], B["j_choice"], normalize="index").reset_index()
+    return B
 
-    # Segment x business case: who drives each case at its best prices
-    c1b, c2b, c3b = B["c1b"], B["c2b"], B["c3b"]
+
+# -----------------------------------------------------------------------------
+# Block C: business cases, one by one and joint
+# -----------------------------------------------------------------------------
+def block_c(st):
+    ok, E = st.ok, st.E
+    C = {}
+    C["c1"], C["c1b"], C["c1_prem_p"], C["c1_prem_m"] = case1(E)
+    c1b = C["c1b"]
+    C["heavy_viewers"] = heavy_viewer_check(E, c1b.p_ads, c1b.p_premium).assign(rid=ok["rid"].to_numpy())
+    C["c2"], C["c2b"] = case2(E)
+    C["c2_people"] = pd.DataFrame({"rid": ok["rid"], "months": E.M, "wtp_annual": ok["wtp_annual"],
+                                   "choice_at_best": E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY),
+                                                               "annual": (0, 1, 1, C["c2b"].p_annual)})})
+    C["c3"], C["c3b"] = case3(E)
+    wtp_h = ok["wtp_hulu"].dropna()
+    addon = pd.DataFrame({"x": price_grid(0, 15, 0.5)})
+    addon["share_wtp_at_least_x"] = [(wtp_h >= x).mean() for x in addon["x"]]
+    C["addon"] = addon
+
+    C["jg"], C["jb"] = jg, jb = joint(E)
+    obo = (c1b.p_ads, c1b.p_premium, C["c2b"].discount, min(C["c3b"].upcharge, PMAX - c1b.p_premium))
+    C["obo_margin"], _ = evaluate_lineup(E, *obo)
+    j_best_margin, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge)
+    C["jvo"] = pd.DataFrame([
+        dict(version="one-by-one optima", p_ads=obo[0], p_premium=obo[1], annual_discount=obo[2],
+             bundle_upcharge=obo[3], margin=C["obo_margin"]),
+        dict(version="joint optimum", p_ads=jb.p_ads, p_premium=jb.p_premium, annual_discount=jb.annual_discount,
+             bundle_upcharge=jb.bundle_upcharge, margin=j_best_margin)])
+    C["jrange"] = good_range(jg, "margin")[["p_ads", "p_premium", "annual_discount", "bundle_upcharge"]].agg(
+        ["min", "max"]).T
+    if "segment" in ok:
+        C.update(segments_by_case(st, C))
+    return C
+
+
+def segments_by_case(st, C):
+    """Which segment drives each business case, and which plan each segment picks in the best line-up."""
+    ok, E = st.ok, st.E
+    c1b, c2b, c3b = C["c1b"], C["c2b"], C["c3b"]
     c1_both = {"ads": (0, 0, 0, c1b.p_ads), "premium": (0, 1, 0, c1b.p_premium)}
     c1_cb, c1_co = E.choose(c1_both), E.choose({"premium": c1_both["premium"]})
     c2_c = E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY), "annual": (0, 1, 1, c2b.p_annual)})
     c3_only = {"disney": (0, 1, 0, CASE3_BASE)}
     c3_c0 = E.choose(c3_only)
     c3_c = E.choose({**c3_only, "bundle": (1, 1, 0, c3b.bundle_price)})
-    C["seg_case"] = pd.DataFrame({
+    seg_case = pd.DataFrame({
         "segment": ok["segment"],
         "case1_acquired_by_ads_tier": (c1_cb == "ads") & (c1_co == "none"),
         "case1_downgraded_to_ads": (c1_cb == "ads") & (c1_co == "premium"),
@@ -137,13 +142,14 @@ def block_c(st, B):
         "case3_upsold_to_bundle": (c3_c == "bundle") & (c3_c0 == "disney"),
         "case3_new_via_bundle": (c3_c == "bundle") & (c3_c0 == "none"),
     }).groupby("segment").sum().reset_index()
-    return C
+    seg_plan = pd.crosstab(ok["segment"], C["j_choice"], normalize="index").reset_index()
+    return dict(seg_case=seg_case, seg_plan=seg_plan)
 
 
 # -----------------------------------------------------------------------------
 # Block D: checks
 # -----------------------------------------------------------------------------
-def hulu_cost_sensitivity(st, B):
+def hulu_cost_sensitivity(st, C):
     """D9. Best bundle upcharge (case 3) and joint line-up for each Hulu cost in config."""
     E, rows = st.E, []
     for ch in HULU_COST_GRID:
@@ -151,7 +157,7 @@ def hulu_cost_sensitivity(st, B):
         _, b3 = case3(E)
         _, bj = joint(E)
         g3 = case3(E)[0]
-        at_base = g3.loc[np.isclose(g3["upcharge"], B["c3b"].upcharge)].iloc[0]
+        at_base = g3.loc[np.isclose(g3["upcharge"], C["c3b"].upcharge)].iloc[0]
         rows.append(dict(hulu_cost=ch, case3_best_upcharge=b3.upcharge, case3_best_net=b3.net,
                          case3_net_at_base_upcharge=at_base.net, case3_share_bundle=b3.share_bundle,
                          joint_bundle_upcharge=bj.bundle_upcharge, joint_share_bundle=bj["share_Bundle monthly"],
@@ -160,10 +166,10 @@ def hulu_cost_sensitivity(st, B):
     return pd.DataFrame(rows)
 
 
-def threshold_sensitivity(st, B):
+def threshold_sensitivity(st, C):
     """D6. Key results with the "would subscribe" bar at 50 vs 70."""
     E = st.E
-    c1b, c2b, c3b, jb = B["c1b"], B["c2b"], B["c3b"], B["jb"]
+    c1b, c2b, c3b, jb = C["c1b"], C["c2b"], C["c3b"], C["jb"]
     _, c1b70, _, _ = case1(E, THRESHOLD_ALT)
     _, c2b70 = case2(E, THRESHOLD_ALT)
     _, c3b70 = case3(E, THRESHOLD_ALT)
@@ -179,17 +185,17 @@ def threshold_sensitivity(st, B):
                                        jb70.bundle_upcharge, jb70.margin]})
 
 
-def block_d(st, B, bootstrap=True):
+def block_d(st, C, bootstrap=True):
     ok, E = st.ok, st.E
     D = {}
     D["val"], D["val_lam"] = validation(ok, E)                       # D5
     D["d1"], D["d1_people"] = check_price_sanity(ok)                 # D1
-    D["d2"] = check_annual_consistency(E, ok, B["c2b"].discount)     # D2
+    D["d2"] = check_annual_consistency(E, ok, C["c2b"].discount)     # D2
     D["d3"], D["d3_people"] = check_holdout(ok, st.long)            # D3
     D["d4"] = check_current_plan(ok, E)                              # D4
     if bootstrap:
         D["d8"], D["d8_draws"] = check_bootstrap(ok)                 # D8
-    D["d10"] = check_tornado(ok, B["jb"].margin)                     # D10
-    D["hulu_sens"] = hulu_cost_sensitivity(st, B)                    # D9
-    D["sens"] = threshold_sensitivity(st, B)                         # D6 (D7 = B["jrange"])
+    D["d10"] = check_tornado(ok, C["jb"].margin)                     # D10
+    D["hulu_sens"] = hulu_cost_sensitivity(st, C)                    # D9
+    D["sens"] = threshold_sensitivity(st, C)                         # D6 (D7 = C["jrange"])
     return D

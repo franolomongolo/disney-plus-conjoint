@@ -14,35 +14,35 @@ README = [
     ("respondents", "One row per respondent: answers, part-worths (beta), lambda, WTP ($/mo), importance, segment, flags"),
     ("basic_partworths", "Block A: mean / median / sd / share positive of each utility, importance and WTP"),
     ("status_quo", "Block A: share and margin per 100 at today's prices (CURRENT_PRICE placeholders)"),
-    ("card_means", "Mean rating per card"),
-    ("demand_by_price", "Share rating >= threshold at each monthly price, per plan (each plan on its own)"),
-    ("case1_ads_grid", "Case 1: yearly margin per 100 respondents for every P_ads x P_premium, plus decomposition"),
-    ("case1_good_range", "Case 1: price pairs within 95% of the best margin"),
-    ("case1_heavy_viewers", "Case 1 at best prices: ad revenue per person vs where they go"),
-    ("case2_annual_grid", "Case 2: net / gains / losses per annual discount"),
-    ("case2_people", "Case 2 at best discount: months/year, WTP for annual and choice per person"),
-    ("case3_hulu_grid", "Case 3: net / upsell / acquisition per bundle upcharge"),
-    ("case3_addon_demand", "Case 3: share of respondents with WTP_Hulu >= x"),
-    ("joint_top", "Joint: top 25 line-ups (all prices at once) with plan shares"),
-    ("joint_vs_one_by_one", "Joint best vs plugging the one-by-one optima into the same line-up"),
-    ("joint_good_range", "Joint: min/max of each price among line-ups within 95% of the best"),
-    ("seg_choose_k", "Segments: inertia and silhouette for each k"),
-    ("seg_partworths", "Segments: pooled regression per segment, lambda, WTP, importance"),
-    ("seg_profile", "Segments: size and profile (months, hours, student, kids, Disney+ status)"),
-    ("seg_x_case", "Segments: who is acquired / downgrades (case 1), takes annual (case 2), buys the bundle (case 3)"),
-    ("seg_x_plan", "Segments: share choosing each plan in the joint best line-up"),
-    ("case3_hulu_cost_sens", "Case 3 + joint: best bundle upcharge, net gain and bundle share for Hulu cost $0-$5/sub-month"),
-    ("check_d1_price_sanity", "D1: share of people whose rating falls as price rises"),
-    ("check_d2_annual", "D2: who takes the annual plan by months/year band (quantifies the annual bias)"),
-    ("check_d3_holdout", "D3: leave-one-card-out prediction error vs a naive benchmark"),
-    ("check_d3_holdout_people", "D3: holdout error per respondent"),
-    ("check_d4_current_plan", "D4: predicted vs actual plan for current subscribers at today's prices"),
-    ("check_d8_bootstrap", "D8: mean / 5th / median / 95th percentile of every optimum over the bootstrap draws"),
-    ("check_d8_bootstrap_draws", "D8: every bootstrap draw"),
-    ("check_d10_tornado", "D10: joint optimum with each cost assumption at -50% / +50%"),
-    ("validation_2usd", "Validation: conjoint prediction vs stated reaction to +$2, per current subscriber"),
-    ("validation_lambda", "Validation: median price sensitivity by stated reaction to +$2"),
-    ("sensitivity", "Key results with threshold 50 vs 70"),
+    ("card_means", "Block A: mean rating per card"),
+    ("demand_by_price", "Block A: share rating >= threshold at each monthly price, per plan (each plan on its own)"),
+    ("seg_choose_k", "Block B segments: inertia and silhouette for each k"),
+    ("seg_partworths", "Block B segments: pooled regression per segment, lambda, WTP, importance"),
+    ("seg_profile", "Block B segments: size and profile (months, hours, student, kids, Disney+ status)"),
+    ("case1_ads_grid", "Block C case 1: yearly margin per 100 respondents for every P_ads x P_premium, plus decomposition"),
+    ("case1_good_range", "Block C case 1: price pairs within 95% of the best margin"),
+    ("case1_heavy_viewers", "Block C case 1 at best prices: ad revenue per person vs where they go"),
+    ("case2_annual_grid", "Block C case 2: net / gains / losses per annual discount"),
+    ("case2_people", "Block C case 2 at best discount: months/year, WTP for annual and choice per person"),
+    ("case3_hulu_grid", "Block C case 3: net / upsell / acquisition per bundle upcharge"),
+    ("case3_addon_demand", "Block C case 3: share of respondents with WTP_Hulu >= x"),
+    ("joint_top", "Block C joint: top 25 line-ups (all prices at once) with plan shares"),
+    ("joint_vs_one_by_one", "Block C joint best vs plugging the one-by-one optima into the same line-up"),
+    ("joint_good_range", "Block C joint: min/max of each price among line-ups within 95% of the best"),
+    ("seg_x_case", "Block C, segment x case: who is acquired / downgrades (case 1), takes annual (case 2), buys the bundle (case 3)"),
+    ("seg_x_plan", "Block C, segment x plan: share choosing each plan in the joint best line-up"),
+    ("case3_hulu_cost_sens", "Block D (D9): case 3 + joint, best bundle upcharge, net gain and bundle share for Hulu cost $0-$5/sub-month"),
+    ("check_d1_price_sanity", "Block D, D1: share of people whose rating falls as price rises"),
+    ("check_d2_annual", "Block D, D2: who takes the annual plan by months/year band (quantifies the annual bias)"),
+    ("check_d3_holdout", "Block D, D3: leave-one-card-out prediction error vs a naive benchmark"),
+    ("check_d3_holdout_people", "Block D, D3: holdout error per respondent"),
+    ("check_d4_current_plan", "Block D, D4: predicted vs actual plan for current subscribers at today's prices"),
+    ("check_d8_bootstrap", "Block D, D8: mean / 5th / median / 95th percentile of every optimum over the bootstrap draws"),
+    ("check_d8_bootstrap_draws", "Block D, D8: every bootstrap draw"),
+    ("check_d10_tornado", "Block D, D10: joint optimum with each cost assumption at -50% / +50%"),
+    ("validation_2usd", "Block D (D5): conjoint prediction vs stated reaction to +$2, per current subscriber"),
+    ("validation_lambda", "Block D (D5): median price sensitivity by stated reaction to +$2"),
+    ("sensitivity", "Block D (D6): key results with threshold 50 vs 70"),
     ("assumptions", "Every parameter not taken from the survey"),
 ]
 
@@ -62,21 +62,26 @@ def main(path=DATA_FILE):
     st = load_study(path)
     A = block_a(st)
     B = block_b(st)
-    C = block_c(st, B)
-    D = block_d(st, B)
+    C = block_c(st)
+    D = block_d(st, C)
     pw = st.pw
 
     sheets = {
         "README": pd.DataFrame(README, columns=["sheet", "content"]),
-        "respondents": pw.drop(columns=["hours_raw"]), "basic_partworths": A["basic_partworths"],
-        "status_quo": A["status_quo"], "card_means": A["card_means"], "demand_by_price": A["demand_by_price"],
-        "case1_ads_grid": B["c1"], "case1_good_range": good_range(B["c1"], "margin_both"),
-        "case1_heavy_viewers": B["heavy_viewers"],
-        "case2_annual_grid": B["c2"], "case2_people": B["c2_people"], "case3_hulu_grid": B["c3"],
-        "case3_addon_demand": B["addon"],
-        "joint_top": B["jg"].head(25), "joint_vs_one_by_one": B["jvo"], "joint_good_range": B["jrange"].reset_index(),
-        "seg_choose_k": C["seg_k"], "seg_partworths": C["seg_pw"], "seg_profile": C["profile"],
+        "respondents": pw.drop(columns=["hours_raw"]),
+        # Block A
+        "basic_partworths": A["basic_partworths"], "status_quo": A["status_quo"], "card_means": A["card_means"],
+        "demand_by_price": A["demand_by_price"],
+        # Block B
+        "seg_choose_k": B["seg_k"], "seg_partworths": B["seg_pw"], "seg_profile": B["profile"],
+        # Block C
+        "case1_ads_grid": C["c1"], "case1_good_range": good_range(C["c1"], "margin_both"),
+        "case1_heavy_viewers": C["heavy_viewers"],
+        "case2_annual_grid": C["c2"], "case2_people": C["c2_people"], "case3_hulu_grid": C["c3"],
+        "case3_addon_demand": C["addon"],
+        "joint_top": C["jg"].head(25), "joint_vs_one_by_one": C["jvo"], "joint_good_range": C["jrange"].reset_index(),
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
+        # Block D
         "case3_hulu_cost_sens": D["hulu_sens"],
         "check_d1_price_sanity": D["d1"], "check_d2_annual": D["d2"], "check_d3_holdout": D["d3"],
         "check_d3_holdout_people": D["d3_people"], "check_d4_current_plan": D["d4"], "check_d8_bootstrap": D["d8"],
@@ -98,20 +103,20 @@ def main(path=DATA_FILE):
         f"Hulu {st.ok['imp_Hulu'].mean():.0%} · commitment {st.ok['imp_Commitment'].mean():.0%}",
         f"- Median WTP: no ads ${st.ok['wtp_noads'].median():.2f} · Hulu ${st.ok['wtp_hulu'].median():.2f} · "
         f"annual ${st.ok['wtp_annual'].median():.2f} per month", "",
-        "## One by one (yearly margin per 100 respondents)",
-        f"- Case 1: ads ${B['c1b'].p_ads:.2f} + premium ${B['c1b'].p_premium:.2f} -> ${B['c1b'].margin_both:,.0f} "
-        f"vs ${B['c1_prem_m']:,.0f} premium only (${B['c1_prem_p']:.2f}) · acquired {int(B['c1b'].n_acquired)}, "
-        f"cannibalized {int(B['c1b'].n_cannibalized)}",
-        f"- Case 2: best discount {B['c2b'].discount:.1%} (${B['c2b'].p_annual:.2f}/mo) -> net ${B['c2b'].net:,.0f} · "
+        "## Segments", f"- {B['seg_note']}",
+        *[f"- {r.segment}: n={r.n}" for r in B['profile'].itertuples()], "",
+        "## Business cases one by one (yearly margin per 100 respondents)",
+        f"- Case 1: ads ${C['c1b'].p_ads:.2f} + premium ${C['c1b'].p_premium:.2f} -> ${C['c1b'].margin_both:,.0f} "
+        f"vs ${C['c1_prem_m']:,.0f} premium only (${C['c1_prem_p']:.2f}) · acquired {int(C['c1b'].n_acquired)}, "
+        f"cannibalized {int(C['c1b'].n_cannibalized)}",
+        f"- Case 2: best discount {C['c2b'].discount:.1%} (${C['c2b'].p_annual:.2f}/mo) -> net ${C['c2b'].net:,.0f} · "
         f"corr(months, WTP annual) = {pd.Series(st.E.M).corr(st.ok['wtp_annual']):+.2f}",
-        f"- Case 3: best upcharge +${B['c3b'].upcharge:.2f} -> net ${B['c3b'].net:,.0f} · "
+        f"- Case 3: best upcharge +${C['c3b'].upcharge:.2f} -> net ${C['c3b'].net:,.0f} · "
         f"corr(months, WTP Hulu) = {pd.Series(st.E.M).corr(st.ok['wtp_hulu']):+.2f}", "",
         "## Joint",
-        f"- Best line-up: ads ${B['jb'].p_ads:.2f} · premium ${B['jb'].p_premium:.2f} · annual -{B['jb'].annual_discount:.0%} · "
-        f"bundle +${B['jb'].bundle_upcharge:.2f} -> ${B['jb'].margin:,.0f}",
-        f"- One-by-one optima in the same line-up -> ${B['obo_margin']:,.0f}", "",
-        "## Segments", f"- {C['seg_note']}",
-        *[f"- {r.segment}: n={r.n}" for r in C['profile'].itertuples()], "",
+        f"- Best line-up: ads ${C['jb'].p_ads:.2f} · premium ${C['jb'].p_premium:.2f} · annual -{C['jb'].annual_discount:.0%} · "
+        f"bundle +${C['jb'].bundle_upcharge:.2f} -> ${C['jb'].margin:,.0f}",
+        f"- One-by-one optima in the same line-up -> ${C['obo_margin']:,.0f}", "",
         "## Validation (+$2 question)",
         f"- Current subscribers checked: {len(D['val'])} · conjoint matches stated reaction: "
         f"{D['val']['match'].mean():.0%}" if len(D['val']) else "- No current subscriber with a plan the conjoint covers.",

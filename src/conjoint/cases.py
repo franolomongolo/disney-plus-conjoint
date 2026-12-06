@@ -1,4 +1,4 @@
-"""Block B: the four business cases (ad tier, annual, Hulu bundle, joint line-up), all by grid search."""
+"""Block C: the four business cases (ad tier, annual, Hulu bundle, joint line-up), all by grid search."""
 import numpy as np
 import pandas as pd
 

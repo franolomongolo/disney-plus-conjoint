@@ -23,11 +23,11 @@ def key_results():
     st = load_study()
     A = block_a(st)
     B = block_b(st)
-    C = block_c(st, B)
+    C = block_c(st)
     basic = A["basic_partworths"].set_index("measure")
     d1, _ = check_price_sanity(st.ok)
     d3, _ = check_holdout(st.ok, st.long)
-    c1b, c2b, c3b, jb = B["c1b"], B["c2b"], B["c3b"], B["jb"]
+    c1b, c2b, c3b, jb = C["c1b"], C["c2b"], C["c3b"], C["jb"]
     return {
         "n_used": len(st.ok),
         "mean_partworth_hulu": basic.loc["hulu", "mean"],
@@ -39,8 +39,8 @@ def key_results():
         "case3_upcharge": c3b.upcharge, "case3_net": c3b.net,
         "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
         "joint_discount": jb.annual_discount, "joint_upcharge": jb.bundle_upcharge, "joint_margin": jb.margin,
-        "one_by_one_margin": B["obo_margin"],
-        "segments_k": int(C["profile"]["segment"].nunique()),
+        "one_by_one_margin": C["obo_margin"],
+        "segments_k": int(B["profile"]["segment"].nunique()),
         "d1_share_monotone": d1.share_monotone[0],
         "d3_mae_model": d3.mae_model[0],
     }

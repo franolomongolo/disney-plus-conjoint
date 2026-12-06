@@ -1,4 +1,4 @@
-"""Block C: k-means on importances, then one pooled regression per segment (Krishna S5, slide 57)."""
+"""Block B: k-means on importances, then one pooled regression per segment (Krishna S5, slide 57)."""
 import numpy as np
 import pandas as pd
 

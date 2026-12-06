@@ -23,15 +23,17 @@ $$
 
 ## The analysis in four blocks
 
+First what customers value (A), then who they are (B), then the pricing decisions built on both (C), and finally whether we can trust the results (D).
+
 | Block | Question | Notebook |
 |---|---|---|
 | **Data** | Who answered, and can we trust each answer? | [00 Data and quality](notebooks/00_data_quality.ipynb) |
 | **A. Basic conjoint** | What do customers value, and what is each feature worth in \$? | [01 What customers value](notebooks/01_what_customers_value.ipynb) |
-| **B. Business cases** | Ad tier: does a cheaper plan with ads pay off? | [02 Ad tier](notebooks/02_ad_tier.ipynb) |
-| | Annual plan: what discount locks people in? | [03 Annual](notebooks/03_annual.ipynb) |
-| | Hulu bundle: how much extra can we charge? | [04 Bundle](notebooks/04_bundle.ipynb) |
-| | Full line-up: all prices at once | [05 Full line-up](notebooks/05_full_lineup.ipynb) |
-| **C. Segments** | What customer groups exist, and does each pick its own plan? (k-means on importances) | [06 Segments](notebooks/06_segments.ipynb) |
+| **B. Segments** | What customer groups exist, who is in each, and what would each pay for? (k-means on importances) | [02 Segments](notebooks/02_segments.ipynb) |
+| **C. Business cases** | Ad tier: does a cheaper plan with ads pay off? | [03 Ad tier](notebooks/03_ad_tier.ipynb) |
+| | Annual plan: what discount locks people in? | [04 Annual](notebooks/04_annual.ipynb) |
+| | Hulu bundle: how much extra can we charge? | [05 Bundle](notebooks/05_bundle.ipynb) |
+| | Full line-up: all prices at once, and does each segment pick its own plan? | [06 Full line-up](notebooks/06_full_lineup.ipynb) |
 | **D. Checks** | Is the data good, does the model predict, do the results hold? (D1–D10) | [07 Can we trust it?](notebooks/07_can_we_trust_it.ipynb) |
 
 Each notebook starts with its business question, its formula and the assumptions it uses, so it can be read on its own. Outputs are saved in the notebooks, so GitHub shows the results without running anything.
@@ -49,8 +51,8 @@ The full method, with every equation, assumption and known bias, is in the [disc
 │   ├── load.py          read the survey export, parse the 16 cards
 │   ├── model.py         one OLS per respondent: utilities, WTP, importance
 │   ├── engine.py        market simulator: utility of any plan, choice rule, margin
-│   ├── cases.py         business cases 1–4 (grid search)
 │   ├── segments.py      k-means + pooled regression per segment
+│   ├── cases.py         business cases 1–4 (grid search)
 │   ├── checks.py        checks D1–D10 (holdout, +$2 validation, bootstrap, tornado…)
 │   ├── blocks.py        the four blocks as functions; the notebooks and the report call these
 │   └── report.py        full run → outputs/results.xlsx + outputs/summary.md

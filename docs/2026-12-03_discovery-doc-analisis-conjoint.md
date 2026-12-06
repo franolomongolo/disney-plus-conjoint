@@ -1,6 +1,6 @@
 # Discovery doc: Disney+ conjoint analysis
 
-> **Status:** draft for the team (last updated 5 Dec 2026). The method is set and the script is ready; we only need the final responses and the assumption numbers (§8).
+> **Status:** draft for the team (last updated 6 Dec 2026). The method is set and the script is ready; we only need the final responses and the assumption numbers (§8).
 > **Code:** the analysis lives in `src/conjoint/` (one module per step) with one notebook per block in `notebooks/`. `python scripts/run_all.py` runs every step below and writes all results as tables to `outputs/results.xlsx` (one sheet per analysis, explained in the README sheet). Every assumed number is in `config.toml`. Repo guide: [`README.md`](../README.md).
 
 ---
@@ -21,7 +21,7 @@ $$
 
 The best line-up is the one with the highest yearly profit. We report it **per 100 respondents**, so the business cases can be compared and added up.
 
-The analysis has **4 blocks**: A tells us what customers value, B turns that into pricing decisions, C tells us who is behind each decision, D checks whether we can trust it.
+The analysis has **4 blocks**: A tells us what customers value, B tells us who our customers are (segments), C turns that into pricing decisions and shows which segment drives each one, and D checks whether we can trust it.
 
 ### Block A. What do customers value? (basic conjoint, as taught in class)
 
@@ -31,7 +31,7 @@ The analysis has **4 blocks**: A tells us what customers value, B turns that int
 | **A2. Importance** | Which attribute drives the choice most: price, ads, Hulu or commitment? | % of the decision each attribute explains |
 | **A3. Willingness to pay** | How many dollars a month is each feature worth? | Median WTP for no ads, Hulu and annual |
 | **A4. Demand** | At each price, what % would subscribe to each plan? | Demand curve per plan |
-| **A5. Today's market** | What share do Disney's current plans get at today's prices? | Share per plan (and % who don't subscribe): the **status quo** for Block B |
+| **A5. Today's market** | What share do Disney's current plans get at today's prices? | Share per plan (and % who don't subscribe): the **status quo** for Block C |
 
 *The simple formulas*
 
@@ -43,7 +43,19 @@ $$
 
 *Example:* if removing ads adds 15 points and \$1 is worth 3 points to that person, they'd pay \$5 a month for no ads.
 
-### Block B. Four business cases
+### Block B. Who are our customers? (segments)
+
+Not everyone wants the same thing: some care mostly about price, others hate ads, others want Hulu. Averages hide this, so before pricing anything we split respondents into groups.
+
+| | Question | What we show |
+|---|---|---|
+| **B1. Segments** | What groups exist, and how big is each? | 2-4 groups named after what drives them (e.g. "price-driven", "ad-averse", "Hulu fans"), with their % of the sample |
+| **B2. Profile** | Who is in each group? | Students, kids at home, hours watched, months a year, Disney+ status |
+| **B3. Segment WTP** | How much would each group pay for no ads, Hulu and annual? | WTP per segment: room for targeted offers (e.g. students) |
+
+*How* (Krishna, S5, slide 57): (1) one regression per person, (2) group people with similar importances (k-means clustering), (3) one regression per group to get its utilities and WTP.
+
+### Block C. Four business cases (pricing decisions)
 
 | | Business question | The trade-off we measure |
 |---|---|---|
@@ -72,19 +84,7 @@ $$
 \Delta\text{Profit} = \underbrace{\text{upgraders} \times (x - \text{Hulu cost})}_{\text{upsell}} \;+\; \underbrace{\text{new subs} \times \text{margin}_{\text{bundle}}}_{\text{won}}
 $$
 
-### Block C. Who are our customers? (segments)
-
-Not everyone wants the same thing: some care mostly about price, others hate ads, others want Hulu. Averages hide this, so we split respondents into groups.
-
-| | Question | What we show |
-|---|---|---|
-| **C1. Segments** | What groups exist, and how big is each? | 2-4 groups named after what drives them (e.g. "price-driven", "ad-averse", "Hulu fans"), with their % of the sample |
-| **C2. Profile** | Who is in each group? | Students, kids at home, hours watched, months a year, Disney+ status |
-| **C3. Segment WTP** | How much would each group pay for no ads, Hulu and annual? | WTP per segment: room for targeted offers (e.g. students) |
-| **C4. Who drives each case** | Which group does the ad tier win? Who takes the annual plan? Who buys the bundle? | Segment × business case |
-| **C5. Does the line-up work?** | Does each group pick a **different** plan? | Segment × plan in the best line-up. One plan per segment = versioning works |
-
-*How* (Krishna, S5, slide 57): (1) one regression per person, (2) group people with similar importances (k-means clustering), (3) one regression per group to get its utilities and WTP.
+*Who drives each case.* With the segments from Block B, each case also shows **which group** it wins (who the ad tier acquires, who takes the annual plan, who buys the bundle), and the full line-up shows whether **each group picks its own plan**. One plan per segment means the versioning works.
 
 ### Block D. Can we trust it? (checks)
 
@@ -97,7 +97,7 @@ Not everyone wants the same thing: some care mostly about price, others hate ads
 | **Model · D5. +\$2 reality check** | Does the conjoint agree with what subscribers say they'd do if their price went up by \$2? | Predicted (keep / switch to ads / cancel) vs. stated; % match |
 | **Results · D6. Threshold 70** | Do the results hold if "would subscribe" means 70+ instead of 50+? | Rerun everything |
 | **Results · D7. Good-price range** | How precise is the optimum? | Every price combination within 95% of the best profit |
-| **Results · D8. Bootstrap** | Would the optimal prices change with a different sample? | Redo the analysis 500 times on resampled respondents; range of optimal prices |
+| **Results · D8. Bootstrap** | Would the optimal prices change with a different sample? | Redo the analysis 300 times on resampled respondents; range of optimal prices |
 | **Results · D9. Hulu cost** | Does the bundle still pay if Hulu costs Disney \$0-\$5 per subscriber per month? | Rerun case 3 and the full line-up |
 | **Results · D10. Assumptions** | Which assumption moves the recommendation most? | Variable cost, ad revenue and Disney+ viewing hours ±50% (tornado) |
 
@@ -106,8 +106,9 @@ Not everyone wants the same thing: some care mostly about price, others hate ads
 ### What comes out
 
 1. **What customers value** (Block A): importance and dollar value of ads, Hulu and commitment.
-2. **A recommended line-up** (Block B): prices for ads, premium, annual and bundle, and how many people each plan wins or steals.
-3. **Who buys what** (Block C): the customer segments, and which plan each one picks.
+2. **Who our customers are** (Block B): the customer segments, who is in each and what each would pay for.
+3. **A recommended line-up** (Block C): prices for ads, premium, annual and bundle, how many people each plan wins or steals, and which segment buys each plan.
+4. **How much to trust it** (Block D): accuracy of the model and how stable the recommended prices are.
 
 ---
 
@@ -115,12 +116,12 @@ Not everyone wants the same thing: some care mostly about price, others hate ads
 
 | # | Question | Hypothesis | Output |
 |---|---|---|---|
-| **0** | Basic read: what do customers value? | Price matters most; ads and Hulu are worth a few dollars a month | Utilities, importance, WTP, share at today's prices |
-| **1** | Ad tier vs. premium vs. no sub | The ad tier **acquires** more than it **cannibalizes** | Optimal ad and premium prices |
-| **2** | Monthly vs. annual | An annual plan locks in **spike subscribers** without overpaying loyal ones | Optimal annual discount $d$ |
-| **3** | Hulu bundle | The bundle adds margin via **upsell + new subs** | Optimal bundle upcharge $x$ |
-| **4** | **Joint** | Plans cannibalize each other, so prices must be set **together** | Final line-up and prices |
-| **5** | Segments | Distinct segments exist (price-driven, ad-averse, Hulu fans) and each self-selects into a different plan | Segment profiles, who drives each case, segment × plan |
+| **A** | Basic read: what do customers value? | Price matters most; ads and Hulu are worth a few dollars a month | Utilities, importance, WTP, share at today's prices |
+| **B** | Segments | Distinct segments exist (price-driven, ad-averse, Hulu fans) | Segment sizes, profiles and WTP |
+| **C1** | Ad tier vs. premium vs. no sub | The ad tier **acquires** more than it **cannibalizes** | Optimal ad and premium prices; which segment it wins |
+| **C2** | Monthly vs. annual | An annual plan locks in **spike subscribers** without overpaying loyal ones | Optimal annual discount $d$; who takes it |
+| **C3** | Hulu bundle | The bundle adds margin via **upsell + new subs** | Optimal bundle upcharge $x$; who buys it |
+| **C4** | **Joint** | Plans cannibalize each other, so prices must be set **together**; each segment self-selects into a different plan | Final line-up and prices; segment × plan |
 
 ---
 
@@ -239,33 +240,7 @@ This is also the **status quo** we compare every business case against.
 
 ---
 
-## 5. Block B: business cases (one by one, then joint)
-
-**Why not linear programming:** profit moves in **steps** (people jump between plans at a price threshold), not in straight lines, so LP and Excel Solver get stuck.
-**What we use:** **grid search.** We try every price combination (\$0.50 steps one by one, \$1 steps in the joint run) and keep the best. It's exact and takes seconds.
-
-| Run | What we offer | What we optimize | Key read-out |
-|---|---|---|---|
-| **1. Ads** | Ad plan + premium (D+ only, monthly) | Ad price × premium price (premium always dearer) | Acquired vs. cannibalized; does ad revenue offset the price lost? |
-| **2. Annual** | Monthly at \$17.99 + annual at $17.99\,(1-d)$ (no ads) | Discount $d \in [0, 40\%]$ | Gains (people with $M_i < 12(1-d)$) vs. losses (12-month payers). Upper bound (§8) |
-| **3. Hulu** | D+ only at \$13.99 + D+ & Hulu at $13.99 + x$ (no ads, monthly) | Upcharge $x$, with $13.99 + x \le 21.99$ | Upsell ($+x$) vs. new subs; rerun for a Hulu cost of \$0-\$5 (§7) |
-| **4. Joint** | Ads monthly · premium monthly · premium annual · bundle monthly | All four prices at once (~2,700 combos) | Final recommendation |
-
-**Joint problem:**
-
-$$
-\max_{P_{\text{ads}},\,P_{\text{prem}},\,d,\,x} \; \Pi
-\quad \text{s.t.} \quad
-P_{\text{prem}} > P_{\text{ads}}, \quad
-P_{\text{prem}}(1-d) \ge \$9.99, \quad
-P_{\text{prem}} + x \le \$21.99
-$$
-
-We also plug the one-by-one optimal prices into the full line-up: if the joint optimum beats them, setting prices together matters.
-
----
-
-## 6. Block C: customer segments
+## 5. Block B: customer segments
 
 Following S5, slide 57: individual regressions → cluster on the part-worths → one regression per segment.
 
@@ -294,11 +269,44 @@ We pick $k$ by **silhouette** score (how clearly separated the groups are), with
 | Output | Question |
 |---|---|
 | **Segment size** | How big is each group (% of sample)? |
-| **Segment × business case** | Who does the ad tier win and who downgrades? Who takes the annual plan? Who buys the bundle? |
-| **Segment × plan** (optimal line-up) | Does each segment land in its own plan? If yes, the line-up works (versioning) |
 | **Segment WTP** | How much would each segment pay for no ads, Hulu and annual? Is there room for targeted offers (e.g. students)? |
 
+Segment × business case and segment × plan come with the business cases (§6), once we have the prices.
+
 > With the current $n$, segments are **not reliable** (the script warns when no $k$ gives 5+ people per segment). We need roughly **40+ responses**.
+
+---
+
+## 6. Block C: business cases (one by one, then joint)
+
+**Why not linear programming:** profit moves in **steps** (people jump between plans at a price threshold), not in straight lines, so LP and Excel Solver get stuck.
+**What we use:** **grid search.** We try every price combination (\$0.50 steps one by one, \$1 steps in the joint run) and keep the best. It's exact and takes seconds.
+
+| Run | What we offer | What we optimize | Key read-out |
+|---|---|---|---|
+| **1. Ads** | Ad plan + premium (D+ only, monthly) | Ad price × premium price (premium always dearer) | Acquired vs. cannibalized; does ad revenue offset the price lost? |
+| **2. Annual** | Monthly at \$17.99 + annual at $17.99\,(1-d)$ (no ads) | Discount $d \in [0, 40\%]$ | Gains (people with $M_i < 12(1-d)$) vs. losses (12-month payers). Upper bound (§8) |
+| **3. Hulu** | D+ only at \$13.99 + D+ & Hulu at $13.99 + x$ (no ads, monthly) | Upcharge $x$, with $13.99 + x \le 21.99$ | Upsell ($+x$) vs. new subs; rerun for a Hulu cost of \$0-\$5 (§7) |
+| **4. Joint** | Ads monthly · premium monthly · premium annual · bundle monthly | All four prices at once (~2,700 combos) | Final recommendation |
+
+**Joint problem:**
+
+$$
+\max_{P_{\text{ads}},\,P_{\text{prem}},\,d,\,x} \; \Pi
+\quad \text{s.t.} \quad
+P_{\text{prem}} > P_{\text{ads}}, \quad
+P_{\text{prem}}(1-d) \ge \$9.99, \quad
+P_{\text{prem}} + x \le \$21.99
+$$
+
+We also plug the one-by-one optimal prices into the full line-up: if the joint optimum beats them, setting prices together matters.
+
+**Which segment drives each case** (segments from §5), at the best prices of each case:
+
+| Output | Question |
+|---|---|
+| **Segment × business case** | Who does the ad tier win and who downgrades? Who takes the annual plan (and how many of them pay fewer months than the break-even)? Who is upsold to the bundle, and who joins through it? |
+| **Segment × plan** (optimal line-up) | Does each segment land in its own plan? If yes, the line-up works (versioning) |
 
 ---
 
@@ -314,7 +322,7 @@ $$
 
 and list those who break it (likely random answers). We keep them, but we flag them.
 
-**D2. Annual consistency.** Among people who say they'd pay only 1-3 months a year, how many still take the annual plan at the optimal discount (or like annual even at the same price, $\beta_{3i} > 0$)? This puts a number on the annual bias (§7).
+**D2. Annual consistency.** Among people who say they'd pay only 1-3 months a year, how many still take the annual plan at the optimal discount (or like annual even at the same price, $\beta_{3i} > 0$)? This puts a number on the annual bias (§8).
 
 ### Does the model predict?
 
@@ -333,8 +341,8 @@ Benchmark: predicting each card with the person's average rating. We also report
 $$
 \hat{y}_i =
 \begin{cases}
-\text{keep} & \text{if } U_i(p,\, P^{\text{now}}_p + 2) \ge \max\!\big(U_i(p^{\text{ads}},\, P^{\text{now}}_{p^{\text{ads}}}),\, 50\big) \
-\text{switch to ads} & \text{if } U_i(p^{\text{ads}},\, P^{\text{now}}_{p^{\text{ads}}}) > U_i(p,\, P^{\text{now}}_p + 2) \text{ and } \ge 50 \
+\text{keep} & \text{if } U_i(p,\, P^{\text{now}}_p + 2) \ge \max\!\big(U_i(p^{\text{ads}},\, P^{\text{now}}_{p^{\text{ads}}}),\, 50\big) \\
+\text{switch to ads} & \text{if } U_i(p^{\text{ads}},\, P^{\text{now}}_{p^{\text{ads}}}) > U_i(p,\, P^{\text{now}}_p + 2) \text{ and } \ge 50 \\
 \text{cancel} & \text{if both are below } 50
 \end{cases}
 \qquad
