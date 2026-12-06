@@ -18,6 +18,8 @@
 | 6 Dec | **Hulu case = revenue from reservation prices** | Same reason: no Hulu cost or cannibalisation data |
 | 6 Dec | **Only the full line-up (case 4) sets final prices; cases 2 and 3 explain behaviour** | One recommendation, from the one simulation where every plan competes. Case 2 shows who takes an annual plan and why (premium monthly vs annual only, to isolate that choice); case 3 shows how much Hulu is worth (reservation prices) |
 | 6 Dec | **Full line-up also tests where Hulu goes:** only with premium (4 plans) or with premium and with ads (5 plans, same upcharge) | The model can already score Hulu with ads (orthogonal design: every combination is predictable). What changes is the menu Disney sells, so we compare both menus. Tests the idea that Hulu-only-with-premium upsells people from the ad plan |
+| 6 Dec | **Simulated market share is the demand proxy** in every optimisation | The choice rule says who picks each plan; that share, through the revenue formula, gives revenue. Standard conjoint market simulation (Krishna, S5) |
+| 6 Dec | **Executive summary = objectives, survey, model, analyses, next steps; no results** | The exec says what we do and why; results and calculation detail live here, charts in [data visualization](data-visualization.md) |
 | 6 Dec | **Checks cut from 10 to 5** (dropped: good-price range, bootstrap, Hulu cost grid, tornado) | Keep only what the team can explain to the professor in one sentence each |
 | 6 Dec | **Survey weaknesses explained in Block D, with a proposal for a stronger survey** | Most odd results (annual, stated intent) trace back to a low-stakes class survey |
 | 6 Dec | Respondents whose rating barely moves with price (R04, R19) **count as valid** | They may simply not care about price. With the curve method their WTP is just "beyond what we tested" |
@@ -34,7 +36,7 @@
 | **C1** | Ad tier vs. premium vs. no subscription | The ad tier **acquires** more than it **cannibalises** | Best ad and premium prices; who it wins |
 | **C2** | Monthly vs. annual (behaviour) | An annual plan locks in on-and-off subscribers without giving too much away to loyal ones | Revenue gain by discount; where the gain comes from |
 | **C3** | Hulu bundle (behaviour) | Hulu is worth a few dollars a month on top of Disney+ | How many would pay each upcharge (reservation prices) |
-| **C4** | Full line-up (**the recommendation**) | Plans steal from each other, so prices must be set **together**; Hulu-only-with-premium upsells from the ad plan | Final line-up and prices; where Hulu goes; which segment picks which plan |
+| **C4** | What is the best full line-up? (**the recommendation**) | Plans steal from each other, so prices must be set **together**; Hulu-only-with-premium upsells from the ad plan | Final line-up and prices; where Hulu goes; which segment picks which plan |
 | **D** | Can we trust it? | | 5 checks covering the data, the model and the results, plus how to run a stronger survey |
 
 ---
@@ -65,46 +67,12 @@
 
 ### The model at a glance (slide candidate)
 
-One model answers every business case. It has **two outputs**: **utility** tells us what each person would choose, and **revenue** tells us how much Disney makes from those choices.
+Same text as the [executive summary](executive-summary.md), §3. One engine answers every question. It has two outputs: **utility** (what each person would choose) and **revenue** (what Disney makes from those choices).
 
-**1. Inputs (independent variables)**
-
-| Input | What it is | Source |
-|---|---|---|
-| **Ad plan price** | Monthly price of Disney+ with ads | We decide (the search tries them all) |
-| **Premium price** | Monthly price of Disney+ without ads | We decide |
-| **Annual discount** | % off the premium price for a 12-month plan | We decide |
-| **Hulu upcharge** | \$ added to a plan's price for the Hulu bundle | We decide |
-| **Hulu placement** | Hulu only with premium, or with premium and with ads | We decide (the search tries both) |
-| **Each person's points** for Hulu, no ads, annual, and for every price (their price curve), plus their baseline rating | How much each feature and price moves their rating. Enough to score **any** plan, including combinations no one saw on a card | Survey, conjoint regression (one per person) |
-| **Months watching** | Months a year they'd keep paying, month to month | Survey |
-| **Weekly viewing hours** | Hours on the streaming service they watch most | Survey |
-
-**2. Assumptions**
-
-1. Each person picks the plan with the **highest utility**, and only subscribes if it is **at least 50** ("would subscribe" on the survey scale).
-2. **Months paid** = months watching on a monthly plan; **12** on the annual plan (locked in).
-3. **Ads earn \$0.24 per viewing hour** (4 ad minutes per hour × 2 thirty-second ads × \$30 CPM / 1,000), only on plans with ads and only in months they watch.
-4. **Revenue, not profit:** we have no cost data.
-5. **Prices stay within \$9.99-\$21.99**, the range we tested.
-6. **Hulu costs the same upcharge on both tiers:** Disney+ & Hulu with ads = ad plan price + Hulu upcharge.
-
-**3. The plans on the menu, built from the four prices**
-
-| Plan | Monthly price | Hulu | No ads | Annual |
-|---|---|---|---|---|
-| Ads monthly | ad plan price | | | |
-| Premium monthly | premium price | | ✓ | |
-| Premium annual | premium price × (1 − annual discount) | | ✓ | ✓ |
-| Disney+ & Hulu | premium price + Hulu upcharge | ✓ | ✓ | |
-| Disney+ & Hulu with ads (if Hulu goes on both tiers) | ad plan price + Hulu upcharge | ✓ | | |
-
-**4. Outputs (dependent variables)**
-
-**Utility: what each person would choose**
+**Utility: what each person would choose.** One regression per person turns their 16 ratings into points for each feature and each price. Prices are read off each person's own price curve, because a dollar weighs more at low prices than at high ones.
 
 $$
-\text{Utility of a plan} = \text{baseline rating} + \text{Hulu points} \cdot \mathbb{1}[\text{Hulu}] + \text{no-ads points} \cdot \mathbb{1}[\text{no ads}] + \text{annual points} \cdot \mathbb{1}[\text{annual}] + \text{price points}(\text{plan price})
+\text{Utility of a plan} = \text{baseline} + \text{Hulu points} \cdot \mathbb{1}[\text{Hulu}] + \text{no-ads points} \cdot \mathbb{1}[\text{no ads}] + \text{annual points} \cdot \mathbb{1}[\text{annual}] + \text{price points}(\text{plan price})
 $$
 
 $$
@@ -115,30 +83,35 @@ $$
 \end{cases}
 $$
 
-$\mathbb{1}[\cdot]$ = 1 if the plan has that feature, 0 if not. Price points are read off the person's own price curve.
-
 **Revenue: what Disney makes**
 
 $$
-\text{Revenue per 100 respondents} = \frac{100}{\text{respondents}} \sum_{\text{respondents}} \Big( \text{price of chosen plan} \times \text{months paid} + \text{ad revenue per month} \times \text{months watching} \times \mathbb{1}[\text{ads}] \Big)
+\text{Yearly revenue from a person} =
+\begin{cases}
+\text{ad plan price} \times \text{months watching} \;+\; \text{ad revenue per month} \times \text{months watching} & \text{Ads monthly} \\[4pt]
+\text{premium price} \times \text{months watching} & \text{Premium monthly} \\[4pt]
+\text{premium price} \times (1 - \text{annual discount}) \times 12 & \text{Premium annual} \\[4pt]
+(\text{premium price} + \text{Hulu upcharge}) \times \text{months watching} & \text{Disney+ \& Hulu} \\[4pt]
+(\text{ad plan price} + \text{Hulu upcharge}) \times \text{months watching} \;+\; \text{ad revenue per month} \times \text{months watching} & \text{Disney+ \& Hulu with ads} \\[4pt]
+0 & \text{no subscription}
+\end{cases}
 $$
 
 $$
-\text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks} \times \$0.24
+\text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks} \times \$0.24 \text{ per viewing hour}
 $$
 
-No subscription → \$0.
+Months watching and viewing hours come from the survey. We add up every respondent and report revenue per 100 respondents.
 
-**5. Every business case is this same model with a different menu**
+**Optimisation.** The choice rule gives a **simulated market share**: the share of respondents who pick each plan, or none. We use it as our proxy for demand, and the revenue formula turns it into dollars. For every combination of prices: build the menu → simulate the market share (utility + choice rule) → apply the revenue formula → keep the prices that bring in the most. We try every combination on a grid (exhaustive search), because revenue jumps when people switch plans and linear programming can't handle that.
 
-| Case | Menu | Prices searched | Role |
-|---|---|---|---|
-| 1. Ad tier | Ads monthly + premium monthly | ad plan price, premium price | Should the ad tier exist? |
-| 2. Annual | Premium monthly (\$17.99) + premium annual | annual discount | Explains behaviour: who takes the annual plan and why |
-| 3. Hulu | Disney+ alone (\$13.99) vs Disney+ & Hulu, for people already taking Disney+ (reservation price: no 50 bar, no months) | Hulu upcharge | Explains behaviour: how much Hulu is worth |
-| 4. Full line-up | All plans, Hulu on premium only or on both tiers | all four prices + Hulu placement at once | **The recommendation** |
-
-The search tries every price combination and keeps the one with the highest revenue.
+**Assumptions**
+1. Each person picks at most one plan, and only subscribes if it scores 50 or more.
+2. Prices stay within \$9.99-\$21.99, the range we tested.
+3. The annual plan is paid for 12 months; monthly plans for the months they'd watch.
+4. Ads earn \$0.24 per viewing hour (4 ad minutes per hour, 30-second ads, \$30 CPM), only on ad plans.
+5. Hulu costs the same upcharge on both tiers.
+6. **Revenue, not profit:** we have no cost data.
 
 The steps below give the detail behind each piece.
 
@@ -206,7 +179,7 @@ $$
 U_i(\text{plan}) = a_i + \beta_{1i}\,\text{Hulu} + \beta_{2i}\,\text{NoAds} + \beta_{3i}\,\text{Annual} + f_i(P)
 $$
 
-### Step 4. Choice rule
+### Step 4. Choice rule and simulated market share
 
 Each person picks the plan they'd rate highest; if even that one is below 50, they don't subscribe.
 
@@ -220,13 +193,40 @@ $$
 
 where $\mathcal{L}$ is the line-up of plans on offer.
 
+**Simulated market share.** Applying the choice rule to every respondent gives the share who pick each plan, and the share who pick none:
+
+$$
+\text{share}(p) = \frac{\#\{i : \text{choice}_i = p\}}{\text{respondents}}, \qquad p \in \mathcal{L} \cup \{\text{none}\}
+$$
+
+This is our **proxy for demand**: how many would buy each plan at those prices. The revenue formula (step 5) turns it into dollars.
+
 ### Step 5. Revenue (yearly, per respondent, so all cases add up)
 
 **Built on what we asked in the survey**, plus one market number (what an ad viewing hour is worth):
 
 $$
-\text{Yearly revenue per person} = \text{monthly price of their plan} \times \text{months paid} \;+\; \text{ad revenue per month} \times \text{months watching}
+\text{Yearly revenue per person} = \text{monthly price of their plan} \times \text{months paid} \;+\; \text{ad revenue per month} \times \text{months watching} \times \mathbb{1}[\text{plan has ads}]
 $$
+
+Written plan by plan, in terms of the four prices we set:
+
+$$
+\text{Yearly revenue from a person} =
+\begin{cases}
+\text{ad plan price} \times \text{months watching} \;+\; \text{ad revenue per month} \times \text{months watching} & \text{Ads monthly} \\[4pt]
+\text{premium price} \times \text{months watching} & \text{Premium monthly} \\[4pt]
+\text{premium price} \times (1 - \text{annual discount}) \times 12 & \text{Premium annual} \\[4pt]
+(\text{premium price} + \text{Hulu upcharge}) \times \text{months watching} & \text{Disney+ \& Hulu} \\[4pt]
+(\text{ad plan price} + \text{Hulu upcharge}) \times \text{months watching} \;+\; \text{ad revenue per month} \times \text{months watching} & \text{Disney+ \& Hulu with ads} \\[4pt]
+0 & \text{no subscription}
+\end{cases}
+$$
+
+- **Monthly plans** pay for the months the person would actually watch.
+- **The annual plan** pays 12 months at the discounted price, whatever the person would have watched: that is what locking in buys.
+- **Hulu** adds its upcharge to the price of the plan it goes with.
+- **Ads** add revenue only on plans with ads, and only in months the person watches.
 
 $$
 \text{Ad revenue per month} = \text{weekly viewing hours} \times 4.33 \;\text{weeks per month} \times \underbrace{\text{ad minutes per hour} \times \text{ads per minute} \times \frac{\text{CPM}}{1{,}000}}_{\text{ad revenue per viewing hour} \;=\; 4 \times 2 \times \$30 / 1{,}000 \;=\; \$0.24}
@@ -350,6 +350,8 @@ Segment × business case and segment × plan come with the business cases (§6).
 | **3. Hulu** (behaviour) | Add Hulu to Disney+ (\$13.99) for $+x$ | Upcharge $x$ up to \$8 (bundle ≤ \$21.99) | Who would pay each upcharge (reservation prices) |
 | **4. Full line-up** | Ads monthly · premium monthly · premium annual · bundle monthly · (bundle with ads) | All four prices + Hulu placement at once (2 × 2,732 combinations) | **The recommendation** |
 
+Every case is the same loop with a different menu: simulated market share → revenue formula → exhaustive search.
+
 **Only case 4 sets final prices.** Cases 2 and 3 each isolate one decision to show how people behave; their "best" prices ignore the other plans, so we don't recommend them.
 
 ### Case 1. Ad tier
@@ -430,6 +432,16 @@ P_{\text{prem}}(1-d) \ge \$9.99, \quad
 P_{\text{prem}} + x \le \$21.99
 $$
 
+**The menu, built from the four prices:**
+
+| Plan | Monthly price | Hulu | No ads | Annual |
+|---|---|---|---|---|
+| Ads monthly | ad plan price | | | |
+| Premium monthly | premium price | | ✓ | |
+| Premium annual | premium price × (1 − annual discount) | | ✓ | ✓ |
+| Disney+ & Hulu | premium price + Hulu upcharge | ✓ | ✓ | |
+| Disney+ & Hulu with ads (if Hulu goes on both tiers) | ad plan price + Hulu upcharge | ✓ | | |
+
 **How it runs:**
 1. **Grid:**
    - $P_{\text{ads}}$ and $P_{\text{prem}}$: \$9.99-\$21.99 in \$1 steps
@@ -437,7 +449,7 @@ $$
    - $x$: from \$0 in \$1 steps
    - Hulu placement: **only with premium** (4 plans) or **with premium and with ads** (5 plans; the Hulu-with-ads bundle costs $P_{\text{ads}} + x$, same upcharge)
    - after the constraints, **2,732 combinations per placement, 5,464 in all**
-2. **Simulate each combination:** each respondent sees the plans, picks with the choice rule, and we sum their yearly revenue.
+2. **Simulate each combination:** each respondent sees the plans and picks with the choice rule (simulated market share); the revenue formula turns those choices into yearly revenue.
 3. **Keep the best.**
 4. **Benchmark:** plug the one-by-one optima from cases 1-3 into the 4-plan line-up. If the joint optimum beats them, setting prices together matters.
 
