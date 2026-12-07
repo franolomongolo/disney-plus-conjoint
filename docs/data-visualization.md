@@ -25,7 +25,7 @@
 
 - **Deck**: the 6-8 charts that carry the story.
 - **Appendix**: the backup.
-- **Status**: ✅ built · ⬜ to do.
+- **Status**: ✅ built (final: in the notebook and in `docs/figures/`) · 🛠 in design (agreed idea, not built yet) · ⬜ to do · ✖ dropped.
 
 ---
 
@@ -33,42 +33,48 @@
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **Q1** | Who answered: mostly students, few current subscribers | Small horizontal bars in one strip (4 panels) | `respondents`: age, status, student, kids | One panel per question; bar = share of respondents | Appendix | ⬜ |
-| **Q2** | The model fits most people well | Dot plot, one dot per respondent | `respondents`: r2, flag | x = $R^2$; the excluded and D1-flagged respondents marked | Appendix | ⬜ |
-| **Q3** | Cheap bundles without ads win; dear ad plans lose | 16 horizontal bars, ranked | `card_means` | Bar = mean rating; label = plan + price; line at 50 | Appendix | ⬜ |
+| **Q1** | Mostly students, and most don't have Disney+ today | Two small panels side by side | `respondents`: student, status, current_plan | Left: one stacked bar for students and one for non-students, split by Disney+ status (subscribe now / used to / never). Right: bars of the current plan people report | **Deck** (sample slide: working hypothesis of a price-sensitive sample) | ✅ `figures/sample-profile.png` |
+| **Q2** | Who we drop | | | Explained in text (1 person, same rating on every card), no chart | | ✖ |
+| **Q3** | Average rating of each card | | `card_means` | Table only in the notebook | | ✖ |
 
 ## A. What customers value (notebook 01)
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **A1** | A dollar matters more at low prices | Line chart | `price_curve` + `respondents` (p9.99, p13.99, p17.99) | x = price (4 tested levels); y = rating points vs \$21.99. Grey line per respondent, blue average, dashed straight line for comparison. "Points per \$1" written under each price step | **Deck** | ✅ `figures/price-curve.png` |
-| **A2** | Price drives half of every decision | 4 horizontal bars | `basic_partworths`: imp_Price, imp_Ads, imp_Hulu, imp_Commitment (mean) | Bar = average importance, labelled in % | **Deck** | ⬜ |
-| **A3** | No ads is worth ~\$6 a month, Hulu ~\$3 | Dot + range per feature | `respondents`: wtp_noads, wtp_hulu, wtp_annual (+ *_beyond_range) | Dot = median; bar = middle 50% of people; \$0 line; note "x% value it beyond +\$8" | **Deck** | ⬜ |
-| **A4** | Demand falls fast above \$12 | One line per plan | `demand_by_price` | x = monthly price; y = % who'd subscribe; reference line at 50%; plan colours | **Deck** | ⬜ |
-| **A5** | People differ a lot: why we model each person | Strip plot | `respondents`: wtp_noads | One dot per respondent; people at the +\$8 cap marked | Appendix | ⬜ |
+| **A0** | Price moves ratings most; no ads and Hulu add 10-15 points; annual adds nothing | Box plots, one per level, with every respondent as a dot | `respondents`: p9.99, p13.99, p17.99, noads, hulu, annual | Box = middle 50% (quartiles), line = median, whiskers, diamond = mean, dots = respondents; line at 0; base plan in the note | **Deck** | ✅ `figures/utilities.png` |
+| **A1** | A dollar matters more at low prices | Line chart | `price_curve` + `respondents` (p9.99, p13.99, p17.99) | x = price (4 tested levels); y = rating points vs \$21.99. Grey line per respondent, blue average, dashed straight line for comparison. "Points per \$1" under each price step. Note explains the assumptions (straight lines between tested prices, no extrapolation, balanced design, equal weights) | **Deck** | ✅ `figures/price-curve.png` |
+| **A2** | Price drives half of every decision; ads and Hulu about a fifth each | Box plots, one per attribute, with every respondent as a dot | `respondents`: imp_Price, imp_Ads, imp_Hulu, imp_Commitment | Same encoding as A0; x = importance in % | **Deck** | ✅ `figures/importance.png` |
+| **A3** | No ads is worth ~\$6 a month, Hulu ~\$3 | Dot + range per feature | `respondents`: wtp_noads, wtp_hulu, wtp_annual (+ *_beyond_range) | Dot = median; bar = middle 50% of people; \$0 line; note "x% value it beyond +\$8" | **Deck** | 🛠 pending: the team decides whether WTP goes in the deck |
+| **A4** | Demand falls fast with price | All plans in one chart (step lines) | `demand_by_price` | x = monthly price; y = % who'd subscribe; one line per plan in plan colours, labelled at the end. Steps = each person drops out at one price. If it reads crowded: 4 small multiples | **Deck** | ✅ `figures/demand-curves.png` |
+| **A5** | People differ a lot: why we model each person | Strip plot | `respondents`: wtp_noads | One dot per respondent; people at the +\$8 cap marked | Appendix | 🛠 goes with A3 |
+| **A6** | Today's line-up: Disney+ & Hulu with ads takes the most, just \$0.50 above Basic | Donut (pie) | `status_quo` | One slice per plan in plan colours + "no subscription" in grey; % and price on each label; share who subscribe in the centre; plans with 0% in the note | **Deck** | ✅ `figures/market-share-today.png` |
 
 ## B. Segments (notebook 02)
 
+On standby until the final sample (segments = k-means on importances, 3 groups; see the discovery doc §5).
+
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **B1** | Three groups: value seekers, pure price, ad-averse (to confirm with the final sample) | Scatter | `seg_members`: imp_Price, imp_Ads, imp_Hulu (+ segment) | One dot per respondent; x = price importance, y = ads importance, dot size = Hulu importance; colour = k-means group | **Deck** | ⬜ |
-| **B2** | Who each segment is and what it would pay for | Segment cards (one tile per segment) | `seg_profile` + `seg_partworths` | Size, profile (months, hours, student, kids), top attribute, WTP no ads / Hulu | Appendix | ⬜ |
+| **B1** | Three groups: value seekers, pure price, ad-averse | Bubble chart in a 2×2 | `seg_members` (importances + group) | Bubbles at each group's average; bubble size = group size; colour = group. Proposed axes: x = Hulu importance, y = ads importance (bottom-left = "only price matters"); faint dots = each respondent; price importance written on each bubble | **Deck** | 🛠 in design |
+| **B2** | Who each segment is and what it would pay for | Segment cards (one tile per segment) | `seg_profile` + `seg_partworths` | Size, profile (months, hours, student, kids), top attribute, WTP no ads / Hulu | Appendix | 🛠 after B1 |
 
 ## C. Business cases (notebooks 03-06)
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **C1a** | At today's prices, the ad tier lifts subscribers from 32% to 47% | Two stacked bars (menu A, menu B) | `case1_today_menus` | One bar per menu; segments = share on ads / premium monthly / premium annual / none (plan colours, none in grey); revenue per 100 written above each bar | **Deck** (supporting case) | ⬜ |
-| **C1b** | The ad tier wins 3 new subscribers for every 1 it pulls down | Waterfall | `case1_today_gain` | Menu A revenue → + acquired → − price lost (cannibalised) → + ads recovered → menu B revenue; head-counts in the labels | **Deck** (supporting case) | ⬜ |
-| **C2a** | Today's annual discount pays; a deeper one could pay more | Stacked bars per discount + net line | `case2_annual_grid` | x = discount; bars = new subscribers (up), loyal payers' discount (down); net line; today's 16.6% bar highlighted | **Deck** (supporting case) | ⬜ |
-| **C2b** | People who'd pay a few months still take the annual plan (survey bias) | Dot plot | `case2_people` | x = months a year; colour = choice at today's discount; break-even line at 12 × (1 − 16.6%) = 10 months | Appendix | ⬜ |
-| **C3a** | Today's +\$0.50 for Hulu is far below what people would pay | Two small charts side by side (no double axis) | `case3_hulu_cascade` | x = Hulu upcharge. Left: people still willing (the cascade, a step line). Right: Hulu revenue per 100. Today's +\$0.50 and the best +\$7 marked on both | **Deck** (supporting case) | ⬜ |
+| **C1a** | At today's prices, the ad tier lifts subscribers from 32% to 47% | Two stacked bars (menu A, menu B) | `case1_today_menus` | One bar per menu; segments = share on ads / premium monthly / premium annual / none (plan colours, none in grey); revenue per 100 above each bar | **Deck** (supporting case) | 🛠 in design |
+| **C1b** | The ad tier wins 3 new subscribers for every 1 it pulls down | Waterfall | `case1_today_gain` | Menu A revenue → + acquired → − price lost (cannibalised) → + ads recovered → menu B revenue; head-counts in the labels | **Deck** (supporting case) | 🛠 in design |
+| **C1c** | The ad price only matters if ads are worth almost double | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × case 1 gain, recommended prices and revenue | Appendix | 🛠 may be dropped for simplicity |
+| **C2a** | Revenue rises with the annual discount: today's 16.6% is in the right zone, deeper pays more | Line chart | `case2_annual_grid`: discount, revenue_per_100, monthly_only_revenue_per_100 | x = discount; y = total revenue per 100 / year (premium monthly + annual); today's 16.6% and the best tested discount marked; dashed line = premium monthly only | **Deck** (supporting case) | ✅ `figures/annual-revenue-by-discount.png` |
+| **C2b** | People who'd pay a few months still take the annual plan (survey bias) | Dot plot | `case2_people` | x = months a year; colour = choice at today's discount; break-even line at 10 months | Appendix | ⬜ |
+| **C3a** | Today's +\$0.50 for Hulu earns little: +\$7 would bring 5× more | Two small charts side by side (no double axis) | `case3_hulu_cascade` | Left: aggregate demand (people still willing at each upcharge, step line = reservation prices sorted). Right: Hulu revenue per 100 / month. Today's +\$0.50 and the maximum marked on both | **Deck** (supporting case) | ✅ `figures/hulu-demand-revenue.png` |
 | **C3b** | Each person's reservation price for Hulu: a few would pay a lot | Strip plot | `case3_reservation_prices` | One dot per respondent at their reservation price; today's +\$0.50 marked; the +\$9.50 ceiling shown | Appendix | ⬜ |
+| **C-seg** | Which segment drives each case | Small bars per case | `seg_x_case` | One panel per case; bars = people per segment (acquired / takes the annual / pays the Hulu upcharge) | Appendix | 🛠 waits for the segments |
 | **C4a** | The recommended line-up | Price card (table-like graphic) | `joint_top`, first row | 5 plans: price, share of respondents; plan colours | **Deck** | ⬜ |
 | **C4e** | Offer Hulu on both tiers: +6% vs premium only | Two bars + plan-share strip under each | `hulu_placement` | Bar = revenue per 100 for each version, labelled; under it, the plan shares as one stacked strip | **Deck** | ⬜ |
 | **C4b** | Re-pricing the line-up adds 25% over today | Two bars + plan-share strip under each | `joint_vs_today` | Today's vs recommended revenue per 100, labelled; under each bar the plan shares as one stacked strip | **Deck** | ⬜ |
-| **C4c** | Each segment picks its own plan | Heatmap | `seg_x_plan` | Rows = segment, columns = plan, cell = share; labels in cells | Appendix | ⬜ |
-| **C4d** | The ad price only matters if ads are worth almost double | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × case 1 gain at today's prices, recommended prices and revenue | Appendix | ⬜ |
+| **C4f** | The optimum is a plateau, not a lucky spike | Revenue surfaces around the optimum | `joint` grid (all combinations) | Revenue over two prices at a time with the other two fixed at the optimum (ads × premium; discount × Hulu upcharge). Heatmaps, or 3D surfaces for the appendix; optimum marked; plus a finer grid around the optimum to check it holds | **Deck** / Appendix | 🛠 in design (discussed with the team) |
+| **C4c** | Each segment picks its own plan | Heatmap | `seg_x_plan` | Rows = segment, columns = plan, cell = share; labels in cells | Appendix | 🛠 waits for the segments |
 
 ## D. Can we trust it? (notebook 07)
 

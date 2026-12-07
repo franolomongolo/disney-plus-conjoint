@@ -66,6 +66,7 @@ def case2(E, T=THRESHOLD, pm=P_PREM_NOW, discounts=None):
         new = (c == "annual") & (c0 == "none")
         switch = (c == "annual") & (c0 == "monthly")
         rows.append(dict(discount=d, is_today=bool(np.isclose(d, CURRENT_ANNUAL_DISCOUNT)), p_annual=pa,
+                         revenue_per_100=E.per100(m0 + delta), monthly_only_revenue_per_100=E.per100(m0),
                          net=E.per100(delta), from_new_subscribers=E.per100(delta * new),
                          from_switchers_gaining=E.per100((delta * switch).clip(min=0)),
                          from_switchers_losing=E.per100((delta * switch).clip(max=0)),
