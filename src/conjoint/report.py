@@ -22,7 +22,9 @@ README = [
     ("case1_ads_grid", "Block C case 1: yearly revenue per 100 for every P_ads x P_premium, plus where it comes from"),
     ("case2_annual_grid", "Block C case 2: net revenue gain per annual discount, split into new subscribers / switchers"),
     ("case2_people", "Block C case 2 at the best discount: months a year, liking for annual and choice per person"),
+    ("case2_annual_by_price", "Block C case 2 at every premium price: best discount, gain and who takes the annual"),
     ("case3_hulu_revenue", "Block C case 3: people willing to pay each Hulu upcharge and monthly revenue per 100"),
+    ("case3_hulu_by_price", "Block C case 3 at every Disney+ price: best Hulu upcharge, who pays it, cap reached?"),
     ("joint_top", "Block C case 4: top 25 line-ups (all prices + Hulu placement at once) with plan shares"),
     ("hulu_placement", "Block C case 4: best line-up with Hulu only on premium vs Hulu on premium and on ads"),
     ("revenue_stress_test", "Block C: recommended prices and revenue if an ad viewing hour is worth $0 / 0.12 / 0.24 / 0.45"),
@@ -71,7 +73,8 @@ def main(path=DATA_FILE):
         "seg_members": B["members"], "seg_partworths": B["seg_pw"], "seg_profile": B["profile"],
         # Block C
         "case1_ads_grid": C["c1"], "case2_annual_grid": C["c2"], "case2_people": C["c2_people"],
-        "case3_hulu_revenue": C["c3"], "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "revenue_stress_test": C["ad_stress"], "joint_vs_one_by_one": C["jvo"],
+        "case2_annual_by_price": C["c2_sweep"],
+        "case3_hulu_revenue": C["c3"], "case3_hulu_by_price": C["c3_sweep"], "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "revenue_stress_test": C["ad_stress"], "joint_vs_one_by_one": C["jvo"],
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
         # Block D
         "check_d1_price_sanity": D["d1"], "check_d1_people": D["d1_people"], "check_d2_annual": D["d2"],
@@ -108,6 +111,11 @@ def main(path=DATA_FILE):
         f"${c2b.from_new_subscribers:,.0f} of it from new subscribers",
         f"- Case 3 (Hulu, revenue only): best upcharge +${c3b.upcharge:.2f} (bundle ${c3b.bundle_price:.2f}), "
         f"{int(c3b.n_willing)} willing -> ${c3b.revenue_per_100_month:,.0f}/month per 100",
+        "- Case 2 by premium price (best discount): " + " · ".join(
+            f"${r.premium_price:.2f}: {r.best_discount:.1%}" for r in C["c2_sweep"].iloc[::4].itertuples()),
+        "- Case 3 by Disney+ price (best upcharge): " + " · ".join(
+            f"${r.disney_price:.2f}: +${r.best_upcharge:.2f}{' (cap)' if r.at_cap else ''}"
+            for r in C["c3_sweep"].iloc[::4].itertuples()),
         f"- Case 4 (joint): Hulu {'on premium and ads' if jb.hulu_on_ads else 'only on premium'} · ads ${jb.p_ads:.2f} · premium ${jb.p_premium:.2f} · annual -{jb.annual_discount:.0%} · "
         f"bundle +${jb.bundle_upcharge:.2f} -> ${jb.revenue:,.0f}/yr per 100 "
         f"(one-by-one optima in the same line-up: ${C['obo_revenue']:,.0f})", "",

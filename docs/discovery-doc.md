@@ -386,18 +386,22 @@ The gain comes from three groups:
 - **switchers who pay more:** paid fewer than 12 × (1 − discount) months before
 - **switchers who pay less:** 12-month payers who now get the discount
 
-**Output: sensitivity by price level** (one row per premium price; selected rows shown)
+**Output: sensitivity by price level** (`case2_annual_by_price`; every \$0.50 in the sheet, selected rows here)
 
-| Premium price | Best discount | Revenue gain per 100 / year | Take the annual |
-|---|---|---|---|
-| \$11.99 | *to run* | | |
-| \$13.99 | *to run* | | |
-| \$15.99 | *to run* | | |
-| **\$17.99** | **37.5%** (flat from 15% to 40%) | **+\$5,252** (15% already gives +\$4,885) | |
-| \$19.99 | *to run* | | |
-| \$21.99 | *to run* | | |
+| Premium price | Best discount | Annual price | Revenue gain per 100 / year | Take the annual (of 19) |
+|---|---|---|---|---|
+| \$9.99 | 0% (no room above the \$9.99 floor) | \$9.99 | +\$999 | 5 |
+| \$11.99 | 15% (the most the floor allows) | \$10.19 | +\$2,750 | 13 |
+| \$13.99 | 27.5% (the most the floor allows) | \$10.14 | +\$4,378 | 15 |
+| \$15.99 | 37.5% (the most the floor allows) | \$9.99 | +\$5,256 | 15 |
+| **\$17.99** | **37.5%** (flat from 15% to 40%) | **\$11.24** | **+\$5,252** | **13** |
+| \$19.99 | 37.5% | \$12.49 | +\$5,047 | 12 |
+| \$21.99 | 30% | \$15.39 | +\$5,970 | 9 |
 
-*Only the \$17.99 row exists today (the old one-price version of the case); the rest comes when the scripts are updated.*
+**What it shows:**
+- **Up to about \$16, the best discount is always the deepest one allowed:** the annual plan sinks to the \$9.99 floor. At low prices people want the annual plan as cheap as possible.
+- **The dearer the monthly plan, the more an annual plan earns,** from about \$1,000 at \$9.99 to about \$5,000 from \$15 up. Above \$15 the gain plateaus at $4,800-6,200 and the best discount settles at 22.5-40%.
+- **At high prices the gain comes almost all from new subscribers:** people priced out of the monthly plan come in through the annual one (at \$17.99, \$5,679 of the \$5,252 net; loyal subscribers' discounts take the rest back).
 
 **Worked example at \$17.99 and 15% off** (by hand, person by person):
 
@@ -426,18 +430,22 @@ Simplified on purpose: no 50 bar and no months, just who would pay the extra.
 - **Points get cheaper at higher prices** (1 point ≈ \$0.20 at the bottom, \$0.47 at the top), so the same Hulu points are worth more dollars when Disney+ is dear.
 - **The room to charge shrinks** at higher prices, because the bundle can't go above \$21.99, the top tested price. At high $B$ the cap, not behaviour, limits the upcharge.
 
-**Output: sensitivity by price level** (one row per Disney+ price; selected rows shown)
+**Output: sensitivity by price level** (`case3_hulu_by_price`; every \$0.50 in the sheet, selected rows here)
 
-| Disney+ price | Best upcharge | Would pay it | Revenue per 100 / month |
-|---|---|---|---|
-| \$9.99 | *to run* | | |
-| \$11.99 | *to run* | | |
-| **\$13.99** | **+\$7.50** (bundle \$21.49) | **7 of 19** | **\$276** |
-| \$15.99 | *to run* | | |
-| \$17.99 | *to run* | | |
-| \$19.99 | *to run* | | |
+| Disney+ price | Best upcharge | Bundle price | Would pay it | Revenue per 100 / month | Cap binds? |
+|---|---|---|---|---|---|
+| \$9.99 | +\$6.50 | \$16.49 | 6 of 19 | \$205 | no |
+| \$11.99 | +\$7.00 | \$18.99 | 5 of 19 | \$184 | no |
+| **\$13.99** | **+\$7.50** | **\$21.49** | **7 of 19** | **\$276** | no |
+| \$15.99 | +\$6.00 | \$21.99 | 8 of 19 | \$253 | yes |
+| \$17.99 | +\$4.00 | \$21.99 | 11 of 19 | \$232 | yes |
+| \$19.99 | +\$2.00 | \$21.99 | 15 of 19 | \$158 | yes |
 
-*Only the \$13.99 row exists today (the old one-price version of the case); the rest comes when the scripts are updated.* At \$13.99 a softer +\$2.50 keeps 12 of 19 and brings \$158, and revenue keeps rising up to the cap because a third of respondents value Hulu beyond +\$8.
+**What it shows:**
+- **Up to about \$14, a big upcharge (+\$6.50 to +\$7.50) paid by a few** (5-7 of 19, the Hulu lovers). Charging the fans a lot beats charging everyone a little.
+- **From about $14.50 the $21.99 ceiling binds at almost every price:** the best upcharge is all the room left, and more people pay it (up to 15 of 19 at \$19.99), because points are cheap at high prices.
+- **Hulu revenue peaks around \$15** (\$295 at \$14.99) and falls after, as the room under the ceiling shrinks. Above \$14.50 the read is limited by the prices we tested, not by what people would pay.
+- At \$13.99, a softer +\$2.50 keeps 12 of 19 and brings \$158.
 
 **Revenue, not profit**: we have no data on what Hulu costs Disney or on standalone Hulu subscribers the bundle would cannibalise.
 
@@ -472,7 +480,7 @@ $$
    - after the constraints, **2,732 combinations per placement, 5,464 in all**
 2. **Simulate each combination:** each respondent sees the plans and picks with the choice rule (simulated market share); the revenue formula turns those choices into yearly revenue.
 3. **Keep the best.**
-4. **Benchmark:** plug the one-by-one optima into the 4-plan line-up: case 1's ad and premium prices, plus the discount and upcharge that cases 2 and 3 find **at case 1's premium price**. If the joint optimum beats them, setting prices together matters. *The benchmark revenue below uses the old one-price cases; it changes when the scripts are updated.*
+4. **Benchmark:** plug the one-by-one optima into the 4-plan line-up: case 1's ad and premium prices, plus the discount and upcharge that cases 2 and 3 find **at case 1's premium price**. If the joint optimum beats them, setting prices together matters.
 
 **Why we compare two menus:** the model scores Hulu with ads like any other combination (orthogonal design, §2). The open question is not what people think of it but **whether Disney should sell it**: a menu decision. So we run the search once with Hulu only on premium and once with Hulu on both tiers, and compare.
 
@@ -496,7 +504,7 @@ Hulu only with premium does **not** upsell enough people from the ad plan: a \$1
 | Bundle monthly (no ads) | +\$2 → \$19.99 | 16% |
 | No subscription | | 21% |
 
-- **Joint vs one-by-one:** **\$12,692** per 100 respondents a year, vs **\$10,241** with the one-by-one prices. That's **+24% from setting prices together** (of which +6% from putting Hulu on both tiers): each case on its own ignores the other plans (e.g. case 2 assumed there was no ad plan).
+- **Joint vs one-by-one:** **\$12,692** per 100 respondents a year, vs **\$10,781** with the one-by-one prices (ads \$11.49, premium \$16.49, the 22.5% discount and +\$4.50 Hulu that cases 2 and 3 give at \$16.49). That's **+18% from setting prices together**: +11% from pricing the 4 plans jointly and +6% more from putting Hulu on both tiers. Each case on its own ignores the other plans (e.g. case 2 assumed there was no ad plan).
 - **The premium monthly plan is an anchor:** nobody buys it, and it makes the annual plan and the bundles look cheap.
 - **Hulu goes in cheap (+\$2):** in the full line-up its job is to win subscribers on both tiers, not to be sold on its own.
 

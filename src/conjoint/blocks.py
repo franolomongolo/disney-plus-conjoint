@@ -12,7 +12,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .cases import case1, case2, case3, evaluate_lineup, hulu_placement, hulu_willing, joint
+from .cases import (case1, case2, case2_by_price, case3, case3_by_price, evaluate_lineup, hulu_placement,
+                    hulu_willing, joint)
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
 from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
                      THRESHOLD_ALT)
@@ -124,11 +125,16 @@ def block_c(st):
     C["c2_people"] = pd.DataFrame({"rid": ok["rid"], "months": E.M, "beta_annual": ok["annual"],
                                    "choice_at_best": E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY),
                                                                "annual": (0, 1, 1, C["c2b"].p_annual)})})
+    C["c2_sweep"] = case2_by_price(E)
     C["c3"], C["c3b"] = case3(E)
+    C["c3_sweep"] = case3_by_price(E)
     C["jg"], C["jb"] = jg, jb = joint(E)
     C["hulu_placement"] = hulu_placement(jg)
     c1b = C["c1b"]
-    obo = (c1b.p_ads, c1b.p_premium, C["c2b"].discount, min(C["c3b"].upcharge, PMAX - c1b.p_premium))
+    # one-by-one benchmark: case 1's prices + the discount and upcharge cases 2 and 3 find at case 1's premium price
+    at = lambda sweep, col: sweep.loc[np.isclose(sweep[col], c1b.p_premium)].iloc[0]
+    obo = (c1b.p_ads, c1b.p_premium, at(C["c2_sweep"], "premium_price").best_discount,
+           at(C["c3_sweep"], "disney_price").best_upcharge)
     C["obo_revenue"], _ = evaluate_lineup(E, *obo)
     j_best_revenue, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge,
                                                     hulu_on_ads=bool(jb.hulu_on_ads))

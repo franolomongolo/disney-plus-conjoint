@@ -17,7 +17,9 @@
   "joint_discount": 0.3,
   "joint_upcharge": 2.0,
   "joint_revenue": 12692.086315789471,
-  "one_by_one_revenue": 10241.058947368421,
+  "one_by_one_revenue": 10780.633684210527,
+  "case2_sweep_net_sum": 110136.26315789473,
+  "case3_sweep_revenue_sum": 4950.0,
   "n_segments": 4.0,
   "d1_share_monotone": 0.6842105263157895,
   "d3_mae_model": 14.518274853801167

@@ -3,6 +3,8 @@
 Every case maximises REVENUE (subscriptions + ads) by grid search: we have no cost data.
 Cases 1, 2 and 4 use the simulator (who picks which plan). Case 3 (Hulu) reads each person's
 reservation price for Hulu off their own price curve.
+Cases 2 and 3 are supporting cases: they explain behaviour and are repeated at every price level
+(case2_by_price, case3_by_price). Only case 4 sets the recommended prices.
 """
 import numpy as np
 import pandas as pd
@@ -60,6 +62,19 @@ def case2(E, T=THRESHOLD, pm=CASE2_MONTHLY, discounts=DISC_CASE):
     return g, g.loc[g["net"].idxmax()]
 
 
+def case2_by_price(E, T=THRESHOLD, step=STEP_CASE):
+    """Case 2 repeated at every premium price: the best discount and its gain at each price level.
+    The annual plan never goes below the lowest tested price."""
+    rows = []
+    for pm in price_grid(PMIN, PMAX, step):
+        discounts = [d for d in DISC_CASE if pm * (1 - d) >= PMIN - 1e-9]
+        _, b = case2(E, T, pm, discounts)
+        rows.append(dict(premium_price=pm, best_discount=b.discount, p_annual=b.p_annual, net=b.net,
+                         from_new_subscribers=b.from_new_subscribers, n_annual=int(b.n_annual),
+                         n_new_subs=int(b.n_new_subs), max_discount_allowed=max(discounts)))
+    return pd.DataFrame(rows)
+
+
 # CASE 3: how much extra can we charge for Hulu? (reservation prices, revenue only)
 def hulu_willing(E, x, base=WTP_FROM):
     """Who pays +$x for Hulu: the points Hulu adds are at least the points lost going from $base to $base + x
@@ -76,6 +91,20 @@ def case3(E, base=WTP_FROM, step=STEP_CASE):
                          share_willing=willing.mean(), revenue_per_100_month=100 * x * willing.mean()))
     g = pd.DataFrame(rows)
     return g, g.loc[g["revenue_per_100_month"].idxmax()]
+
+
+def case3_by_price(E, step=STEP_CASE):
+    """Case 3 repeated at every Disney+ price: the best Hulu upcharge at each price level.
+    at_cap = the best upcharge is the most the $21.99 ceiling allows (the cap, not behaviour, binds)."""
+    rows = []
+    for base in price_grid(PMIN, PMAX - step, step):
+        _, b = case3(E, base, step)
+        room = round(PMAX - base, 2)
+        rows.append(dict(disney_price=base, best_upcharge=b.upcharge, bundle_price=b.bundle_price,
+                         n_willing=int(b.n_willing), share_willing=b.share_willing,
+                         revenue_per_100_month=b.revenue_per_100_month, room_to_cap=room,
+                         at_cap=bool(np.isclose(b.upcharge, room))))
+    return pd.DataFrame(rows)
 
 
 # CASE 4: full line-up, all prices at once
