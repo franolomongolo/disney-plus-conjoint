@@ -18,6 +18,7 @@
 | 6 Dec | **Hulu case = revenue from reservation prices** | Same reason: no Hulu cost or cannibalisation data |
 | 6 Dec | **Only the full line-up (case 4) sets final prices; cases 2 and 3 explain behaviour** | One recommendation, from the one simulation where every plan competes. Case 2 shows who takes an annual plan and why (premium monthly vs annual only, to isolate that choice); case 3 shows how much Hulu is worth (reservation prices) |
 | 6 Dec | **Full line-up also tests where Hulu goes:** only with premium (4 plans) or with premium and with ads (5 plans, same upcharge) | The model can already score Hulu with ads (orthogonal design: every combination is predictable). What changes is the menu Disney sells, so we compare both menus. Tests the idea that Hulu-only-with-premium upsells people from the ad plan |
+| 6 Dec | **Cases 2 and 3 repeated at every price level**, and kept as supporting cases | With one fixed base price (\$17.99, \$13.99) the answer depended on a number we picked: the price curve isn't straight, so people react differently at each price. Sweeping the base price shows how behaviour changes with the price level. The weight of the analysis stays on case 4 |
 | 6 Dec | **Simulated market share is the demand proxy** in every optimisation | The choice rule says who picks each plan; that share, through the revenue formula, gives revenue. Standard conjoint market simulation (Krishna, S5) |
 | 6 Dec | **Executive summary = objectives, survey, model, analyses, next steps; no results** | The exec says what we do and why; results and calculation detail live here, charts in [data visualization](data-visualization.md) |
 | 6 Dec | **Checks cut from 10 to 5** (dropped: good-price range, bootstrap, Hulu cost grid, tornado) | Keep only what the team can explain to the professor in one sentence each |
@@ -34,8 +35,8 @@
 | **A** | What do customers value? | Price matters most; ads and Hulu are worth a few dollars a month | Utilities, price curve, importance, WTP, demand curves, share at today's prices |
 | **B** | Who are our customers? | A price-driven majority plus smaller groups who pay to avoid ads or to get Hulu | Segment sizes, profiles and WTP |
 | **C1** | Ad tier vs. premium vs. no subscription | The ad tier **acquires** more than it **cannibalises** | Best ad and premium prices; who it wins |
-| **C2** | Monthly vs. annual (behaviour) | An annual plan locks in on-and-off subscribers without giving too much away to loyal ones | Revenue gain by discount; where the gain comes from |
-| **C3** | Hulu bundle (behaviour) | Hulu is worth a few dollars a month on top of Disney+ | How many would pay each upcharge (reservation prices) |
+| **C2** | Monthly vs. annual (supporting: behaviour) | An annual plan locks in on-and-off subscribers without giving too much away to loyal ones | Best discount and revenue gain **at each premium price**; where the gain comes from |
+| **C3** | Hulu bundle (supporting: behaviour) | Hulu is worth a few dollars a month on top of Disney+ | Best upcharge and how many would pay it **at each Disney+ price** (reservation prices) |
 | **C4** | What is the best full line-up? (**the recommendation**) | Plans steal from each other, so prices must be set **together**; Hulu-only-with-premium upsells from the ad plan | Final line-up and prices; where Hulu goes; which segment picks which plan |
 | **D** | Can we trust it? | | 5 checks covering the data, the model and the results, plus how to run a stronger survey |
 
@@ -346,13 +347,13 @@ Segment × business case and segment × plan come with the business cases (§6).
 | Case | What we offer | What we optimise | Output |
 |---|---|---|---|
 | **1. Ad tier** | Ad plan + premium (D+ only, monthly) | Ad price × premium price (premium always dearer) | Revenue; new subscribers vs downgraders |
-| **2. Annual** (behaviour) | Monthly at \$17.99 + annual at $17.99\,(1-d)$ (no ads) | Discount $d$ from 0% to 40% | Revenue gain and where it comes from |
-| **3. Hulu** (behaviour) | Add Hulu to Disney+ (\$13.99) for $+x$ | Upcharge $x$ up to \$8 (bundle ≤ \$21.99) | Who would pay each upcharge (reservation prices) |
+| **2. Annual** (supporting) | Monthly at premium price $P$ + annual at $P\,(1-d)$ (no ads) | Discount $d$ from 0% to 40%, **at every premium price** $P$ | Best discount and gain by price level; where the gain comes from |
+| **3. Hulu** (supporting) | Disney+ at price $B$ vs Disney+ & Hulu at $B + x$ | Upcharge $x$ (bundle ≤ \$21.99), **at every Disney+ price** $B$ | Best upcharge and who'd pay it, by price level |
 | **4. Full line-up** | Ads monthly · premium monthly · premium annual · bundle monthly · (bundle with ads) | All four prices + Hulu placement at once (2 × 2,732 combinations) | **The recommendation** |
 
 Every case is the same loop with a different menu: simulated market share → revenue formula → exhaustive search.
 
-**Only case 4 sets final prices.** Cases 2 and 3 each isolate one decision to show how people behave; their "best" prices ignore the other plans, so we don't recommend them.
+**Only case 4 sets final prices.** Cases 2 and 3 are **supporting cases**: each isolates one decision and repeats it at every price level, to show how people behave and how that changes with price. Their "best" prices ignore the other plans, so we don't recommend them.
 
 ### Case 1. Ad tier
 
@@ -368,14 +369,16 @@ $$
 - **Bonus:** the ad tier lets premium be priced higher (\$16.49 vs \$12.99), because the price-sensitive people now have somewhere to go.
 - All 5 new subscribers are price-first.
 
-### Case 2. Annual plan: how people react (behaviour)
+### Case 2 (supporting). Annual plan: how people react, at each price level
 
 **Menu: premium monthly vs premium annual, no ad plan.** On purpose: it isolates the monthly-vs-annual decision. With the ad plan on the menu, the annual effect mixes with downgrading; case 4 handles that.
+
+**Repeated at every premium price.** The price curve isn't straight, so how people react to a discount depends on where the price starts. We run the case for every premium price $P$ from \$9.99 to \$21.99 (\$0.50 steps), with the rule that the annual plan never goes below \$9.99, and for each $P$ find the best discount.
 
 For each person (no ads on either plan, so the revenue formula is just price × months paid):
 
 $$
-\text{gain per person} = \underbrace{\$17.99 \times (1 - \text{discount}) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{\$17.99 \times \text{months they'd pay monthly}}_{\text{before (0 if not subscribed)}}
+\text{gain per person} = \underbrace{P \times (1 - \text{discount}) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{P \times \text{months watching}}_{\text{on the monthly plan (0 if not subscribed)}}
 $$
 
 The gain comes from three groups:
@@ -383,17 +386,20 @@ The gain comes from three groups:
 - **switchers who pay more:** paid fewer than 12 × (1 − discount) months before
 - **switchers who pay less:** 12-month payers who now get the discount
 
-**Preliminary result.**
+**Output: sensitivity by price level** (one row per premium price; selected rows shown)
 
-| Discount | 0% | 10% | **15%** | 25% | 32.5% | **37.5%** | 40% |
-|---|---|---|---|---|---|---|---|
-| Revenue gain per 100 / year | \$1,136 | \$4,203 | **\$4,885** | \$4,827 | \$5,224 | **\$5,252** | \$4,882 |
+| Premium price | Best discount | Revenue gain per 100 / year | Take the annual |
+|---|---|---|---|
+| \$11.99 | *to run* | | |
+| \$13.99 | *to run* | | |
+| \$15.99 | *to run* | | |
+| **\$17.99** | **37.5%** (flat from 15% to 40%) | **+\$5,252** (15% already gives +\$4,885) | |
+| \$19.99 | *to run* | | |
+| \$21.99 | *to run* | | |
 
-- The model's maximum is **37.5%** (annual at \$11.24/month), but the curve is flat from 15% to 40%: 15% already captures 93% of it.
-- The extra from deeper discounts comes from more people taking a 12-month plan, which is exactly what the survey overstates (D2).
-- **Not the recommendation:** with every plan on sale, the full line-up picks 30% off (case 4).
+*Only the \$17.99 row exists today (the old one-price version of the case); the rest comes when the scripts are updated.*
 
-**Where the gain at 15% comes from** (worked by hand, person by person):
+**Worked example at \$17.99 and 15% off** (by hand, person by person):
 
 | Group | People | Gain per 100 |
 |---|---|---|
@@ -401,26 +407,41 @@ The gain comes from three groups:
 | Switchers paying more | R08 (5 months → 12), R18 (1 → 12) | +\$1,363 |
 | Switchers paying less (12-month payers, now with discount) | R13, R15 | −\$341 |
 
-**Why a deeper discount doesn't add more:** at 37.5% the annual plan wins 8 new subscribers instead of 4, but each pays less (\$135 a year instead of \$183), and the loyal subscribers lose \$1,279 instead of \$341.
+- Deeper discounts add little: they win a few more people, give more away to the loyal ones, and lean harder on the survey bias (D2).
+- **Not the recommendation:** with every plan on sale, the discount comes from case 4.
 
-### Case 3. Hulu: how much is it worth to people? (behaviour)
+### Case 3 (supporting). Hulu: how much is it worth to people, at each price level
 
-A person pays $+x$ for Hulu if Hulu adds at least as many points as they lose going from \$13.99 to \$13.99 + $x$ on their own price curve (their **reservation price**). Equivalently, they rate D+ & Hulu at \$13.99 + $x$ at least as high as D+ alone at \$13.99:
+A person pays $+x$ for Hulu if Hulu adds at least as many points as they lose going from the Disney+ price $B$ to $B + x$ on their own price curve (their **reservation price**). Equivalently, they rate D+ & Hulu at $B + x$ at least as high as D+ alone at $B$:
 
 $$
-\text{Hulu revenue per month} = \text{Hulu upcharge} \times \text{people for whom}\;\big(\text{points Hulu adds} \ge \text{points lost going from \$13.99 to \$13.99 + upcharge}\big)
+\text{Hulu revenue per month} = \text{Hulu upcharge} \times \text{people for whom}\;\big(\text{Hulu points} \ge \text{points lost going from } B \text{ to } B + \text{upcharge}\big)
 $$
 
-The upcharge goes up to \$8, so the bundle stays within \$21.99.
+Simplified on purpose: no 50 bar and no months, just who would pay the extra.
+
+**Repeated at every Disney+ price.** We run it for every base price $B$ from \$9.99 to \$21.49 (\$0.50 steps), with the upcharge up to \$21.99 − $B$, and for each $B$ find the upcharge that brings in the most.
+
+**Two forces to read in the output:**
+- **Points get cheaper at higher prices** (1 point ≈ \$0.20 at the bottom, \$0.47 at the top), so the same Hulu points are worth more dollars when Disney+ is dear.
+- **The room to charge shrinks** at higher prices, because the bundle can't go above \$21.99, the top tested price. At high $B$ the cap, not behaviour, limits the upcharge.
+
+**Output: sensitivity by price level** (one row per Disney+ price; selected rows shown)
+
+| Disney+ price | Best upcharge | Would pay it | Revenue per 100 / month |
+|---|---|---|---|
+| \$9.99 | *to run* | | |
+| \$11.99 | *to run* | | |
+| **\$13.99** | **+\$7.50** (bundle \$21.49) | **7 of 19** | **\$276** |
+| \$15.99 | *to run* | | |
+| \$17.99 | *to run* | | |
+| \$19.99 | *to run* | | |
+
+*Only the \$13.99 row exists today (the old one-price version of the case); the rest comes when the scripts are updated.* At \$13.99 a softer +\$2.50 keeps 12 of 19 and brings \$158, and revenue keeps rising up to the cap because a third of respondents value Hulu beyond +\$8.
 
 **Revenue, not profit**: we have no data on what Hulu costs Disney or on standalone Hulu subscribers the bundle would cannibalise.
 
-**Preliminary result.**
-- **Revenue peaks at +\$7.50** (bundle \$21.49): 7 of 19 pay it, \$276 a month per 100 respondents.
-- **A softer option, +\$2.50,** keeps 12 of 19 (63%) and brings \$158.
-- **Revenue keeps rising up to the top of the tested range,** because a third of respondents value Hulu beyond +\$8. The real peak could be higher, but we don't extrapolate beyond \$21.99.
-- **What it tells us:** Hulu splits people into a few who'd pay a lot and most who'd pay a little.
-- **Not the recommendation:** in the full line-up the best upcharge is +\$2, on both tiers (case 4).
+**Not the recommendation:** in the full line-up the upcharge comes from case 4.
 
 ### Case 4. Full line-up: all prices at once
 
@@ -451,7 +472,7 @@ $$
    - after the constraints, **2,732 combinations per placement, 5,464 in all**
 2. **Simulate each combination:** each respondent sees the plans and picks with the choice rule (simulated market share); the revenue formula turns those choices into yearly revenue.
 3. **Keep the best.**
-4. **Benchmark:** plug the one-by-one optima from cases 1-3 into the 4-plan line-up. If the joint optimum beats them, setting prices together matters.
+4. **Benchmark:** plug the one-by-one optima into the 4-plan line-up: case 1's ad and premium prices, plus the discount and upcharge that cases 2 and 3 find **at case 1's premium price**. If the joint optimum beats them, setting prices together matters. *The benchmark revenue below uses the old one-price cases; it changes when the scripts are updated.*
 
 **Why we compare two menus:** the model scores Hulu with ads like any other combination (orthogonal design, §2). The open question is not what people think of it but **whether Disney should sell it**: a menu decision. So we run the search once with Hulu only on premium and once with Hulu on both tiers, and compare.
 
@@ -540,7 +561,7 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 | Ad minutes per hour | | 4 | Disney's stated ad load at launch (Ampere estimates ~7.5 in 2025: stress-tested) |
 | CPM (\$ per 1,000 ad views) | | \$30 | Trade press (\$50-60 at launch, lower since) |
 | → Ad revenue per viewing hour | | \$0.24 = 4 min × 2 thirty-second ads × \$30 / 1,000 | Derived |
-| Starting price for WTP; Disney+ alone in case 3 | $P_0$ | \$13.99 | Middle of the tested range |
+| Starting price for WTP | $P_0$ | \$13.99 | Middle of the tested range (cases 2 and 3 no longer depend on one starting price: they sweep every level) |
 | Hulu with ads, if offered | | ad plan price + the same Hulu upcharge as premium | Our choice: one Hulu price rule, easy to explain |
 | Today's price of each plan (status quo, D4) | $P^{\text{now}}$ | Placeholders | Disney+ website |
 | "Would subscribe" bar | | 50 (70 as a check) | Survey design |
