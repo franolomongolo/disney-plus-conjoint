@@ -95,14 +95,14 @@ Each case is the same model with a different menu. Cases 1-3 start from **today'
 
 | Case | Menu | What we look at | Role |
 |---|---|---|---|
-| **1. Ad tier** (supporting) | Premium alone vs ads + premium, at today's prices | Market share of each menu | How many new subscribers the ad tier wins vs how many premium subscribers it takes |
+| **1. Ad tier** (supporting) | Premium (monthly and annual) vs the same plus the ad plan, at today's prices | Market share of each menu | How many new subscribers the ad tier wins vs how many premium subscribers it takes |
 | **2. Annual** (supporting) | Premium monthly vs premium annual, at today's premium price (no ad plan, to isolate the choice) | Today's discount vs every other discount | Is today's discount well set, or would another bring more? |
 | **3. Hulu** (supporting) | Disney+ alone vs Disney+ & Hulu, at today's price | Today's upcharge vs every other upcharge | How many would pay each upcharge (reservation prices): could Disney charge more for Hulu? |
 | **4. Full line-up** | Every plan at once; Hulu only with premium, or with ads too | All four prices + where Hulu goes | **The recommendation**, compared with today's line-up |
 
 **Only case 4 sets final prices.** Cases 1-3 explain behaviour around today's set-up; their answers ignore the other plans. Case 4 compares the recommended line-up with today's and shows which customer group picks which plan.
 
-The conjoint says which plan each person would pick; the survey says how many months they'd pay for it. We use the simulated plan rather than each person's current plan, because only 2 respondents are current subscribers.
+The conjoint says which plan each person would pick, and the plan sets how they pay: 12 months on the annual plan, the months they'd watch on a monthly one (from the survey). We use the simulated plan rather than each person's current plan, because only 2 respondents are current subscribers.
 
 ### D. Can we trust it?
 

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .cases import (P_ADS_NOW, P_PREM_NOW, case1, case2, case3, evaluate_lineup, hulu_placement, hulu_willing,
+from .cases import (P_ADS_NOW, P_PREM_NOW, case1, case2, case3, evaluate_lineup, hulu_placement, hulu_reservation_prices, hulu_willing,
                     joint, lineup, today_lineup)
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
 from .config import (AD_REV_PER_HOUR, CURRENT_ANNUAL_DISCOUNT, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
@@ -130,6 +130,7 @@ def block_c(st):
                                    "choice_at_best": E.choose({"monthly": (0, 1, 0, P_PREM_NOW),
                                                                "annual": (0, 1, 1, C["c2b"].p_annual)})})
     C["c3"], C["c3b"], C["c3_today"] = case3(E)                       # Hulu on the ad tier (room up to $21.99)
+    C["c3_rp"] = hulu_reservation_prices(E, ok["rid"].to_numpy())  # each person's reservation price (ad plan)
     C["c3_premium"], _, _ = case3(E, base=P_PREM_NOW)                 # Hulu on premium: only +$0.50 fits under $21.99
     # Case 4: every price at once, compared with today's line-up
     C["jg"], C["jb"] = jg, jb = joint(E)
@@ -182,7 +183,7 @@ def segments_by_case(st, C):
     seg_case = pd.DataFrame({
         "segment": ok["segment"],
         "case1_acquired_by_ads_tier": (cb == "ads") & (ca == "none"),
-        "case1_downgraded_to_ads": (cb == "ads") & (ca == "premium"),
+        "case1_downgraded_to_ads": (cb == "ads") & (ca != "none"),
         "case2_takes_annual_today": c2_c == "annual",
         "case2_annual_but_months_lt_breakeven": (c2_c == "annual") & (E.M < 12 * (1 - CURRENT_ANNUAL_DISCOUNT)),
         "case3_would_pay_best_hulu_upcharge": hulu_willing(E, C["c3b"].upcharge),

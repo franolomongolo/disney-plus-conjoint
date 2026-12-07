@@ -18,23 +18,30 @@ P_ADS_NOW, P_PREM_NOW = CURRENT_PRICE[(0, 0)], CURRENT_PRICE[(0, 1)]
 
 
 # CASE 1: ad tier at today's prices (Disney+ only, monthly): premium alone vs ads + premium
-def case1(E, T=THRESHOLD, p_ads=P_ADS_NOW, p_prem=P_PREM_NOW):
-    """Market share and revenue with premium alone (menu A) and with the ad plan added (menu B).
+def case1(E, T=THRESHOLD, p_ads=P_ADS_NOW, p_prem=P_PREM_NOW, d=CURRENT_ANNUAL_DISCOUNT):
+    """Market share and revenue at today's prices without the ad plan (menu A: premium monthly + premium annual)
+    and with it (menu B: ads + premium monthly + premium annual). Each person gets the plan the conjoint picks:
+    an annual pays 12 months, a monthly plan the months they'd watch.
     Returns (menus table, decomposition of the gain, choices per person)."""
-    only = {"premium": (0, 1, 0, p_prem)}
-    both = {"ads": (0, 0, 0, p_ads), "premium": (0, 1, 0, p_prem)}
-    ca, cb = E.choose(only, T), E.choose(both, T)
-    ra, rb = E.revenue(ca, only), E.revenue(cb, both)
-    menus = pd.DataFrame([
-        dict(menu="A: premium only", p_ads=np.nan, p_premium=p_prem, share_ads=0.0, share_premium=(ca == "premium").mean(),
-             share_none=(ca == "none").mean(), revenue_per_100=E.per100(ra)),
-        dict(menu="B: ads + premium", p_ads=p_ads, p_premium=p_prem, share_ads=(cb == "ads").mean(),
-             share_premium=(cb == "premium").mean(), share_none=(cb == "none").mean(), revenue_per_100=E.per100(rb))])
-    acq = (cb == "ads") & (ca == "none")          # new subscribers won by the ad tier
-    can = (cb == "ads") & (ca == "premium")       # premium subscribers who move down (cannibalised)
+    p_ann = round(p_prem * (1 - d), 2)
+    A = {"premium monthly": (0, 1, 0, p_prem), "premium annual": (0, 1, 1, p_ann)}
+    B = {"ads": (0, 0, 0, p_ads), **A}
+    ca, cb = E.choose(A, T), E.choose(B, T)
+    ra, rb = E.revenue(ca, A), E.revenue(cb, B)
+    def row(menu, c, r, pa):
+        return dict(menu=menu, p_ads=pa, p_premium=p_prem, p_annual=p_ann, share_ads=(c == "ads").mean(),
+                    share_premium_monthly=(c == "premium monthly").mean(), share_premium_annual=(c == "premium annual").mean(),
+                    share_none=(c == "none").mean(), revenue_per_100=E.per100(r))
+    menus = pd.DataFrame([row("A: premium only (monthly + annual)", ca, ra, np.nan),
+                          row("B: ads + premium (monthly + annual)", cb, rb, p_ads)])
+    acq = (cb == "ads") & (ca == "none")                 # new subscribers won by the ad tier
+    can = (cb == "ads") & (ca != "none")                 # premium subscribers (monthly or annual) who move down
     gain = pd.Series(dict(
-        n_acquired=int(acq.sum()), n_cannibalized=int(can.sum()), n_stay_premium=int(((cb == "premium") & (ca == "premium")).sum()),
-        acquisition=E.per100(rb * acq), price_lost=-E.per100((p_prem - p_ads) * E.M * can),
+        n_acquired=int(acq.sum()), n_cannibalized=int(can.sum()),
+        n_cannibalized_from_monthly=int((can & (ca == "premium monthly")).sum()),
+        n_cannibalized_from_annual=int((can & (ca == "premium annual")).sum()),
+        n_stay_premium=int(((cb != "ads") & (ca != "none")).sum()),
+        acquisition=E.per100(rb * acq), price_lost=E.per100((p_ads * E.M - ra) * can),
         ads_recovered=E.per100(E.ad * E.M * can), delta=E.per100(rb - ra)))
     people = pd.DataFrame({"choice_premium_only": ca, "choice_ads_and_premium": cb})
     return menus, gain, people
@@ -73,6 +80,18 @@ def hulu_willing(E, x, base=P_ADS_NOW):
     """Who pays +$x for Hulu: the points Hulu adds are at least the points lost going from $base to $base + x
     on their own price curve (= they rate D+ & Hulu at base + x at least as high as D+ alone at base)."""
     return E.bh >= E.f_price(base) - E.f_price(round(base + x, 2)) - 1e-9
+
+
+def hulu_reservation_prices(E, rid, base=P_ADS_NOW):
+    """Each person's reservation price for Hulu: the highest upcharge (in cents) they'd still pay on top of $base,
+    capped by the $21.99 ceiling. at_cap = they'd pay even more than we can test."""
+    room = round(PMAX - base, 2)
+    xs = np.round(np.arange(0, room + 1e-9, 0.01), 2)
+    W = np.column_stack([hulu_willing(E, x, base) for x in xs])
+    rp = np.where(W.any(axis=1), xs[W.shape[1] - 1 - np.argmax(W[:, ::-1], axis=1)], np.nan)
+    rp = np.where(W[:, 0], rp, 0.0)                       # doesn't value Hulu at all
+    return (pd.DataFrame({"rid": rid, "hulu_points": E.bh, "reservation_price": rp, "at_cap": rp >= room - 1e-9})
+            .sort_values("reservation_price", ascending=False).reset_index(drop=True))
 
 
 def case3(E, base=P_ADS_NOW, step=STEP_CASE):

@@ -20,10 +20,11 @@ README = [
     ("seg_members", "Block B: each respondent's segment (= attribute with the highest importance)"),
     ("seg_partworths", "Block B: pooled regression per segment: utilities, WTP, importance"),
     ("seg_profile", "Block B: size and profile (months, hours, student, kids, Disney+ status)"),
-    ("case1_today_menus", "Block C case 1 at today's prices: market share and revenue, menu A (premium only) vs B (ads + premium)"),
+    ("case1_today_menus", "Block C case 1 at today's prices: market share and revenue, menu A (premium monthly + annual) vs B (+ ads)"),
     ("case1_today_gain", "Block C case 1: people acquired vs cannibalised by the ad tier, and the revenue each brings or costs"),
     ("case2_annual_grid", "Block C case 2 at today's premium price: net gain per annual discount (today's flagged), by source"),
     ("case2_people", "Block C case 2: months a year, liking for annual and choice per person, today's discount vs best"),
+    ("case3_reservation_prices", "Block C case 3: each person's reservation price for Hulu on top of today's $12.49 ad plan"),
     ("case3_hulu_cascade", "Block C case 3: reservation-price cascade on today's ad plan: who pays each Hulu upcharge, revenue"),
     ("case3_premium_tier", "Block C case 3: the same on today's premium plan (only +$0.50 fits under the $21.99 ceiling)"),
     ("joint_top", "Block C case 4: top 25 line-ups (all prices + Hulu placement at once) with plan shares"),
@@ -78,7 +79,7 @@ def main(path=DATA_FILE):
         # Block C
         "case1_today_menus": C["c1_menus"], "case1_today_gain": C["c1_gain"].rename("value").rename_axis("item").reset_index(),
         "case2_annual_grid": C["c2"], "case2_people": C["c2_people"],
-        "case3_hulu_cascade": C["c3"], "case3_premium_tier": C["c3_premium"],
+        "case3_reservation_prices": C["c3_rp"], "case3_hulu_cascade": C["c3"], "case3_premium_tier": C["c3_premium"],
         "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "revenue_stress_test": C["ad_stress"],
         "joint_vs_today": C["jvo"],
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
@@ -114,7 +115,8 @@ def main(path=DATA_FILE):
         "## C. Business cases",
         f"- Case 1 (ad tier, today's ${m.p_ads[1]:.2f} / ${m.p_premium[1]:.2f}): menu A premium only "
         f"{1 - m.share_none[0]:.0%} subscribe -> ${m.revenue_per_100[0]:,.0f}/yr per 100 · menu B ads + premium "
-        f"{1 - m.share_none[1]:.0%} subscribe ({m.share_ads[1]:.0%} ads, {m.share_premium[1]:.0%} premium) -> "
+        f"{1 - m.share_none[1]:.0%} subscribe ({m.share_ads[1]:.0%} ads, "
+        f"{m.share_premium_monthly[1] + m.share_premium_annual[1]:.0%} premium) -> "
         f"${m.revenue_per_100[1]:,.0f} · acquired {int(g.n_acquired)}, cannibalised {int(g.n_cannibalized)}, "
         f"net {g.delta:+,.0f}",
         f"- Case 2 (annual at today's ${c2t.p_annual:.2f}/mo premium annual): today's {c2t.discount:.1%} -> net "
