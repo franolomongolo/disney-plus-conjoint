@@ -33,7 +33,7 @@
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **Q1** | Mostly students, and most don't have Disney+ today | Two small panels side by side | `respondents`: student, status, current_plan | Left: one stacked bar for students and one for non-students, split by Disney+ status (subscribe now / used to / never). Right: bars of the current plan people report | **Deck** (sample slide: working hypothesis of a price-sensitive sample) | ✅ `figures/sample-profile.png` |
+| **Q1** | Mostly students, and most don't have Disney+ today | Two count heatmaps side by side, one colour scale | `respondents`: student, status, current_plan | Rows = students / not students (n in the label). Left: columns = Disney+ status (subscribe now / used to / never). Right: columns = current plan people report. Count in each cell | **Deck** (sample slide: working hypothesis of a price-sensitive sample) | ✅ `figures/sample-profile.png` |
 | **Q2** | Who we drop | | | Explained in text (1 person, same rating on every card), no chart | | ✖ |
 | **Q3** | Average rating of each card | | `card_means` | Table only in the notebook | | ✖ |
 
@@ -62,7 +62,7 @@ On standby until the final sample (segments = k-means on importances, 3 groups; 
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **C1a** | Adding the ad plan wins 3 people who wouldn't pay for premium and pulls down only 1 | Unit chart: one square per respondent, two rows | `case1_people` + `case1_today_menus` | Top row = choice without the ad plan, bottom row = with it; same person in the same column; grouped (stay on premium / leave premium for ads / new subscribers / don't subscribe); arrows on the people who move; % subscribing and revenue per 100 at the right of each row; plan colours | **Deck** (supporting case) | ✅ `figures/ad-tier-people.png` (replaces the stacked bars) |
+| **C1a** | The ad plan wins 3 new subscribers and pulls only 1 down from premium | Switch matrix (count heatmap) | `case1_people` | Rows = choice without the ad plan, columns = choice with it; count in each cell; the cells of people who take the ad plan outlined | **Deck** (supporting case) | ✅ `figures/ad-tier-switch.png` |
 | **C1b** | The ad tier wins 3 new subscribers for every 1 it pulls down | Waterfall | `case1_today_gain` | Without the ad plan → + new subscribers → − the one who leaves premium pays less → + ads shown to that person → with the ad plan; plain-word labels; gains green, losses red, totals in the plan blue | **Deck** (supporting case) | ✅ `figures/ad-tier-waterfall.png` |
 | **C1c** | The ad price only matters if ads are worth almost double | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × case 1 gain, recommended prices and revenue | Appendix | 🛠 may be dropped for simplicity |
 | **C2a** | Every discount step that wins someone new pays: today's 16.6% earns \$6,791, 40% would earn \$8,955 | Bars, one per discount | `case2_annual_grid`: discount, revenue_per_100, n_annual, monthly_only_revenue_per_100 | x = discount (today's 16.6% included); bar = revenue per 100 / year; number above each bar = people on the annual plan; today and best tested in dark aqua with labels; dashed line = premium monthly only | **Deck** (supporting case) | ✅ `figures/annual-revenue-by-discount.png` |
