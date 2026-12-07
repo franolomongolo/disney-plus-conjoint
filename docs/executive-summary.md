@@ -10,7 +10,7 @@
 |---|---|---|
 | **A** | What do customers value? | What each feature is worth in \$ and what drives the choice |
 | **B** | Who are our customers? | Customer groups, their size and what each one wants |
-| **C1** | At today's prices, does the plan with ads pay off? | Market share with and without the ad tier, and how many it wins vs takes from premium |
+| **C1** | In today's line-up, do the plans with ads pay off? | Market share with and without the ad plans, and how many they win vs take from plans without ads |
 | **C2** | Is today's annual discount well set? | Today's discount vs every other one: who takes it and where the extra revenue comes from |
 | **C3** | Is today's Hulu upcharge right? | How many would pay each Hulu upcharge (reservation prices), today's included |
 | **C4** | What is the best full line-up? | **The recommended plans and prices** vs today's, including whether Hulu goes only with premium or with ads too |
@@ -95,8 +95,8 @@ Each case is the same model with a different menu. Cases 1-3 start from **today'
 
 | Case | Menu | What we look at | Role |
 |---|---|---|---|
-| **1. Ad tier** (supporting) | Premium (monthly and annual) vs the same plus the ad plan, at today's prices | Market share of each menu | How many new subscribers the ad tier wins vs how many premium subscribers it takes |
-| **2. Annual** (supporting) | Premium monthly vs premium annual, at today's premium price (no ad plan, to isolate the choice) | Today's discount vs every other discount | Is today's discount well set, or would another bring more? |
+| **1. Ad tier** (supporting) | Today's line-up with vs without its two ad plans, at today's prices | Market share of each menu | How many new subscribers the ad plans win vs how many they take from plans without ads |
+| **2. Annual** (supporting) | Today's line-up at today's prices; only the annual price moves | Today's discount vs every other discount | Is today's discount well set, or would another bring more? |
 | **3. Hulu** (supporting) | Disney+ alone vs Disney+ & Hulu, at today's price | Today's upcharge vs every other upcharge | How many would pay each upcharge (reservation prices): could Disney charge more for Hulu? |
 | **4. Full line-up** | Every plan at once; Hulu only with premium, or with ads too | All four prices + where Hulu goes | **The recommendation**, compared with today's line-up |
 

@@ -20,9 +20,9 @@ README = [
     ("seg_members", "Block B: each respondent's segment (= attribute with the highest importance)"),
     ("seg_partworths", "Block B: pooled regression per segment: utilities, WTP, importance"),
     ("seg_profile", "Block B: size and profile (months, hours, student, kids, Disney+ status)"),
-    ("case1_today_menus", "Block C case 1 at today's prices: market share and revenue, menu A (premium monthly + annual) vs B (+ ads)"),
-    ("case1_today_gain", "Block C case 1: people acquired vs cannibalised by the ad tier, and the revenue each brings or costs"),
-    ("case2_annual_grid", "Block C case 2 at today's premium price: net gain per annual discount (today's flagged), by source"),
+    ("case1_today_menus", "Block C case 1: market share and revenue, today's line-up without its ad plans (A) vs today's line-up (B)"),
+    ("case1_today_gain", "Block C case 1: people acquired vs cannibalised by the ad plans, and the revenue each brings or costs"),
+    ("case2_annual_grid", "Block C case 2: today's line-up, revenue per annual discount (today's flagged) vs no annual plan, by source"),
     ("case2_people", "Block C case 2: months a year, liking for annual and choice per person, today's discount vs best"),
     ("case3_reservation_prices", "Block C case 3: each person's reservation price for Hulu on top of today's $12.49 ad plan"),
     ("case3_hulu_cascade", "Block C case 3: reservation-price cascade on today's ad plan: who pays each Hulu upcharge, revenue"),
@@ -115,14 +115,12 @@ def main(path=DATA_FILE):
         "## B. Segments (attribute with the highest importance)",
         *[f"- {r.segment}: n={r.n}" for r in B["profile"].itertuples()], "",
         "## C. Business cases",
-        f"- Case 1 (ad tier, today's ${m.p_ads[1]:.2f} / ${m.p_premium[1]:.2f}): menu A premium only "
-        f"{1 - m.share_none[0]:.0%} subscribe -> ${m.revenue_per_100[0]:,.0f}/yr per 100 · menu B ads + premium "
-        f"{1 - m.share_none[1]:.0%} subscribe ({m.share_ads[1]:.0%} ads, "
-        f"{m.share_premium_monthly[1] + m.share_premium_annual[1]:.0%} premium) -> "
-        f"${m.revenue_per_100[1]:,.0f} · acquired {int(g.n_acquired)}, cannibalised {int(g.n_cannibalized)}, "
-        f"net {g.delta:+,.0f}",
-        f"- Case 2 (annual at today's ${c2t.p_annual:.2f}/mo premium annual): today's {c2t.discount:.1%} -> net "
-        f"${c2t.net:,.0f}/yr per 100 · best {c2b.discount:.1%} (${c2b.p_annual:.2f}/mo) -> ${c2b.net:,.0f}",
+        f"- Case 1 (ad plans in today's line-up): without them {m.share_subscribing[0]:.0%} subscribe -> "
+        f"${m.revenue_per_100[0]:,.0f}/yr per 100 · with them (today) {m.share_subscribing[1]:.0%} -> "
+        f"${m.revenue_per_100[1]:,.0f} · acquired {int(g.n_acquired)}, cannibalised {int(g.n_cannibalized)}, net {g.delta:+,.0f}",
+        f"- Case 2 (annual discount in today's line-up): today's {c2t.discount:.1%} (${c2t.p_annual:.2f}/mo) -> "
+        f"${c2t.revenue_per_100:,.0f}/yr per 100 · best {c2b.discount:.1%} (${c2b.p_annual:.2f}/mo) -> ${c2b.revenue_per_100:,.0f} · "
+        f"range ${C['c2'].revenue_per_100.min():,.0f}-${C['c2'].revenue_per_100.max():,.0f}",
         f"- Case 3 (Hulu cascade on today's ${C['c3'].bundle_price[0] - C['c3'].upcharge[0]:.2f} ad plan): today's "
         f"+${c3t.upcharge:.2f} -> {int(c3t.n_willing)} pay, ${c3t.revenue_per_100_month:,.0f}/month per 100 · best "
         f"+${c3b.upcharge:.2f} -> {int(c3b.n_willing)} pay, ${c3b.revenue_per_100_month:,.0f} · premium tier: "

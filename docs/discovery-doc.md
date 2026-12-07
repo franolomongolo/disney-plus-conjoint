@@ -20,8 +20,9 @@
 | 6 Dec | **Only the full line-up (case 4) sets final prices; cases 1-3 are supporting cases** | One recommendation, from the one simulation where every plan competes. Cases 1-3 each look at one decision at today's prices: the ad tier (acquired vs cannibalised), the annual discount, the Hulu upcharge |
 | 6 Dec | **Full line-up also tests where Hulu goes:** only with premium (4 plans) or with premium and with ads (5 plans, same upcharge) | The model can already score Hulu with ads (orthogonal design: every combination is predictable). What changes is the menu Disney sells, so we compare both menus. Tests the idea that Hulu-only-with-premium upsells people from the ad plan |
 | 6 Dec | **Cases 1-3 run at today's Disney+ prices**; the sweeps by price level are dropped | Simpler and closer to the business question: is today's set-up right, one decision at a time? (ad tier at \$12.49 / \$21.49; today's 16.6% annual discount; today's +\$0.50 Hulu upcharge). All the price search happens once, in case 4 |
+| 6 Dec | **Cases 1 and 2 run on today's full line-up** (5 plans at today's prices), not on cut-down menus | The cut-down menus (premium only; monthly vs annual with no ad plan) don't exist in the market and inflated the effects: with no cheap plan on the menu, the annual plan was the only way to pay less, so any discount looked strong. On today's line-up the ad plans and the discount compete with the plans Disney already sells |
 | 6 Dec | **Today's prices from the team's EVC doc**, checked against press coverage of the Sept 2026 increase | Basic with ads \$12.49 · Premium \$21.49 · annual \$214.99/yr · Disney+ & Hulu \$12.99 / \$21.99. All inside the tested \$9.99-\$21.99 |
-| 6 Dec | **Cases use the plan each person picks in the simulation, not the plan they have today** | Only 2 respondents are current subscribers with a plan the conjoint covers; D4 compares the two for them. The plan sets how they pay: annual = 12 months; monthly = the months they'd watch (survey). Case 1's menus include today's annual plan for that reason |
+| 6 Dec | **Cases use the plan each person picks in the simulation, not the plan they have today** | Only 2 respondents are current subscribers with a plan the conjoint covers; D4 compares the two for them. The plan sets how they pay: annual = 12 months; monthly = the months they'd watch (survey). Cases 1 and 2 use today's full line-up for that reason |
 | 6 Dec | **Simulated market share is the demand proxy** in every optimisation | The choice rule says who picks each plan; that share, through the revenue formula, gives revenue. Standard conjoint market simulation (Krishna, S5) |
 | 6 Dec | **Executive summary = objectives, survey, model, analyses, next steps; no results** | The exec says what we do and why; results and calculation detail live here, charts in [data visualization](data-visualization.md) |
 | 6 Dec | **Checks cut from 10 to 5** (dropped: good-price range, bootstrap, Hulu cost grid, tornado) | Keep only what the team can explain to the professor in one sentence each |
@@ -37,8 +38,8 @@
 |---|---|---|---|
 | **A** | What do customers value? | Price matters most; ads and Hulu are worth a few dollars a month | Utilities, price curve, importance, WTP, demand curves, share with today's line-up |
 | **B** | Who are our customers? | A price-driven majority plus smaller groups who pay to avoid ads or to get Hulu | Segment sizes, profiles and WTP |
-| **C1** | At today's prices, does the ad tier pay off? (supporting) | The ad tier **acquires** more than it **cannibalises** | Market share and revenue, premium only vs ads + premium; acquired vs cannibalised |
-| **C2** | Is today's annual discount well set? (supporting) | An annual plan locks in on-and-off subscribers without giving too much away to loyal ones | Revenue gain at today's 16.6% vs every other discount; where the gain comes from |
+| **C1** | In today's line-up, do the ad plans pay off? (supporting) | The ad plans **acquire** more than they **cannibalise** | Market share and revenue, today's line-up with vs without its ad plans; acquired vs cannibalised |
+| **C2** | Is today's annual discount well set? (supporting) | An annual plan locks in on-and-off subscribers without giving too much away to loyal ones | Revenue of today's line-up at today's 16.6% vs every other discount; where the change comes from |
 | **C3** | Is today's +\$0.50 Hulu upcharge right? (supporting) | Hulu is worth more than \$0.50 to many people | Reservation-price cascade: who pays each upcharge, and the revenue |
 | **C4** | What is the best full line-up? (**the recommendation**) | Plans steal from each other, so prices must be set **together**; Hulu-only-with-premium upsells from the ad plan | Final line-up and prices vs today's; where Hulu goes; which segment picks which plan |
 | **D** | Can we trust it? | | 5 checks covering the data, the model and the results, plus how to run a stronger survey |
@@ -267,16 +268,16 @@ $$
 |---|---|
 | **Units** | hours/week × weeks/month = hours/month; × \$ per hour = \$/month; × months = \$/year ✓ |
 | **Rebuilt by hand** from the raw survey answers for the 4-plan line-up, person by person | \$11,963 per 100: matches the code to the cent ✓ |
-| **Decomposition adds up** (case 1, today's prices): won + price lost + ads recovered = total gain | \$2,048 − \$803 + \$191 = \$1,437 ✓ |
+| **Decomposition adds up** (case 1, today's line-up): won + price lost + ads recovered = total gain | \$4,433 − \$947 + \$273 = \$3,759 ✓ |
 | **Edge cases** | "I don't watch any streaming service" → \$0 of ads ✓. Nobody used in the analysis answered 0 months (R17, who did, is excluded) ✓. Annual plan: pays 12 months, ads only while watching ✓. "30+ hours" → 35 (nobody picked it) |
 | **Fixed: units error in the ad price** | We had counted "4 minutes of ads per hour" as 4 ads. It's 8 thirty-second ads → \$0.24 per hour, not \$0.12 |
 | **Fixed: no made-up Disney+ share** | We had multiplied hours by an assumed 50% "share on Disney+". The survey question already asks for hours on the service they watch most, so the 50% is gone |
 | **Sanity** | The median respondent would bring \$3.12 a month of ads if on an ad plan. The heaviest viewer (24.5 h/week) would bring \$25, but they are ad-averse and pick no ads |
-| **Does the ad price change the answer?** | Not between \$0 and \$0.24 per hour: the ad tier still pays off and the recommended prices stay the same; only revenue moves (−8% at \$0). At almost double (\$0.45) the line-up shifts to a cheaper ad plan and a dearer no-ads plan (table below) |
+| **Does the ad price change the answer?** | Not between \$0 and \$0.24 per hour: the ad plans still pay off and the recommended prices stay the same; only revenue moves (−8% at \$0). At almost double (\$0.45) the line-up shifts to a cheaper ad plan and a dearer no-ads plan (table below) |
 
 | Ad revenue per viewing hour | \$0 (ads earn nothing) | \$0.12 (half) | **\$0.24 (base)** | \$0.45 (7.5 ad min/hour, Ampere 2025) |
 |---|---|---|---|---|
-| Case 1 at today's prices: gain from adding the ad tier, per 100 / year | +\$906 | +\$1,171 | **+\$1,437** | +\$1,901 |
+| Case 1, today's line-up: gain from its ad plans, per 100 / year | +\$2,545 | +\$3,152 | **+\$3,759** | +\$4,821 |
 | Full line-up: best prices (ads · no ads · annual · Hulu) | \$11.99 · \$17.99 · −30% · +\$2 | same | **same** | \$9.99 · \$20.99 · 0% · +\$1 |
 | Full line-up: Hulu on both tiers? | yes | yes | **yes** | yes |
 | Full line-up: revenue per 100 / year | \$11,642 | \$12,167 | **\$12,692** | \$14,464 |
@@ -367,8 +368,8 @@ Segment × business case and segment × plan come with the business cases (§6).
 
 | Case | What we offer | What we look at | Output |
 |---|---|---|---|
-| **1. Ad tier** (supporting) | Menu A: premium monthly (\$21.49) + annual (\$17.92) vs menu B: the same + ads (\$12.49) | Today's prices | Market share and revenue of each menu; acquired vs cannibalised |
-| **2. Annual** (supporting) | Premium monthly (\$21.49) vs premium annual at \$21.49 × (1 − $d$), no ads | Today's 16.6% vs every discount from 0% to 40% | Is today's discount well set? Where the gain comes from |
+| **1. Ad tier** (supporting) | Today's line-up without its two ad plans vs today's full line-up | Today's prices | Market share and revenue of each menu; acquired vs cannibalised |
+| **2. Annual** (supporting) | Today's full line-up, annual plan at \$21.49 × (1 − $d$) | Today's 16.6% vs every discount from 0% to 40% | Is today's discount well set? Where the change comes from |
 | **3. Hulu** (supporting) | Disney+ at \$12.49 vs Disney+ & Hulu at \$12.49 + $x$ | Today's +\$0.50 vs every upcharge up to the \$21.99 ceiling | Reservation-price cascade: who pays, revenue |
 | **4. Full line-up** | Ads monthly · premium monthly · premium annual · bundle monthly · (bundle with ads) | All four prices + Hulu placement at once (2 × 2,732 combinations) | **The recommendation**, compared with today's line-up |
 
@@ -378,72 +379,66 @@ Every case is the same loop with a different menu: simulated market share → re
 
 **Which plan vs how long.** The conjoint says which plan each person would pick (or none), and the plan sets how they pay: **annual = 12 months; monthly = the months they'd keep it** ("months watching", from the survey). Without months, someone who'd pay 3 months a year would count the same as someone who'd pay 12, and the annual plan's lock-in would be worth nothing. We use the plan each person picks in the simulation, not the plan they have today: only 2 respondents are current subscribers with a plan the conjoint covers (D4 compares the two for them).
 
-### Case 1 (supporting). Ad tier at today's prices: acquired vs cannibalised
+### Case 1 (supporting). Ad plans in today's line-up: acquired vs cannibalised
 
-We simulate two menus at today's prices (Disney+ only) and compare:
+We simulate today's line-up at today's prices with and without its two ad plans, everything else as Disney sells it today:
 
-| Plan | Today's price | Menu A | Menu B |
+| Plan | Today's price | Menu A (no ad plans) | Menu B (today's line-up) |
 |---|---|---|---|
-| Basic, with ads (monthly) | \$12.49 | | ✓ |
+| Basic, with ads | \$12.49 | | ✓ |
+| Disney+ & Hulu, with ads | \$12.99 | | ✓ |
 | Premium monthly | \$21.49 | ✓ | ✓ |
 | Premium annual | \$214.99 a year = \$17.92 a month | ✓ | ✓ |
+| Disney+ & Hulu, no ads | \$21.99 | ✓ | ✓ |
 
-**Each person gets the plan the conjoint picks, paid the way that plan is paid:** the annual plan pays 12 months at \$17.92; a monthly plan pays the months they'd keep it (survey); ads earn only on the ad plan, in the months they watch.
+**Each person gets the plan the conjoint picks, paid the way that plan is paid:** the annual plan pays 12 months at \$17.92; monthly plans pay the months they'd keep it (survey); ads earn only on the ad plans, in the months they watch.
 
 Each person falls into one group:
 
 | In menu A | In menu B | Group |
 |---|---|---|
-| none | ads | **acquired** (new subscriber) |
-| premium (monthly or annual) | ads | **cannibalised** (moves down to ads) |
-| premium | premium | stays premium |
+| none | an ad plan | **acquired** (new subscriber) |
+| a plan without ads | an ad plan | **cannibalised** (moves down to ads) |
+| a plan without ads | the same plan | stays |
 
 $$
-\Delta\text{Revenue} = \underbrace{\text{acquired's revenue}}_{\text{won}} \;+\; \underbrace{\text{cannibalised} \times \big(\$12.49 \times \text{months} - \text{what they paid on premium}\big)}_{\text{price lost}} \;+\; \underbrace{\text{cannibalised's ad revenue}}_{\text{ads recovered}}
+\Delta\text{Revenue} = \underbrace{\text{acquired's revenue}}_{\text{won}} \;+\; \underbrace{\text{cannibalised} \times \big(\text{what they pay on the ad plan} - \text{what they paid before}\big)}_{\text{price lost}} \;+\; \underbrace{\text{cannibalised's ad revenue}}_{\text{ads recovered}}
 $$
 
 **Preliminary result** (`case1_today_menus`, `case1_today_gain`)
 
-| | Subscribe | Ads | Premium monthly | Premium annual | None | Revenue per 100 / year |
-|---|---|---|---|---|---|---|
-| Menu A: premium only | 32% | | 0% | 32% | 68% | \$6,791 |
-| Menu B: ads + premium | 47% | 21% | 0% | 26% | 53% | **\$8,227 (+21%)** |
+| | Subscribe | Basic with ads | D+ & Hulu with ads | Premium annual | D+ & Hulu no ads | None | Revenue per 100 / year |
+|---|---|---|---|---|---|---|---|
+| Menu A: no ad plans | 42% | | | 16% | 26% | 58% | \$6,405 |
+| Menu B: today's line-up | 68% | 11% | 37% | 16% | 5% | 32% | **\$10,163 (+59%)** |
 
-- **Everyone who takes premium takes the annual plan:** at \$17.92 vs \$21.49, the 12-month commitment barely costs them any points (the survey bias, D2).
-- **Acquired: 3** (R05, R06, R11, all price-first): +\$2,048
-- **Cannibalised: 1** (R08, from the annual plan): −\$803 of price (they'd pay 5 months at \$12.49 instead of 12 at \$17.92), +\$191 back in ads
-- **Stay premium: 5** (R04, R13, R15, R18, R19, all on the annual plan)
-- **Read:** at today's prices the ad tier wins 3 people for every 1 it pulls down, and adds \$1,437 per 100 a year (+21%).
+- **Acquired: 5** (R03, R10, R20 on Disney+ & Hulu with ads; R06, R11 on Basic with ads; all price-first): +\$4,433
+- **Cannibalised: 4**, all from Disney+ & Hulu without ads to the same bundle with ads (R05, R08, R13, R18): −\$947 of price, +\$273 back in ads. Nobody leaves premium or the annual plan.
+- **Stay: 4** (R04, R15, R19 on the annual plan; R07 on the bundle without ads)
+- **Read:** in today's line-up the ad plans add \$3,759 per 100 a year (+59%). The cannibalisation is real but small, and it all comes from the \$12.99 bundle with ads sitting only \$0.50 above Basic: the four who move would rather have Hulu with ads at \$12.99 than without ads at \$21.99.
 
 ### Case 2 (supporting). Annual plan: is today's discount well set?
 
-**Menu: premium monthly (\$21.49) vs premium annual, no ad plan.** On purpose: it isolates the monthly-vs-annual decision. With the ad plan on the menu, the annual effect mixes with downgrading; case 4 handles that. We try every discount from 0% to 40% (2.5% steps) plus today's 16.6% (\$214.99 a year = \$17.92 a month), with the annual plan never below \$9.99.
+**What we test: the price of the annual plan, nothing else.** Each discount is a candidate annual price, \$21.49 × (1 − discount). Lowering it does three things at once: people who'd pay for premium anyway pay less (lose); people who'd quit a monthly plan after a few months pay 12 (gain); people who wouldn't pay \$21.49 come in (gain).
 
-For each person (no ads on either plan, so the revenue formula is just price × months paid):
+**Menu: today's full line-up at today's prices; only the annual price moves.** We try every discount from 0% to 40% (2.5% steps) plus today's 16.6% (\$214.99 a year = \$17.92 a month). 40% puts the annual plan at \$12.89, next to the ad plan; below \$9.99 (the lowest tested price) the model can't go. Revenue is compared with the same line-up with no annual plan.
 
-$$
-\text{gain per person} = \underbrace{\$21.49 \times (1 - \text{discount}) \times 12}_{\text{on the annual plan}} \;-\; \underbrace{\$21.49 \times \text{months watching}}_{\text{on the monthly plan (0 if not subscribed)}}
-$$
-
-The gain comes from three groups:
-- **new subscribers:** didn't subscribe monthly, take the annual
-- **switchers who pay more:** paid fewer than 12 × (1 − discount) months before
-- **switchers who pay less:** 12-month payers who now get the discount
+> Why not a cut-down menu (premium monthly vs annual only)? We tried it first. With no cheap plan on the menu, the annual plan is the only way to pay less than \$21.49, so every discount wins new people and the "best" discount runs to the edge of the grid. That menu doesn't exist; today's line-up does.
 
 **Preliminary result** (`case2_annual_grid`; selected rows)
 
-| Discount | Annual price / month | Take the annual (of 19) | Revenue gain per 100 / year | From new subscribers | From loyal payers' discount |
-|---|---|---|---|---|---|
-| 0% | \$21.49 | 2 | +\$1,357 | +\$1,357 | \$0 |
-| 12.5% | \$18.80 | 6 | +\$4,410 | +\$4,749 | −\$340 |
-| **16.6% (today)** | **\$17.92** | **6** | **+\$4,076** | +\$4,527 | −\$451 |
-| 25% | \$16.12 | 8 | +\$5,430 | +\$6,109 | −\$678 |
-| 30% | \$15.04 | 9 | +\$5,835 | +\$6,649 | −\$815 |
-| 40% (deepest tested) | \$12.89 | 11 | +\$6,241 | +\$7,327 | −\$1,086 |
+| Discount | Annual price / month | Take the annual (of 19) | Revenue per 100 / year | vs no annual plan | From new subscribers | From switchers |
+|---|---|---|---|---|---|---|
+| 0% | \$21.49 | 2 | **\$10,871** | +\$1,357 | +\$1,357 | \$0 |
+| 12.5% | \$18.80 | 3 | \$10,330 | +\$816 | +\$1,187 | −\$371 |
+| **16.6% (today)** | **\$17.92** | **3** | **\$10,163** | **+\$649** | +\$1,132 | −\$483 |
+| 25% | \$16.12 | 4 | \$10,840 | +\$1,326 | +\$2,036 | −\$710 |
+| 30% | \$15.04 | 4 | \$10,568 | +\$1,053 | +\$1,900 | −\$846 |
+| 40% (deepest tested) | \$12.89 | 5 | \$9,984 | +\$470 | +\$1,628 | −\$1,158 |
 
-- **Today's annual plan already pays:** +\$4,076 per 100 a year over monthly only. Takers: R04, R08, R18 (new, they'd pay 1-5 months monthly), R13, R15, R19 (12-month payers who now get 16.6% off).
-- **A deeper discount would bring more on its own:** +\$5,400-6,200 from 25% off up, because each step down wins one or two more price-first viewers. 12.5% would beat today's 16.6% too (same 6 takers, less given away).
-- **Big caveat:** the deeper the discount, the more it leans on people who'd only pay a few months taking a 12-month plan (the survey bias, D2). So read it as "today's discount is in the right zone; there may be room to go deeper", not as a number to set. The discount we recommend comes from case 4.
+- **The discount barely moves revenue:** \$9,923-\$10,871 per 100 a year at any discount, ±5% around today's. Only 2-5 people take the annual plan: the price-first viewers are already on the \$12.99 Disney+ & Hulu with ads.
+- **Today's 16.6% takers:** R04 (an "annual lover" who'd watch 3 months: pays 12), R15 and R19 (12-month payers who now get the discount).
+- **Today's discount is on a low step:** 0% (same price, the lock-in alone) or 25% both earn about \$700 more, but the differences are one or two people each. Read it as "the annual discount is not a revenue lever in today's line-up", not as a number to set. The discount we recommend comes from case 4, where every price moves.
 
 ### Case 3 (supporting). Hulu: is today's +\$0.50 the right upcharge? (reservation-price cascade)
 
@@ -544,6 +539,7 @@ Hulu only with premium does **not** upsell enough people from the ad plan: a \$1
 - With 19 people revenue moves in steps (it jumps each time one person changes plan), so there is no smooth hill and no "continuous" maximum to prove. We check how much revenue we lose around the optimum and whether a finer grid moves it.
 - **Ads price and the Hulu upcharge matter most:** the \$11.99 ad column and the +\$2 Hulu row are a ridge in the heatmaps. **Premium and the annual discount can move with little loss.**
 - **Finer grid** (\$0.25 and 2.5% steps, ±\$2 and ±10 points around the optimum): best line-up ads \$12.24 · premium \$17.74 · annual −25% · Hulu +\$2.25 → \$13,426 per 100 a year (+6% over the \$1 grid, from trying more prices on the same people). Same picture, prices within 25 cents.
+- **Global check on the finer grid** (`scripts/check_global_optimum.py`): all 550,224 line-ups on the \$0.25 / 2.5% grid, both Hulu placements, every price \$9.99-\$21.99. The best one is the same as the local search's (\$12.24 · \$17.74 · −25% · +\$2.25, \$13,426): **the optimum is global** on that grid, not a local peak.
 - **Line-ups within 5% of the best on the finer grid:** ads \$9.99-\$12.24, premium \$16.24-\$19.74, annual 20-37.5% off, Hulu +\$1.75-\$4. Read the recommendation as a zone (ads about \$12, premium \$17-18, annual 25-30% off, Hulu about +\$2), not to the cent.
 
 **Which segment picks which plan:**

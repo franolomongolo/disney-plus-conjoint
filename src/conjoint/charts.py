@@ -235,8 +235,8 @@ def market_share_today(status_quo, path=None):
 
 
 def annual_revenue_by_discount(c2, path=None):
-    """C2. Yearly revenue per 100 (premium monthly + annual) at each annual discount, one bar per discount, with the
-    number of people on the annual plan above each bar: revenue jumps when a discount wins someone new."""
+    """C2. Yearly revenue per 100 for today's full line-up at each annual discount (only the discount moves), one bar
+    per discount, with the number of people on the annual plan above each bar."""
     fig, ax = plt.subplots(figsize=(9, 4.4))
     xs = np.arange(len(c2))
     y = c2["revenue_per_100"].to_numpy()
@@ -247,32 +247,33 @@ def annual_revenue_by_discount(c2, path=None):
     ax.bar(xs, y, color=colors, width=0.7, edgecolor=[INK if i in (t_i, b_i) else "none" for i in xs], linewidth=1.2)
     for i, (v, n) in enumerate(zip(y, c2["n_annual"])):
         ax.text(i, v + y.max() * 0.015, str(int(n)), ha="center", va="bottom", fontsize=8, color=INK)
-    base = c2["monthly_only_revenue_per_100"].iloc[0]
+    base = c2["no_annual_revenue_per_100"].iloc[0]
     ax.axhline(base, color=INK, lw=1, ls="--", zorder=4)
-    ax.text(-0.4, base + y.max() * 0.015, "no annual plan (premium monthly only)", va="bottom", ha="left", fontsize=8,
+    ax.text(-0.4, base + y.max() * 0.015, "no annual plan (rest of today's line-up)", va="bottom", ha="left", fontsize=8,
             color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.9), zorder=5)
     t, b = c2.iloc[t_i], c2.iloc[b_i]
     ax.annotate(f"today: \\${t.revenue_per_100:,.0f}\n{int(t.n_annual)} on annual", xy=(t_i, t.revenue_per_100),
-                xytext=(t_i - 2.6, y.max() * 1.12), fontsize=8.5, color=INK,
+                xytext=(t_i + 1.2, y.max() * 1.13), fontsize=8.5, color=INK,
                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
-    ax.annotate(f"best tested: \\${b.revenue_per_100:,.0f}\n{int(b.n_annual)} on annual", xy=(b_i, b.revenue_per_100),
-                xytext=(b_i - 3.2, y.max() * 1.16), fontsize=8.5, color=INK,
-                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    if b_i != t_i:
+        ax.annotate(f"best tested: \\${b.revenue_per_100:,.0f}\n{int(b.n_annual)} on annual", xy=(b_i, b.revenue_per_100),
+                    xytext=(b_i + 0.6, y.max() * 1.2), fontsize=8.5, color=INK,
+                    arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
     ax.set_xticks(xs, [f"{100 * d:.1f}".rstrip("0").rstrip(".") + ("\ntoday" if i == t_i else "")
                        for i, d in enumerate(c2["discount"])], fontsize=8)
     ax.set_xlabel("Annual discount vs \\$21.49 monthly (%)  ·  number above each bar = people on the annual plan (of 19)",
                   color=INK, fontsize=9)
     ax.set_ylabel("Revenue per 100 respondents / year (\\$)", color=INK, fontsize=9)
-    ax.set_ylim(0, y.max() * 1.32)
+    ax.set_ylim(0, y.max() * 1.35)
     ax.set_xlim(-0.6, len(c2) - 0.4)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     _style(ax)
-    return _finish(fig, f"Today's {t.discount:.1%} is too shallow: deeper discounts win more annual subscribers, "
-                        "with most of the gain by 25-30%",
-                   "Preliminary, n = 19. Menu: premium monthly \\$21.49 + premium annual at \\$21.49 × (1 − discount), no ad plan. "
-                   "Annual pays 12 months; monthly pays the months each person would watch. Revenue rises when a step brings "
-                   "someone new to the annual plan and dips when it only cuts the price for those already on it. Deeper "
-                   "discounts lean on the survey's annual bias (check D2).", path)
+    return _finish(fig, f"In today's line-up the annual discount barely moves revenue: \\${y.min():,.0f}-\\${y.max():,.0f} "
+                        f"at any discount from 0% to {100 * c2['discount'].max():.0f}%",
+                   "Preliminary, n = 19. Today's line-up at today's prices (Basic with ads \\$12.49, Premium \\$21.49, Disney+ & "
+                   "Hulu +\\$0.50 on both tiers); only the annual price moves: \\$21.49 × (1 − discount). Annual pays 12 months; "
+                   "monthly plans the months each person would watch. Price-first viewers are already on the \\$12.99 Disney+ & "
+                   "Hulu with ads, so the discount only moves 2-5 people.", path)
 
 
 def hulu_demand_and_revenue(c3, path=None):
@@ -308,43 +309,50 @@ def hulu_demand_and_revenue(c3, path=None):
                    "Hulu add-on alone (case 4 weighs the rest of the menu).", path)
 
 
-_C1 = {"ads": "Ads monthly", "premium monthly": "Premium monthly", "premium annual": "Premium annual", "none": "none"}
+_AD = ("Ads monthly", "Bundle with ads")
+_ORDER = ("Premium monthly", "Premium annual", "Bundle monthly", "Ads monthly", "Bundle with ads", "none")
 
 
 def ad_tier_switch(people, menus, path=None):
-    """C1a. What each person picks without the ad plan (rows) and with it (columns), as a count heatmap.
-    Outlined: the cells that make the case (new subscribers on ads, premium subscribers moving down to ads)."""
+    """C1a. What each person picks in today's line-up without its ad plans (rows) and in today's full line-up
+    (columns), as a count heatmap. Outlined: the people who end up on an ad plan."""
     import pandas as pd
     from matplotlib.colors import Normalize
-    A, B = people["choice_premium_only"], people["choice_ads_and_premium"]
-    rows = [k for k in ("premium monthly", "premium annual", "none") if (A == k).any()]
-    cols = [k for k in ("premium monthly", "premium annual", "ads", "none") if (B == k).any()]
+    A, B = people["choice_without_ad_plans"], people["choice_today"]
+    rows = [k for k in _ORDER if (A == k).any()]
+    cols = [k for k in _ORDER if (B == k).any()]
     t = pd.crosstab(A, B).reindex(index=rows, columns=cols, fill_value=0)
-    lab = lambda k: PLAN_LABEL[_C1[k]]
-    hi = [(i, cols.index("ads")) for i in range(len(rows)) if "ads" in cols and t.iloc[i, cols.index("ads")] > 0]
-    t.index, t.columns = [lab(k) for k in rows], [lab(k) for k in cols]
-    fig, ax = plt.subplots(figsize=(6.4, 1.1 + 0.75 * len(rows)))
+    hi = [(i, j) for i in range(len(rows)) for j, c in enumerate(cols) if c in _AD and t.iloc[i, j] > 0]
+    short = {"Bundle monthly": "Disney+ & Hulu\nno ads", "Bundle with ads": "Disney+ & Hulu\nwith ads",
+             "Ads monthly": "Basic\nwith ads", "Premium annual": "Premium\nannual", "Premium monthly": "Premium\nmonthly",
+             "none": "No\nsubscription"}
+    t.index = [short[k].replace("\n", " ") for k in rows]
+    t.columns = [short[k] for k in cols]
+    fig, ax = plt.subplots(figsize=(7.4, 1.3 + 0.75 * len(rows)))
     _count_heat(ax, t, Normalize(vmin=0, vmax=t.to_numpy().max()), highlight=hi)
-    ax.set_ylabel("Without the ad plan", color=INK, fontsize=9)
-    ax.set_xlabel(f"With Basic with ads (\\${menus.p_ads.iloc[1]:.2f})", color=INK, fontsize=9, labelpad=8)
+    ax.set_ylabel("Without the ad plans", color=INK, fontsize=9)
+    ax.set_xlabel("Today's line-up (with the ad plans)", color=INK, fontsize=9, labelpad=8)
     ax.xaxis.set_label_position("top")
     ax.xaxis.tick_top()
-    n_new = int(((A == "none") & (B == "ads")).sum())
-    n_down = int(((A != "none") & (B == "ads")).sum())
-    return _finish(fig, f"The ad plan wins {n_new} new subscribers and pulls only {n_down} down from premium",
-                   f"Preliminary, n = {len(A)}; each cell = number of respondents. Today's prices: Premium "
-                   f"\\${menus.p_premium.iloc[0]:.2f} or \\${menus.p_annual.iloc[0]:.2f}/mo on the annual plan, Basic with ads "
-                   f"\\${menus.p_ads.iloc[1]:.2f}. Outlined = the people who take the ad plan.", path)
+    n_new = int(((A == "none") & B.isin(_AD)).sum())
+    n_down = int(((A != "none") & B.isin(_AD)).sum())
+    m = menus.iloc[1]
+    return _finish(fig, f"The ad plans win {n_new} new subscribers and pull {n_down} down from plans without ads",
+                   f"Preliminary, n = {len(A)}; each cell = number of respondents. Today's prices: Basic with ads "
+                   f"\\${m.p_ads:.2f}, Disney+ & Hulu with ads \\${m.p_ads + m.hulu_upcharge:.2f}, Premium \\${m.p_premium:.2f} "
+                   f"(\\${m.p_annual:.2f}/mo annual), Disney+ & Hulu no ads \\${m.p_premium + m.hulu_upcharge:.2f}. "
+                   "Without the ad plans = the same line-up minus Basic with ads and Disney+ & Hulu with ads. "
+                   "Outlined = people who end up on an ad plan.", path)
 
 
 def ad_tier_waterfall(menus, gain, path=None):
-    """C1b. Where the ad plan's extra revenue comes from: without -> + new subscribers -> − who pays less -> + their ads -> with."""
+    """C1b. Where the ad plans' revenue comes from: without -> + new subscribers -> − movers pay less -> + their ads -> today."""
     a, b = menus.revenue_per_100.iloc[0], menus.revenue_per_100.iloc[1]
-    steps = [("Without\nthe ad plan", a, "total"),
-             (f"{int(gain.n_acquired)} new\nsubscribers\npay for ads", gain.acquisition, "step"),
-             (f"{int(gain.n_cannibalized)} leaves\npremium for ads:\npays less", gain.price_lost, "step"),
-             ("ads shown\nto that\nperson", gain.ads_recovered, "step"),
-             ("With\nthe ad plan", b, "total")]
+    steps = [("Without\nthe ad plans", a, "total"),
+             (f"{int(gain.n_acquired)} new\nsubscribers on\nad plans", gain.acquisition, "step"),
+             (f"{int(gain.n_cannibalized)} move to an\nad plan:\npay less", gain.price_lost, "step"),
+             ("ads shown\nto them", gain.ads_recovered, "step"),
+             ("Today's\nline-up", b, "total")]
     fig, ax = plt.subplots(figsize=(8.5, 4.2))
     run = 0
     for i, (lab, v, kind) in enumerate(steps):
@@ -365,12 +373,11 @@ def ad_tier_waterfall(menus, gain, path=None):
     ax.set_ylim(0, b * 1.15)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     _style(ax)
-    return _finish(fig, f"The ad tier wins {int(gain.n_acquired)} new subscribers for every {int(gain.n_cannibalized)} "
-                        f"it pulls down from premium: +\\${gain.delta:,.0f} per 100 a year",
-                   "Preliminary, n = 19. New subscribers = no plan without the ad plan, ads with it. Pays less = what the "
-                   f"person who leaves premium pays on ads (\\${menus.p_ads.iloc[1]:.2f} × months they'd watch) minus what they paid on premium "
-                   f"(12 × \\${menus.p_annual.iloc[0]:.2f} on the annual plan). Ads shown = ad revenue (\\$0.24 per "
-                   "viewing hour) from the person who leaves premium, while they watch.", path)
+    return _finish(fig, f"The ad plans add +\\${gain.delta:,.0f} per 100 a year: {int(gain.n_acquired)} new subscribers "
+                        f"more than make up for the {int(gain.n_cannibalized)} who move down",
+                   "Preliminary, n = 19. New subscribers = no plan without the ad plans, an ad plan with them. Pay less = what "
+                   "the people who move to an ad plan pay there minus what they paid on their plan without ads. Ads shown = "
+                   "ad revenue (\\$0.24 per viewing hour) from those who move, while they watch.", path)
 
 
 def _slice(jg, jb, rows, cols, fixed):
