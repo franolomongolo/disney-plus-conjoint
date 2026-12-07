@@ -12,6 +12,7 @@
 |---|---|---|
 | 6 Dec | Order of the story: **A** basic read → **B** segments → **C** business cases → **D** checks | First what customers value and who they are, then the pricing decisions built on both |
 | 6 Dec | **Segments by top attribute** instead of k-means | With ~20 answers k-means only isolated 3 outliers. "You're in the price group because price drives most of your choice" is easier to explain and gives the same insight |
+| 6 Dec | **Segments: planned move to k-means on importances, 3 groups** (value seekers, pure price, ad-averse); **open until the final sample** | The top-attribute rule puts 15 of 19 in one group. k-means with 3 groups on each person's four importances splits that group into two that make business sense (price + Hulu vs price only). Not built in the code yet: we confirm it when all responses are in |
 | 6 Dec | **Each person's own price curve everywhere**, never one "points per dollar" for the whole range | A dollar costs 5 points between \$9.99 and \$13.99 but only 2 between \$17.99 and \$21.99. One slope gets every step wrong. The simulator already followed the curve; now WTP and the Hulu case do too. Bonus: no respondent is left out of WTP any more |
 | 6 Dec | **Revenue formula built on the survey data and stress-tested** | Viewing hours and months come straight from the survey (no assumed 50% Disney+ share); the ad price per hour was corrected (4 ad minutes = 8 ads → \$0.24/hour); every variable is named in plain English. Rebuilt by hand: matches to the cent |
 | 6 Dec | **Revenue only, in every case** (subscriptions + ads) | We have no cost data: not the cost per subscriber, not Hulu's content cost, not cannibalised Hulu subscribers. The \$2/month cost we had was our own guess |
@@ -328,7 +329,24 @@ $$
 - **Commitment** can drive a choice either way, so that group is split into "annual lovers" and "annual haters".
 - **Then one pooled regression per segment:** all its members' ratings go into one regression (S5, slides 29-30 and 57), which gives the segment's utilities, WTP (same curve method) and importances.
 
-**Why not k-means.** We tried it (k = 2-4, silhouette). With 19 people no solution had segments of 5+, and the "segments" it found were three outliers grouped only because none of them cared about price. The rule above says the same thing in a sentence anyone can repeat.
+**Why not k-means (first try).** We tried it (k = 2-4, chosen by silhouette). The best silhouette is at k = 2, which only separates the three people who don't care about price from everyone else.
+
+### Planned approach (open: to confirm with the final sample)
+
+**k-means on the importance matrix** (19 people × 4 importances: price, ads, Hulu, commitment; raw shares, not standardised), **with 3 groups**. It is the standard conjoint segmentation (cluster people on what drives their choice), and with 3 groups it splits the big price group in two:
+
+| Group | n | Price | Ads | Hulu | Commitment | Who |
+|---|---|---|---|---|---|---|
+| **Value seekers** (price, but Hulu matters too) | 9 | 44% | 17% | **31%** | 8% | R01, R05, R07, R09, R10, R13, R16, R18, R20 |
+| **Pure price** | 7 | **70%** | 12% | 12% | 6% | R02, R03, R06, R08, R11, R12, R14 |
+| **Ad-averse** (price matters little) | 3 | 21% | **50%** | 8% | 21% | R04, R15, R19 |
+
+*Average importance in each group (k-means run by hand on 6 Dec, not yet in the code).*
+
+- **Watch-outs:** the structure is weak (silhouette 0.29 at k = 3 vs 0.45 at k = 2), and standardising the importances moves a few people. With 19 respondents the groups may reshuffle as responses come in.
+- **When the final data is in:** rerun k = 2-5, keep 3 groups if they still make business sense, then the same outputs as today (pooled regression per group, profile, group × case, group × plan in the recommended line-up).
+
+**What the code does today** (until the final sample) is the top-attribute rule above:
 
 **Preliminary results**
 
@@ -594,6 +612,6 @@ It was a class survey: low stakes, answered quickly, no consequence for a carele
 ## 10. Next steps
 
 1. **More responses**, then rerun everything (`scripts/run_all.py` and `scripts/execute_notebooks.py`).
-2. **Rework the segments (Block B).** Today's rule (top attribute) leaves one big group of 15 and three groups of 1-2. To try: clustering on each person's importances again (k-means, as we first did) or on WTP, once there are more responses.
+2. **Segments (Block B), open:** with the final sample, run k-means on the importances with 3 groups (value seekers, pure price, ad-averse; §5) and move the code to it if the groups hold.
 3. **Charts:** build the ones in [data visualization](data-visualization.md) (the price curve is done).
 4. **Check why three form questions come back empty** (§2).

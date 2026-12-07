@@ -87,7 +87,7 @@ Average points per feature and price, the price curve, what each feature is wort
 
 ### B. Who our customers are
 
-Each person joins the group of the attribute that matters most to them (price, ads, Hulu or commitment). For each group: size, profile and what they'd pay for.
+We cluster respondents on what drives their choice: k-means on each person's importance of price, ads, Hulu and commitment. The working hypothesis is three groups (value seekers, pure price, ad-averse), to be confirmed with the final sample. For each group: size, profile, what they'd pay for and which plan they pick.
 
 ### C. Business cases
 
@@ -121,6 +121,6 @@ We close with the survey's limits (a low-stakes class survey) and how we'd run a
 ## 5. Next steps
 
 1. More responses, especially current subscribers, then rerun everything.
-2. Rework the customer groups (one large price-driven group and several groups of 1-2 people today).
+2. Confirm the customer groups (k-means on importances) with the final sample.
 3. A better ad-revenue estimate.
 4. Build the charts for the deck.

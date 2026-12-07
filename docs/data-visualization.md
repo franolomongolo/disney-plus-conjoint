@@ -51,7 +51,7 @@
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **B1** | Most of the market is price-first | Scatter | `seg_members`: imp_Price, imp_Ads (+ segment) | One dot per respondent; x = price importance, y = ads importance; colour = segment | **Deck** | ⬜ |
+| **B1** | Three groups: value seekers, pure price, ad-averse (to confirm with the final sample) | Scatter | `seg_members`: imp_Price, imp_Ads, imp_Hulu (+ segment) | One dot per respondent; x = price importance, y = ads importance, dot size = Hulu importance; colour = k-means group | **Deck** | ⬜ |
 | **B2** | Who each segment is and what it would pay for | Segment cards (one tile per segment) | `seg_profile` + `seg_partworths` | Size, profile (months, hours, student, kids), top attribute, WTP no ads / Hulu | Appendix | ⬜ |
 
 ## C. Business cases (notebooks 03-06)
