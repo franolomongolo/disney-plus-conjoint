@@ -37,7 +37,7 @@ def price_curve(ok, curve, path=None):
     ax.text(PRICE_LEVELS[-1], ax.get_ylim()[0] + 1, "grey = each respondent", ha="right", va="bottom",
             fontsize=7.5, color=MUTED)
     fig.text(0.01, -0.02, f"Preliminary, n = {len(ok)}. Each grey line = one respondent's price part-worths at the 4 tested prices "
-             "(points vs \$21.99, from their own regression), joined by straight lines; nothing is read outside \$9.99-\$21.99. "
+             "(points vs \\$21.99, from their own regression), joined by straight lines; nothing is read outside \\$9.99-\\$21.99. "
              "Balanced design: each price is on 4 cards with the same mix of Hulu, ads and commitment, so the comparison is "
              "like for like. Blue = average, every respondent weighted equally.", ha="left", va="top", fontsize=7.5,
              color=MUTED, wrap=True)
@@ -287,3 +287,76 @@ def hulu_demand_and_revenue(c3, path=None):
                    "Preliminary, n = 19. Reservation price = the most a person would pay for Hulu on top of Disney+ with ads "
                    "at \\$12.49, read off their own price curve; the bundle stays ≤ \\$21.99 (top tested price). Revenue only, "
                    "Hulu add-on alone (case 4 weighs the rest of the menu).", path)
+
+
+def ad_tier_menus(menus, path=None):
+    """C1a. Market share with and without the ad plan at today's prices (one stacked bar per menu)."""
+    parts = [("share_ads", "Ads monthly"), ("share_premium_monthly", "Premium monthly"),
+             ("share_premium_annual", "Premium annual"), ("share_none", "none")]
+    fig, ax = plt.subplots(figsize=(8.5, 3.6))
+    labels = ["Menu A: premium only\n(monthly + annual)", "Menu B: + Basic with ads"]
+    for y, (_, r) in enumerate(menus.iterrows()):
+        left = 0
+        for col, plan in parts:
+            v = 100 * r[col]
+            if v > 0:
+                ax.barh(y, v, left=left, color=PLAN_COLOR[plan], edgecolor="white", linewidth=2, height=0.55)
+                if v >= 6:
+                    ax.text(left + v / 2, y, f"{v:.0f}%", ha="center", va="center", fontsize=9,
+                            color=INK if plan == "none" else "white")
+            left += v
+        ax.text(101.5, y, f"\\${r.revenue_per_100:,.0f}\nper 100 / year", va="center", fontsize=8.5, color=INK)
+    ax.set_yticks([0, 1], labels)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("% of respondents", color=INK, fontsize=9)
+    used = [(c, p) for c, p in parts if menus[c].max() > 0]
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=PLAN_COLOR[p]) for _, p in used],
+              labels=[PLAN_LABEL[p] + (f" (\\${menus.p_ads.iloc[1]:.2f})" if p == "Ads monthly" else
+                                       f" (\\${menus.p_annual.iloc[0]:.2f}/mo)" if p == "Premium annual" else "")
+                      for _, p in used], frameon=False, fontsize=8, ncol=len(used), loc="upper left",
+              bbox_to_anchor=(0, -0.22))
+    _style(ax, "x")
+    a, b = menus.iloc[0], menus.iloc[1]
+    zero = [PLAN_LABEL[p] for c, p in parts if menus[c].max() == 0]
+    return _finish(fig, f"At today's prices the ad tier lifts subscribers from {1 - a.share_none:.0%} to {1 - b.share_none:.0%} "
+                        f"and revenue by {b.revenue_per_100 / a.revenue_per_100 - 1:.0%}",
+                   f"Preliminary, n = 19. Disney+ only, today's prices: Basic with ads \\${b.p_ads:.2f}, Premium \\${a.p_premium:.2f} "
+                   f"monthly or \\${a.p_annual:.2f}/mo annual. Each person takes the plan the conjoint picks; annual pays 12 months, "
+                   f"monthly the months they'd watch." + (f" 0% in both menus: {', '.join(zero)}." if zero else ""), path)
+
+
+def ad_tier_waterfall(menus, gain, path=None):
+    """C1b. Where the ad tier's extra revenue comes from: menu A -> + acquired -> price lost -> ads recovered -> menu B."""
+    a, b = menus.revenue_per_100.iloc[0], menus.revenue_per_100.iloc[1]
+    steps = [(f"Menu A\npremium only", a, "total"),
+             (f"+ acquired\n({int(gain.n_acquired)} new subscribers)", gain.acquisition, "step"),
+             (f"− price lost\n({int(gain.n_cannibalized)} moves\ndown to ads)", gain.price_lost, "step"),
+             ("+ ads\nrecovered", gain.ads_recovered, "step"),
+             ("Menu B\n+ Basic with ads", b, "total")]
+    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    run = 0
+    for i, (lab, v, kind) in enumerate(steps):
+        if kind == "total":
+            ax.bar(i, v, color=S1, width=0.6)
+            ax.text(i, v + b * 0.02, f"\\${v:,.0f}", ha="center", va="bottom", fontsize=9, color=INK)
+            run = v
+        else:
+            lo, hi = sorted([run, run + v])
+            ax.bar(i, hi - lo, bottom=lo, color=S3 if v >= 0 else "#ec4647", width=0.6)
+            ax.text(i, hi + b * 0.02, f"{'+' if v >= 0 else '−'}\\${abs(v):,.0f}", ha="center", va="bottom",
+                    fontsize=9, color=INK)
+            ax.plot([i - 1 + 0.3, i - 0.3], [run, run], color=MUTED, lw=0.8)
+            run += v
+    ax.plot([len(steps) - 2 + 0.3, len(steps) - 1 - 0.3], [run, run], color=MUTED, lw=0.8)
+    ax.set_xticks(range(len(steps)), [s[0] for s in steps], fontsize=8.5)
+    ax.set_ylabel("Revenue per 100 respondents / year (\\$)", color=INK, fontsize=9)
+    ax.set_ylim(0, b * 1.15)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    _style(ax)
+    return _finish(fig, f"The ad tier wins {int(gain.n_acquired)} new subscribers for every {int(gain.n_cannibalized)} "
+                        f"it pulls down from premium: +\\${gain.delta:,.0f} per 100 a year",
+                   "Preliminary, n = 19. Acquired = no plan in menu A, ads in menu B. Price lost = what the person who moves "
+                   f"down pays on ads (\\${menus.p_ads.iloc[1]:.2f} × months they'd watch) minus what they paid on premium "
+                   f"(12 × \\${menus.p_annual.iloc[0]:.2f} on the annual plan). Ads recovered = ad revenue (\\$0.24 per "
+                   "viewing hour) from those who move down, while they watch.", path)
