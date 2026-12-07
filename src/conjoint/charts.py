@@ -130,29 +130,28 @@ def sample_profile(pw, path=None):
 
 
 def _box_dots(ax, data, labels, color, fmt):
-    """Horizontal box plot (quartiles, whiskers to 1.5 IQR) with every respondent as a dot and the mean as a diamond."""
+    """Vertical box plot (quartiles, whiskers to 1.5 IQR) with every respondent as a dot and the mean as a diamond."""
     rng = np.random.default_rng(0)
-    ax.boxplot(data, vert=False, widths=0.5, patch_artist=True, showfliers=False,
+    ax.boxplot(data, vert=True, widths=0.5, patch_artist=True, showfliers=False,
                boxprops=dict(facecolor="#dbe8f8", edgecolor=color, linewidth=1.2),
                medianprops=dict(color=color, linewidth=2), whiskerprops=dict(color=color), capprops=dict(color=color))
     for i, d in enumerate(data, start=1):
-        ax.scatter(d, i + rng.uniform(-0.12, 0.12, len(d)), s=12, color=INK, alpha=0.45, zorder=3, linewidths=0)
-        ax.scatter([np.mean(d)], [i], marker="D", s=34, color="white", edgecolor=INK, zorder=4)
-        ax.text(1.01, i, f"median {fmt(np.median(d))}", transform=ax.get_yaxis_transform(), va="center",
-                fontsize=8, color=INK)
-    ax.set_yticks(range(1, len(data) + 1), labels)
-    ax.invert_yaxis()
-    _style(ax, "x")
+        ax.scatter(i + rng.uniform(-0.12, 0.12, len(d)), d, s=12, color=INK, alpha=0.45, zorder=3, linewidths=0)
+        ax.scatter([i], [np.mean(d)], marker="D", s=34, color="white", edgecolor=INK, zorder=4)
+        ax.text(i, 1.01, f"median {fmt(np.median(d))}", transform=ax.get_xaxis_transform(), ha="center",
+                va="bottom", fontsize=8, color=INK)
+    ax.set_xticks(range(1, len(data) + 1), labels)
+    _style(ax, "y")
 
 
 def utilities_box(ok, path=None):
     """A0. Part-worths per respondent: box plot (median, quartiles), every respondent as a dot, mean as a diamond."""
-    cols = [("p9.99", "\\$9.99 (vs \\$21.99)"), ("p13.99", "\\$13.99"), ("p17.99", "\\$17.99"),
-            ("noads", "No ads"), ("hulu", "Hulu"), ("annual", "Annual (12-month)")]
-    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    cols = [("p9.99", "\\$9.99\n(vs \\$21.99)"), ("p13.99", "\\$13.99"), ("p17.99", "\\$17.99"),
+            ("noads", "No ads"), ("hulu", "Hulu"), ("annual", "Annual\n(12-month)")]
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
     _box_dots(ax, [ok[c].to_numpy() for c, _ in cols], [l for _, l in cols], S1, lambda v: f"{v:+.1f}")
-    ax.axvline(0, color=MUTED, lw=0.8)
-    ax.set_xlabel("Rating points the level adds vs the base plan (1-100 scale)", color=INK, fontsize=9)
+    ax.axhline(0, color=MUTED, lw=0.8)
+    ax.set_ylabel("Rating points vs the base plan (1-100 scale)", color=INK, fontsize=9)
     return _finish(fig, "Price moves ratings most; no ads and Hulu add 10-15 points; annual adds nothing",
                    f"Preliminary, n = {len(ok)}. Base plan: Disney+ only, with ads, monthly, \\$21.99. "
                    "Box = middle 50% of respondents, line = median, diamond = mean, dots = each respondent.", path)
@@ -161,10 +160,10 @@ def utilities_box(ok, path=None):
 def importance_box(ok, path=None):
     """A2. Importance of each attribute per respondent (share of their rating range it explains)."""
     cols = [("imp_Price", "Price"), ("imp_Ads", "Ads"), ("imp_Hulu", "Hulu"), ("imp_Commitment", "Commitment")]
-    fig, ax = plt.subplots(figsize=(8.5, 3.4))
+    fig, ax = plt.subplots(figsize=(7, 4.4))
     _box_dots(ax, [100 * ok[c].to_numpy() for c, _ in cols], [l for _, l in cols], S1, lambda v: f"{v:.0f}%")
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("Importance (% of the person's decision)", color=INK, fontsize=9)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("Importance (% of the person's decision)", color=INK, fontsize=9)
     return _finish(fig, "Price drives half of every decision; ads and Hulu about a fifth each",
                    f"Preliminary, n = {len(ok)}. Importance = range of an attribute's part-worths ÷ sum of ranges, per person. "
                    "Box = middle 50%, line = median, diamond = mean, dots = each respondent.", path)
