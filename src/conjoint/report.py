@@ -29,6 +29,8 @@ README = [
     ("case3_premium_tier", "Block C case 3: the same on today's premium plan (only +$0.50 fits under the $21.99 ceiling)"),
     ("joint_top", "Block C case 4: top 25 line-ups (all prices + Hulu placement at once) with plan shares"),
     ("hulu_placement", "Block C case 4: best line-up with Hulu only on premium vs Hulu on premium and on ads"),
+    ("joint_near_optimal", "Block C case 4: range of each lever among line-ups within 5% of the best, $1 grid and finer grid"),
+    ("joint_finer_grid", "Block C case 4: top 25 line-ups on a finer grid ($0.25, 2.5%) around the optimum"),
     ("revenue_stress_test", "Block C: case 1 and the joint optimum if an ad viewing hour is worth $0 / 0.12 / 0.24 / 0.45"),
     ("joint_vs_today", "Block C case 4: recommended line-up vs today's line-up: prices, plan shares, revenue"),
     ("seg_x_case", "Block C: who is acquired / downgrades (case 1), takes today's annual (case 2), pays the best Hulu upcharge (case 3)"),
@@ -80,7 +82,7 @@ def main(path=DATA_FILE):
         "case1_today_menus": C["c1_menus"], "case1_today_gain": C["c1_gain"].rename("value").rename_axis("item").reset_index(),
         "case2_annual_grid": C["c2"], "case2_people": C["c2_people"],
         "case3_reservation_prices": C["c3_rp"], "case3_hulu_cascade": C["c3"], "case3_premium_tier": C["c3_premium"],
-        "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "revenue_stress_test": C["ad_stress"],
+        "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "joint_near_optimal": pd.concat({"case4_grid": C["j_near"], "finer_grid": C["jfine_near"]}).reset_index(level=0).rename(columns={"level_0": "grid"}), "joint_finer_grid": C["jfine"].head(25), "revenue_stress_test": C["ad_stress"],
         "joint_vs_today": C["jvo"],
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
         # Block D

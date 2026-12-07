@@ -42,6 +42,7 @@ def key_results():
         "joint_hulu_on_ads": float(jb.hulu_on_ads), "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
         "joint_discount": jb.annual_discount, "joint_upcharge": jb.bundle_upcharge, "joint_revenue": jb.revenue,
         "today_lineup_revenue": C["today_revenue"],
+        "joint_fine_revenue": C["jfine_best"].revenue,
         "n_segments": int(B["profile"]["segment"].nunique()),
         "d1_share_monotone": d1.share_monotone[0],
         "d3_mae_model": d3.mae_model[0],

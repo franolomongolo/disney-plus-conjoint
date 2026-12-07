@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .cases import (P_ADS_NOW, P_PREM_NOW, case1, case2, case3, evaluate_lineup, hulu_placement, hulu_reservation_prices, hulu_willing,
-                    joint, lineup, today_lineup)
+                    joint, lineup, near_optimal, refine_joint, today_lineup)
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
 from .config import (AD_REV_PER_HOUR, CURRENT_ANNUAL_DISCOUNT, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
                      THRESHOLD_ALT)
@@ -135,6 +135,9 @@ def block_c(st):
     # Case 4: every price at once, compared with today's line-up
     C["jg"], C["jb"] = jg, jb = joint(E)
     C["hulu_placement"] = hulu_placement(jg)
+    C["j_near"] = near_optimal(jg)                                     # how flat is the top on the $1 grid?
+    C["jfine"], C["jfine_best"] = refine_joint(E, jb)                 # same search on a $0.25 / 2.5% grid around it
+    C["jfine_near"] = near_optimal(C["jfine"])
     tl = today_lineup()
     C["today_revenue"], C["today_choice"] = evaluate_lineup(E, *tl[:4], hulu_on_ads=tl[4])
     j_best_revenue, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge,

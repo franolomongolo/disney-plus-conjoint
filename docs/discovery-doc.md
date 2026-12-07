@@ -540,6 +540,12 @@ Hulu only with premium does **not** upsell enough people from the ad plan: a \$1
 - **The premium monthly plan is an anchor:** nobody buys it, and it makes the annual plan and the bundles look cheap.
 - **Hulu goes in cheap (+\$2):** in the full line-up its job is to win subscribers on both tiers, not to be sold on its own.
 
+**Is the optimum robust?** (`joint_near_optimal`, `joint_finer_grid`; charts C4f, C4g)
+- With 19 people revenue moves in steps (it jumps each time one person changes plan), so there is no smooth hill and no "continuous" maximum to prove. We check how much revenue we lose around the optimum and whether a finer grid moves it.
+- **Ads price and the Hulu upcharge matter most:** the \$11.99 ad column and the +\$2 Hulu row are a ridge in the heatmaps. **Premium and the annual discount can move with little loss.**
+- **Finer grid** (\$0.25 and 2.5% steps, ±\$2 and ±10 points around the optimum): best line-up ads \$12.24 · premium \$17.74 · annual −25% · Hulu +\$2.25 → \$13,426 per 100 a year (+6% over the \$1 grid, from trying more prices on the same people). Same picture, prices within 25 cents.
+- **Line-ups within 5% of the best on the finer grid:** ads \$9.99-\$12.24, premium \$16.24-\$19.74, annual 20-37.5% off, Hulu +\$1.75-\$4. Read the recommendation as a zone (ads about \$12, premium \$17-18, annual 25-30% off, Hulu about +\$2), not to the cent.
+
 **Which segment picks which plan:**
 - the Hulu fan takes the bundle without ads
 - the annual lover and both ad-averse take the annual plan

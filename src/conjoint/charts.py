@@ -226,33 +226,44 @@ def market_share_today(status_quo, path=None):
 
 
 def annual_revenue_by_discount(c2, path=None):
-    """C2. Total yearly revenue per 100 (premium monthly + annual) at each annual discount; today's and best marked."""
-    fig, ax = plt.subplots(figsize=(8.5, 4.2))
-    x = 100 * c2["discount"].to_numpy()
+    """C2. Yearly revenue per 100 (premium monthly + annual) at each annual discount, one bar per discount, with the
+    number of people on the annual plan above each bar: revenue jumps when a discount wins someone new."""
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    xs = np.arange(len(c2))
     y = c2["revenue_per_100"].to_numpy()
-    ax.plot(x, y, color=S3, lw=2, marker="o", ms=4.5, zorder=3)
+    t_i = int(np.flatnonzero(c2["is_today"].to_numpy())[0])
+    b_i = int(np.argmax(y))
+    colors = ["#a8e6d6"] * len(c2)                 # light aqua = other discounts tested
+    colors[t_i], colors[b_i] = S3, S3
+    ax.bar(xs, y, color=colors, width=0.7, edgecolor=[INK if i in (t_i, b_i) else "none" for i in xs], linewidth=1.2)
+    for i, (v, n) in enumerate(zip(y, c2["n_annual"])):
+        ax.text(i, v + y.max() * 0.015, str(int(n)), ha="center", va="bottom", fontsize=8, color=INK)
     base = c2["monthly_only_revenue_per_100"].iloc[0]
-    ax.axhline(base, color=MUTED, lw=1, ls="--")
-    ax.text(x.max(), base, "  premium monthly only", va="bottom", ha="right", fontsize=8, color=MUTED)
-    t = c2[c2["is_today"]].iloc[0]
-    b = c2.loc[c2["revenue_per_100"].idxmax()]
-    ax.scatter([100 * t.discount], [t.revenue_per_100], s=90, facecolor="white", edgecolor=INK, zorder=4, linewidths=1.5)
-    ax.annotate(f"Today: {t.discount:.1%} off (\\${t.p_annual:.2f}/mo)\n\\${t.revenue_per_100:,.0f}",
-                xy=(100 * t.discount, t.revenue_per_100), xytext=(100 * t.discount + 1, t.revenue_per_100 + 1700),
-                fontsize=8.5, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
-    ax.scatter([100 * b.discount], [b.revenue_per_100], s=90, color=S3, edgecolor=INK, zorder=4, linewidths=1.5)
-    ax.annotate(f"Best tested: {b.discount:.0%} off (\\${b.p_annual:.2f}/mo)\n\\${b.revenue_per_100:,.0f}",
-                xy=(100 * b.discount, b.revenue_per_100), xytext=(100 * b.discount - 14, b.revenue_per_100 + 600),
-                fontsize=8.5, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
-    ax.set_xlabel("Annual discount vs \\$21.49 monthly (%)", color=INK, fontsize=9)
+    ax.axhline(base, color=INK, lw=1, ls="--", zorder=4)
+    ax.text(-0.4, base + y.max() * 0.015, "no annual plan (premium monthly only)", va="bottom", ha="left", fontsize=8,
+            color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.9), zorder=5)
+    t, b = c2.iloc[t_i], c2.iloc[b_i]
+    ax.annotate(f"today: \\${t.revenue_per_100:,.0f}\n{int(t.n_annual)} on annual", xy=(t_i, t.revenue_per_100),
+                xytext=(t_i - 2.6, y.max() * 1.12), fontsize=8.5, color=INK,
+                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    ax.annotate(f"best tested: \\${b.revenue_per_100:,.0f}\n{int(b.n_annual)} on annual", xy=(b_i, b.revenue_per_100),
+                xytext=(b_i - 3.2, y.max() * 1.16), fontsize=8.5, color=INK,
+                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    ax.set_xticks(xs, [f"{100 * d:.1f}".rstrip("0").rstrip(".") + ("\ntoday" if i == t_i else "")
+                       for i, d in enumerate(c2["discount"])], fontsize=8)
+    ax.set_xlabel("Annual discount vs \\$21.49 monthly (%)  ·  number above each bar = people on the annual plan (of 19)",
+                  color=INK, fontsize=9)
     ax.set_ylabel("Revenue per 100 respondents / year (\\$)", color=INK, fontsize=9)
-    ax.set_ylim(0, y.max() * 1.25)
+    ax.set_ylim(0, y.max() * 1.32)
+    ax.set_xlim(-0.6, len(c2) - 0.4)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     _style(ax)
-    return _finish(fig, "Revenue rises with the annual discount: today's 16.6% is in the right zone, deeper pays more",
+    return _finish(fig, f"Every discount step that wins someone new pays: today's {t.discount:.1%} earns "
+                        f"\\${t.revenue_per_100:,.0f}, {b.discount:.0%} would earn \\${b.revenue_per_100:,.0f}",
                    "Preliminary, n = 19. Menu: premium monthly \\$21.49 + premium annual at \\$21.49 × (1 − discount), no ad plan. "
-                   "Annual pays 12 months; monthly the months each person would watch. Deeper discounts lean on the annual "
-                   "survey bias (check D2).", path)
+                   "Annual pays 12 months; monthly pays the months each person would watch. Revenue rises when a step brings "
+                   "someone new to the annual plan and dips when it only cuts the price for those already on it. Deeper "
+                   "discounts lean on the survey's annual bias (check D2).", path)
 
 
 def hulu_demand_and_revenue(c3, path=None):
@@ -288,51 +299,82 @@ def hulu_demand_and_revenue(c3, path=None):
                    "Hulu add-on alone (case 4 weighs the rest of the menu).", path)
 
 
-def ad_tier_menus(menus, path=None):
-    """C1a. Market share with and without the ad plan at today's prices (one stacked bar per menu)."""
-    parts = [("share_ads", "Ads monthly"), ("share_premium_monthly", "Premium monthly"),
-             ("share_premium_annual", "Premium annual"), ("share_none", "none")]
-    fig, ax = plt.subplots(figsize=(8.5, 3.6))
-    labels = ["Menu A: premium only\n(monthly + annual)", "Menu B: + Basic with ads"]
-    for y, (_, r) in enumerate(menus.iterrows()):
-        left = 0
-        for col, plan in parts:
-            v = 100 * r[col]
-            if v > 0:
-                ax.barh(y, v, left=left, color=PLAN_COLOR[plan], edgecolor="white", linewidth=2, height=0.55)
-                if v >= 6:
-                    ax.text(left + v / 2, y, f"{v:.0f}%", ha="center", va="center", fontsize=9,
-                            color=INK if plan == "none" else "white")
-            left += v
-        ax.text(101.5, y, f"\\${r.revenue_per_100:,.0f}\nper 100 / year", va="center", fontsize=8.5, color=INK)
-    ax.set_yticks([0, 1], labels)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("% of respondents", color=INK, fontsize=9)
-    used = [(c, p) for c, p in parts if menus[c].max() > 0]
-    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=PLAN_COLOR[p]) for _, p in used],
-              labels=[PLAN_LABEL[p] + (f" (\\${menus.p_ads.iloc[1]:.2f})" if p == "Ads monthly" else
-                                       f" (\\${menus.p_annual.iloc[0]:.2f}/mo)" if p == "Premium annual" else "")
-                      for _, p in used], frameon=False, fontsize=8, ncol=len(used), loc="upper left",
-              bbox_to_anchor=(0, -0.22))
-    _style(ax, "x")
-    a, b = menus.iloc[0], menus.iloc[1]
-    zero = [PLAN_LABEL[p] for c, p in parts if menus[c].max() == 0]
-    return _finish(fig, f"At today's prices the ad tier lifts subscribers from {1 - a.share_none:.0%} to {1 - b.share_none:.0%} "
-                        f"and revenue by {b.revenue_per_100 / a.revenue_per_100 - 1:.0%}",
-                   f"Preliminary, n = 19. Disney+ only, today's prices: Basic with ads \\${b.p_ads:.2f}, Premium \\${a.p_premium:.2f} "
-                   f"monthly or \\${a.p_annual:.2f}/mo annual. Each person takes the plan the conjoint picks; annual pays 12 months, "
-                   f"monthly the months they'd watch." + (f" 0% in both menus: {', '.join(zero)}." if zero else ""), path)
+_C1 = {"ads": "Ads monthly", "premium monthly": "Premium monthly", "premium annual": "Premium annual", "none": "none"}
+
+
+def ad_tier_people(people, menus, path=None):
+    """C1a. One square per respondent: what each picks without the ad plan (top row) and with it (bottom row),
+    same person in the same column, grouped by what happens to them."""
+    A, B = people["choice_premium_only"].to_numpy(), people["choice_ads_and_premium"].to_numpy()
+
+    def group(x, y):
+        if x != "none" and y == x:
+            return 0, "stay on\npremium"
+        if x != "none" and y == "ads":
+            return 1, "leave premium\nfor ads"
+        if x == "none" and y != "none":
+            return 2, "new\nsubscribers"
+        if x == "none" and y == "none":
+            return 4, "don't subscribe\nin either"
+        return 3, "switch\nplan"
+    g = [group(x, y) for x, y in zip(A, B)]
+    order = sorted(range(len(A)), key=lambda i: g[i][0])
+    gap, pos, col, last = 1.0, [], 0.0, None
+    for i in order:                                    # a small gap between groups
+        if last is not None and g[i][0] != last:
+            col += gap
+        pos.append(col)
+        col += 1
+        last = g[i][0]
+    fig, ax = plt.subplots(figsize=(10, 3.4))
+    for x, i in zip(pos, order):
+        for row, ch in ((1, A[i]), (0, B[i])):
+            ax.add_patch(plt.Rectangle((x, row - 0.4), 0.84, 0.8, color=PLAN_COLOR[_C1[ch]], lw=0))
+        if A[i] != B[i]:
+            ax.annotate("", xy=(x + 0.42, 0.42), xytext=(x + 0.42, 0.58),
+                        arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.9, mutation_scale=8))
+    for k in sorted({gg[0] for gg in g}):
+        xs = [x for x, i in zip(pos, order) if g[i][0] == k]
+        n = len(xs)
+        lab = g[order[pos.index(xs[0])]][1]
+        if n == 1:
+            lab = lab.replace("stay ", "stays ").replace("leave ", "leaves ").replace("don't", "doesn't")
+        ax.text((min(xs) + max(xs) + 0.84) / 2, -0.55, f"{n} {lab}", ha="center", va="top",
+                fontsize=8, color=INK, linespacing=1.1)
+    ra, rb = menus.revenue_per_100.iloc[0], menus.revenue_per_100.iloc[1]
+    for row, r, sub in ((1, ra, 1 - menus.share_none.iloc[0]), (0, rb, 1 - menus.share_none.iloc[1])):
+        ax.text(col + 0.4, row, f"{sub:.0%} subscribe\n\\${r:,.0f} per 100 / year", va="center", fontsize=8.5, color=INK)
+    ax.set_yticks([1, 0], [f"Without the ad plan\n(premium only)", f"With Basic with ads\n(\\${menus.p_ads.iloc[1]:.2f})"])
+    ax.set_xlim(-0.2, col + 3.4)
+    ax.set_ylim(-1.2, 1.55)
+    ax.set_xticks([])
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
+    ax.tick_params(axis="y", length=0, labelsize=9, colors=INK)
+    used = [k for k in ("ads", "premium monthly", "premium annual", "none") if k in set(A) | set(B)]
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=PLAN_COLOR[_C1[k]]) for k in used],
+              labels=[PLAN_LABEL[_C1[k]] + (f" (\\${menus.p_ads.iloc[1]:.2f})" if k == "ads" else
+                                            f" (\\${menus.p_annual.iloc[0]:.2f}/mo)" if k == "premium annual" else
+                                            f" (\\${menus.p_premium.iloc[0]:.2f})" if k == "premium monthly" else "")
+                      for k in used], frameon=False, fontsize=8, ncol=len(used), loc="lower left",
+              bbox_to_anchor=(0, 0.93))
+    n_new = sum(1 for gg in g if gg[0] == 2)
+    n_down = sum(1 for gg in g if gg[0] == 1)
+    return _finish(fig, f"Adding the ad plan wins {n_new} people who wouldn't pay for premium and pulls down only {n_down}",
+                   f"Preliminary, n = {len(A)}; each square is one respondent, same person in the same column. Today's prices, "
+                   f"Disney+ only: Premium \\${menus.p_premium.iloc[0]:.2f} monthly or \\${menus.p_annual.iloc[0]:.2f}/mo on the "
+                   f"annual plan, Basic with ads \\${menus.p_ads.iloc[1]:.2f}. Each person takes the plan the conjoint picks "
+                   "(rating ≥ 50, else no subscription); annual pays 12 months, monthly the months they'd watch.", path)
 
 
 def ad_tier_waterfall(menus, gain, path=None):
-    """C1b. Where the ad tier's extra revenue comes from: menu A -> + acquired -> price lost -> ads recovered -> menu B."""
+    """C1b. Where the ad plan's extra revenue comes from: without -> + new subscribers -> − who pays less -> + their ads -> with."""
     a, b = menus.revenue_per_100.iloc[0], menus.revenue_per_100.iloc[1]
-    steps = [(f"Menu A\npremium only", a, "total"),
-             (f"+ acquired\n({int(gain.n_acquired)} new subscribers)", gain.acquisition, "step"),
-             (f"− price lost\n({int(gain.n_cannibalized)} moves\ndown to ads)", gain.price_lost, "step"),
-             ("+ ads\nrecovered", gain.ads_recovered, "step"),
-             ("Menu B\n+ Basic with ads", b, "total")]
+    steps = [("Without\nthe ad plan", a, "total"),
+             (f"{int(gain.n_acquired)} new\nsubscribers\npay for ads", gain.acquisition, "step"),
+             (f"{int(gain.n_cannibalized)} leaves\npremium for ads:\npays less", gain.price_lost, "step"),
+             ("ads shown\nto that\nperson", gain.ads_recovered, "step"),
+             ("With\nthe ad plan", b, "total")]
     fig, ax = plt.subplots(figsize=(8.5, 4.2))
     run = 0
     for i, (lab, v, kind) in enumerate(steps):
@@ -355,7 +397,117 @@ def ad_tier_waterfall(menus, gain, path=None):
     _style(ax)
     return _finish(fig, f"The ad tier wins {int(gain.n_acquired)} new subscribers for every {int(gain.n_cannibalized)} "
                         f"it pulls down from premium: +\\${gain.delta:,.0f} per 100 a year",
-                   "Preliminary, n = 19. Acquired = no plan in menu A, ads in menu B. Price lost = what the person who moves "
-                   f"down pays on ads (\\${menus.p_ads.iloc[1]:.2f} × months they'd watch) minus what they paid on premium "
-                   f"(12 × \\${menus.p_annual.iloc[0]:.2f} on the annual plan). Ads recovered = ad revenue (\\$0.24 per "
-                   "viewing hour) from those who move down, while they watch.", path)
+                   "Preliminary, n = 19. New subscribers = no plan without the ad plan, ads with it. Pays less = what the "
+                   f"person who leaves premium pays on ads (\\${menus.p_ads.iloc[1]:.2f} × months they'd watch) minus what they paid on premium "
+                   f"(12 × \\${menus.p_annual.iloc[0]:.2f} on the annual plan). Ads shown = ad revenue (\\$0.24 per "
+                   "viewing hour) from the person who leaves premium, while they watch.", path)
+
+
+def _slice(jg, jb, rows, cols, fixed):
+    """Revenue of the line-ups that keep `fixed` levers at the optimum, as a rows x cols table (NaN = not allowed)."""
+    m = jg["hulu_on_ads"] == jb.hulu_on_ads
+    for f in fixed:
+        m &= np.isclose(jg[f], jb[f])
+    return jg[m].pivot_table(index=rows, columns=cols, values="revenue")
+
+
+def _heat(ax, t, best, near, xfmt, yfmt, norm):
+    """One heatmap cell per line-up, revenue in $k in each cell, outline = within 5% of the best, star = the best."""
+    from matplotlib.patches import Rectangle
+    v = t.to_numpy()
+    im = ax.imshow(np.ma.masked_invalid(v), cmap="Blues", norm=norm, origin="lower", aspect="auto")
+    ax.set_facecolor("#f4f4f4")
+    for (i, j), val in np.ndenumerate(v):
+        if np.isnan(val):
+            continue
+        dark = norm(val) > 0.6
+        ax.text(j, i, f"{val / 1000:.1f}", ha="center", va="center", fontsize=7, color="white" if dark else INK)
+        if val >= near:
+            ax.add_patch(Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, edgecolor=INK, lw=1.3))
+    bi = list(t.index).index(best[0]) if best[0] in list(t.index) else None
+    bj = list(t.columns).index(best[1]) if best[1] in list(t.columns) else None
+    if bi is not None and bj is not None:
+        ax.scatter([bj], [bi + 0.33], marker="*", s=70, color="#f2a600", edgecolor=INK, linewidths=0.6, zorder=5)
+    ax.set_xticks(range(len(t.columns)), [xfmt(c) for c in t.columns], fontsize=7.5)
+    ax.set_yticks(range(len(t.index)), [yfmt(r) for r in t.index], fontsize=7.5)
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
+    ax.tick_params(length=0, colors=INK)
+    return im
+
+
+def revenue_heatmaps(jg, jb, near_table, path=None, tol=0.05):
+    """C4f. Revenue around the case 4 optimum, two levers at a time with the other two held at the optimum:
+    (a) ad price x premium price, (b) annual discount x Hulu upcharge. Outlined = within 5% of the best line-up."""
+    from matplotlib.colors import Normalize
+    ta = _slice(jg, jb, "p_premium", "p_ads", ["annual_discount", "bundle_upcharge"])
+    tb = _slice(jg, jb, "bundle_upcharge", "annual_discount", ["p_ads", "p_premium"])
+    lo = np.nanmin([np.nanmin(ta.to_numpy()), np.nanmin(tb.to_numpy())])
+    norm = Normalize(vmin=lo, vmax=jb.revenue)
+    near = (1 - tol) * jb.revenue
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.5, 4.6), gridspec_kw={"width_ratios": [1.35, 1]})
+    usd = lambda v: f"\\${v:.2f}"
+    _heat(a1, ta, (jb.p_premium, jb.p_ads), near, usd, usd, norm)
+    a1.set_xlabel("Basic with ads, monthly price", color=INK, fontsize=9)
+    a1.set_ylabel("Premium, monthly price", color=INK, fontsize=9)
+    a1.set_title(f"(a) Prices, with annual {jb.annual_discount:.0%} off and Hulu +\\${jb.bundle_upcharge:.0f}",
+                 loc="left", fontsize=9.5, color=INK)
+    im = _heat(a2, tb, (jb.bundle_upcharge, jb.annual_discount), near, lambda d: f"{d:.0%}", lambda x: f"+\\${x:.0f}", norm)
+    a2.set_xlabel("Annual discount", color=INK, fontsize=9)
+    a2.set_ylabel("Hulu upcharge", color=INK, fontsize=9)
+    a2.set_title(f"(b) Annual and Hulu, with ads \\${jb.p_ads:.2f} and premium \\${jb.p_premium:.2f}",
+                 loc="left", fontsize=9.5, color=INK)
+    cb = fig.colorbar(im, ax=[a1, a2], fraction=0.025, pad=0.02)
+    cb.set_label("Revenue per 100 / year (\\$k)", color=INK, fontsize=8.5)
+    cb.ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v / 1000:.1f}"))
+    cb.ax.tick_params(labelsize=7.5, colors=INK)
+    cb.outline.set_visible(False)
+    r = near_table.set_index("lever")
+    fig.suptitle(f"Revenue peaks on a ridge: ads at \\${jb.p_ads:.2f} and Hulu +\\${jb.bundle_upcharge:.0f} matter most; "
+                 "premium and the annual discount can move with little loss", x=0.01, ha="left", fontsize=11, color=INK)
+    fig.text(0.01, -0.02,
+             f"Preliminary, n = 19. Each cell = one line-up from the case 4 grid (\\$1 steps, 5% discount steps), Hulu on "
+             f"{'both tiers' if jb.hulu_on_ads else 'premium only'}; value = revenue per 100 respondents a year in \\$k. "
+             f"Star = best line-up (\\${jb.revenue:,.0f}); outlined = within 5%. Grey = not allowed (premium must cost "
+             f"more than ads; plans stay within \\$9.99-\\$21.99). On a finer grid (\\$0.25, 2.5%) the line-ups within 5% "
+             f"of the best span ads \\${r.loc['p_ads', 'low']:.2f}-\\${r.loc['p_ads', 'high']:.2f}, premium "
+             f"\\${r.loc['p_premium', 'low']:.2f}-\\${r.loc['p_premium', 'high']:.2f}, annual "
+             f"{r.loc['annual_discount', 'low']:.1%}-{r.loc['annual_discount', 'high']:.1%} off, Hulu "
+             f"+\\${r.loc['bundle_upcharge', 'low']:.2f}-\\${r.loc['bundle_upcharge', 'high']:.2f}.",
+             ha="left", va="top", fontsize=7.5, color=MUTED, wrap=True)
+    if path:
+        fig.savefig(path, dpi=200, bbox_inches="tight")
+    return fig
+
+
+def revenue_bars_3d(jg, jb, path=None):
+    """C4g (appendix). Same slice as C4f (a) as 3D bars: one bar per line-up, height = revenue. Bars, not a smooth
+    surface, because with n respondents revenue moves in steps."""
+    from matplotlib.colors import Normalize
+    t = _slice(jg, jb, "p_premium", "p_ads", ["annual_discount", "bundle_upcharge"])
+    fig = plt.figure(figsize=(8, 5.6))
+    ax = fig.add_subplot(projection="3d")
+    norm = Normalize(vmin=np.nanmin(t.to_numpy()), vmax=jb.revenue)
+    cmap = plt.get_cmap("Blues")
+    xs, ys, zs = [], [], []
+    for (i, j), v in np.ndenumerate(t.to_numpy()):
+        if not np.isnan(v):
+            xs.append(j), ys.append(i), zs.append(v)
+    xs, ys, zs = map(np.array, (xs, ys, zs))
+    cols = [("#f2a600" if np.isclose(z, jb.revenue) else cmap(0.25 + 0.75 * norm(z))) for z in zs]
+    floor = np.floor(zs.min() / 1000) - 1                                  # $k; bars start here so the steps show
+    ax.bar3d(xs - 0.4, ys - 0.4, np.full_like(zs, floor), 0.8, 0.8, zs / 1000 - floor, color=cols, edgecolor="white",
+             linewidth=0.3, shade=True)
+    ax.set_zlim(floor, np.ceil(zs.max() / 1000))
+    ax.set_xticks(range(len(t.columns)), [f"\\${c:.2f}" for c in t.columns], fontsize=7)
+    ax.set_yticks(range(len(t.index)), [f"\\${r:.2f}" for r in t.index], fontsize=7)
+    ax.set_xlabel("Basic with ads price", fontsize=8.5, color=INK, labelpad=8)
+    ax.set_ylabel("Premium price", fontsize=8.5, color=INK, labelpad=8)
+    ax.set_zlabel("Revenue per 100 / year (\\$k)", fontsize=8.5, color=INK)
+    ax.tick_params(labelsize=7, colors=INK)
+    ax.view_init(elev=32, azim=-55)
+    return _finish(fig, "Appendix: the revenue landscape is a bumpy plateau, not a smooth hill",
+                   f"Preliminary, n = 19. Same line-ups as heatmap (a): annual {jb.annual_discount:.0%} off, Hulu "
+                   f"+\\${jb.bundle_upcharge:.0f} on {'both tiers' if jb.hulu_on_ads else 'premium'}. Yellow = best line-up. "
+                   "Bars, not a surface: with 19 people revenue jumps each time one of them changes plan. Vertical axis does not "
+                   "start at 0.", path)

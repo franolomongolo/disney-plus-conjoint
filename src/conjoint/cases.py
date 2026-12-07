@@ -163,3 +163,41 @@ def evaluate_lineup(E, pa, pp, d, x, T=THRESHOLD, hulu_on_ads=False):
     plans = lineup(pa, pp, d, x, hulu_on_ads)
     c = E.choose(plans, T)
     return E.per100(E.revenue(c, plans)), c
+
+
+def refine_joint(E, jb, span=2.0, step=0.25, dspan=0.10, dstep=0.025, T=THRESHOLD):
+    """Robustness of the case 4 optimum: search again on a finer grid ($0.25 and 2.5% steps) in a window around it
+    (±$2 on each price, ±10 points of discount), same Hulu placement. Revenue is a step function with n respondents,
+    so the question is whether the optimum moves or the revenue jumps when the grid gets finer.
+    Returns the fine grid sorted by revenue and its best line-up."""
+    hoa = bool(jb.hulu_on_ads)
+
+    def around(c, lo, hi):
+        return [v for v in price_grid(c - span, c + span, step) if lo - 1e-9 <= v <= hi + 1e-9]
+
+    discs = [d for d in np.round(np.arange(jb.annual_discount - dspan, jb.annual_discount + dspan + 1e-9, dstep), 3)
+             if 0 <= d <= DISC_JOINT[-1] + 1e-9]
+    rows = []
+    for pa in around(jb.p_ads, PMIN, PMAX):
+        for pp in around(jb.p_premium, PMIN, PMAX):
+            if pp <= pa:
+                continue
+            for d in discs:
+                if pp * (1 - d) < PMIN:
+                    continue
+                for x in around(jb.bundle_upcharge, 0, PMAX - pp):
+                    rev, _ = evaluate_lineup(E, pa, pp, d, x, T, hoa)
+                    rows.append(dict(hulu_on_ads=hoa, p_ads=pa, p_premium=pp, annual_discount=d, bundle_upcharge=x,
+                                     revenue=rev))
+    g = pd.DataFrame(rows).sort_values("revenue", ascending=False).reset_index(drop=True)
+    return g, g.iloc[0]
+
+
+def near_optimal(g, tol=0.05):
+    """Range of each lever among the line-ups within `tol` of the best revenue in grid g: a wide range = a flat top
+    (the exact price matters little), a single value = a sharp peak."""
+    top = g[g["revenue"] >= (1 - tol) * g["revenue"].max()]
+    best = g.iloc[0]
+    return pd.DataFrame([dict(lever=c, best=best[c], low=top[c].min(), high=top[c].max())
+                         for c in ("p_ads", "p_premium", "annual_discount", "bundle_upcharge")]).assign(
+        n_lineups_within=len(top), n_lineups_tested=len(g))
