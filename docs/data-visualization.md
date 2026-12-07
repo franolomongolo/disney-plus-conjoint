@@ -58,19 +58,17 @@
 
 | ID | Takeaway (title) | Chart | Data | Encoding | Use | Status |
 |---|---|---|---|---|---|---|
-| **C1a** | The ad tier pays off at \$11.49 + \$16.49 | Heatmap | `case1_ads_grid`: p_ads, p_premium, revenue_both | x = ad price, y = premium price, colour = revenue (one-hue scale); best cell outlined | Appendix | ⬜ |
-| **C1b** | New subscribers far outweigh downgraders | Waterfall | `case1_ads_grid`, best row | Premium only (same price) → + won (acquisition) → − price lost → + ads recovered → ads + premium | **Deck** | ⬜ |
-| **C2a** | The dearer the monthly plan, the more an annual plan earns | Two small charts side by side (no double axis) | `case2_annual_by_price` (sheet to build with the scripts) | x = premium price. Left: best discount. Right: revenue gain per 100 at that discount. Line at the recommended premium price | **Deck** (one slide: supporting case) | ⬜ |
-| **C2c** | At one price, new subscribers drive the annual gain | Stacked bars per discount + net line | `case2_annual_grid` (at \$17.99) | x = discount; bars = new subscribers, switchers gaining (up), switchers losing (down); net line | Appendix | ⬜ |
-| **C2b** | People who'd pay a few months still take the annual plan (survey bias) | Dot plot | `case2_people` | x = months a year; colour = choice at the best discount; break-even line at 12 × (1 − discount) | Appendix | ⬜ |
-| **C3a** | Cheap Disney+: a big Hulu upcharge for the fans. Dear Disney+: the \$21.99 ceiling sets it | Two small charts side by side (no double axis) | `case3_hulu_by_price` (sheet to build with the scripts) | x = Disney+ price. Left: best upcharge, with the room left under \$21.99 drawn as a dashed cap. Right: % willing at that upcharge | **Deck** (one slide: supporting case) | ⬜ |
-| **C3c** | At one price: a few would pay a lot, most only a little | Two small charts side by side (no double axis) | `case3_hulu_revenue` (at \$13.99) | Left: % willing vs upcharge. Right: revenue vs upcharge | Appendix | ⬜ |
-| **C3b** | A third of people value Hulu beyond what we tested | Strip plot | `respondents`: wtp_hulu, wtp_hulu_beyond_range | One dot per respondent; chosen upcharge marked; cap at +\$8 shown | Appendix | ⬜ |
+| **C1a** | At today's prices, the ad tier triples the share who subscribe | Two stacked bars (menu A, menu B) | `case1_today_menus` | One bar per menu; segments = share on ads / premium / none (plan colours, none in grey); revenue per 100 written above each bar | **Deck** (supporting case) | ⬜ |
+| **C1b** | The ad tier wins 4 new subscribers for every 1 it pulls down | Waterfall | `case1_today_gain` | Menu A revenue → + acquired → − price lost (cannibalised) → + ads recovered → menu B revenue; head-counts in the labels | **Deck** (supporting case) | ⬜ |
+| **C2a** | Today's annual discount pays; a deeper one could pay more | Stacked bars per discount + net line | `case2_annual_grid` | x = discount; bars = new subscribers (up), loyal payers' discount (down); net line; today's 16.6% bar highlighted | **Deck** (supporting case) | ⬜ |
+| **C2b** | People who'd pay a few months still take the annual plan (survey bias) | Dot plot | `case2_people` | x = months a year; colour = choice at today's discount; break-even line at 12 × (1 − 16.6%) = 10 months | Appendix | ⬜ |
+| **C3a** | Today's +\$0.50 for Hulu is far below what people would pay | Two small charts side by side (no double axis) | `case3_hulu_cascade` | x = Hulu upcharge. Left: people still willing (the cascade, a step line). Right: Hulu revenue per 100. Today's +\$0.50 and the best +\$7 marked on both | **Deck** (supporting case) | ⬜ |
+| **C3b** | A third of people value Hulu beyond what we tested | Strip plot | `respondents`: wtp_hulu, wtp_hulu_beyond_range | One dot per respondent; today's +\$0.50 marked; cap at +\$8 shown | Appendix | ⬜ |
 | **C4a** | The recommended line-up | Price card (table-like graphic) | `joint_top`, first row | 5 plans: price, share of respondents; plan colours | **Deck** | ⬜ |
 | **C4e** | Offer Hulu on both tiers: +6% vs premium only | Two bars + plan-share strip under each | `hulu_placement` | Bar = revenue per 100 for each version, labelled; under it, the plan shares as one stacked strip | **Deck** | ⬜ |
-| **C4b** | Pricing the plans together adds 18% | Two bars | `joint_vs_one_by_one` | One-by-one vs joint revenue per 100, labelled | **Deck** | ⬜ |
+| **C4b** | Re-pricing the line-up adds 25% over today | Two bars + plan-share strip under each | `joint_vs_today` | Today's vs recommended revenue per 100, labelled; under each bar the plan shares as one stacked strip | **Deck** | ⬜ |
 | **C4c** | Each segment picks its own plan | Heatmap | `seg_x_plan` | Rows = segment, columns = plan, cell = share; labels in cells | Appendix | ⬜ |
-| **C4d** | The ad price only matters if ads are worth almost double | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × recommended prices and revenue | Appendix | ⬜ |
+| **C4d** | The ad price only matters if ads are worth almost double | Small table | `revenue_stress_test` | Ad revenue per hour (\$0 / 0.12 / 0.24 / 0.45) × case 1 gain at today's prices, recommended prices and revenue | Appendix | ⬜ |
 
 ## D. Can we trust it? (notebook 07)
 

@@ -33,10 +33,11 @@ AD_REV_PER_HOUR = AD_MINUTES_PER_HOUR * ADS_PER_MINUTE * CPM / 1000     # $ of a
 _cp = CFG["current_prices"]
 CURRENT_PRICE = {(0, 0): _cp["disney_ads"], (0, 1): _cp["disney_no_ads"],
                  (1, 0): _cp["bundle_ads"], (1, 1): _cp["bundle_no_ads"]}
+CURRENT_ANNUAL_DISCOUNT = round(1 - _cp["annual_per_year"] / (12 * _cp["disney_no_ads"]), 4)   # ~16.6%
+CURRENT_HULU_UPCHARGE = round(_cp["bundle_ads"] - _cp["disney_ads"], 2)                         # $0.50 on both tiers
 
 # Optimization grids
 _o = CFG["optimization"]
 STEP_CASE, STEP_JOINT = _o["step_case"], _o["step_joint"]
 DISC_CASE = np.round(np.arange(0, _o["discount_max"] + 1e-4, _o["discount_step_case"]), 3)
 DISC_JOINT = np.round(np.arange(0, _o["discount_max"] + 1e-4, _o["discount_step_joint"]), 3)
-CASE2_MONTHLY = _o["case2_monthly"]

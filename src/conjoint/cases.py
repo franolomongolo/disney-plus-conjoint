@@ -1,46 +1,52 @@
 """Block C: the four business cases.
 
-Every case maximises REVENUE (subscriptions + ads) by grid search: we have no cost data.
-Cases 1, 2 and 4 use the simulator (who picks which plan). Case 3 (Hulu) reads each person's
-reservation price for Hulu off their own price curve.
-Cases 2 and 3 are supporting cases: they explain behaviour and are repeated at every price level
-(case2_by_price, case3_by_price). Only case 4 sets the recommended prices.
+Every case maximises or reports REVENUE (subscriptions + ads): we have no cost data.
+Cases 1-3 start from TODAY'S Disney+ prices (config.toml [current_prices]) and each answer one question:
+  1. ad tier: at today's prices, how many does the ad plan win, and how many does it pull down from premium?
+  2. annual: is today's annual discount well set, or would another discount bring in more?
+  3. Hulu: reading each person's reservation price for Hulu, could the bundle upcharge be set better?
+Case 4 then optimises every price at once and is the only one that sets the recommended prices.
 """
 import numpy as np
 import pandas as pd
 
-from .config import CASE2_MONTHLY, DISC_CASE, DISC_JOINT, PMAX, PMIN, STEP_CASE, STEP_JOINT, THRESHOLD, WTP_FROM
+from .config import (CURRENT_ANNUAL_DISCOUNT, CURRENT_HULU_UPCHARGE, CURRENT_PRICE, DISC_CASE, DISC_JOINT, PMAX,
+                     PMIN, STEP_CASE, STEP_JOINT, THRESHOLD)
 from .engine import price_grid
 
-
-# CASE 1: ad tier vs premium vs nothing (Disney+ only, monthly)
-def case1(E, T=THRESHOLD):
-    rows = []
-    for pa in price_grid(PMIN, PMAX, STEP_CASE):
-        for pp in price_grid(PMIN, PMAX, STEP_CASE):
-            if pp <= pa:
-                continue
-            both = {"ads": (0, 0, 0, pa), "premium": (0, 1, 0, pp)}
-            only = {"premium": (0, 1, 0, pp)}
-            cb, co = E.choose(both, T), E.choose(only, T)
-            acq = (cb == "ads") & (co == "none")          # new subscribers won by the ad tier
-            can = (cb == "ads") & (co == "premium")       # premium subscribers who move down
-            rows.append(dict(
-                p_ads=pa, p_premium=pp,
-                revenue_both=E.per100(E.revenue(cb, both)), revenue_premium_only=E.per100(E.revenue(co, only)),
-                n_acquired=int(acq.sum()), n_cannibalized=int(can.sum()),
-                acquisition=E.per100(E.revenue(cb, both) * acq),
-                price_lost=-E.per100((pp - pa) * E.M * can),
-                ads_recovered=E.per100(E.ad * E.M * can)))
-    g = pd.DataFrame(rows)
-    g["delta_vs_premium_only"] = g["revenue_both"] - g["revenue_premium_only"]
-    best = g.loc[g["revenue_both"].idxmax()]
-    prem = g.groupby("p_premium")["revenue_premium_only"].first()
-    return g, best, prem.idxmax(), prem.max()
+P_ADS_NOW, P_PREM_NOW = CURRENT_PRICE[(0, 0)], CURRENT_PRICE[(0, 1)]
 
 
-# CASE 2: monthly vs annual (no ads)
-def case2(E, T=THRESHOLD, pm=CASE2_MONTHLY, discounts=DISC_CASE):
+# CASE 1: ad tier at today's prices (Disney+ only, monthly): premium alone vs ads + premium
+def case1(E, T=THRESHOLD, p_ads=P_ADS_NOW, p_prem=P_PREM_NOW):
+    """Market share and revenue with premium alone (menu A) and with the ad plan added (menu B).
+    Returns (menus table, decomposition of the gain, choices per person)."""
+    only = {"premium": (0, 1, 0, p_prem)}
+    both = {"ads": (0, 0, 0, p_ads), "premium": (0, 1, 0, p_prem)}
+    ca, cb = E.choose(only, T), E.choose(both, T)
+    ra, rb = E.revenue(ca, only), E.revenue(cb, both)
+    menus = pd.DataFrame([
+        dict(menu="A: premium only", p_ads=np.nan, p_premium=p_prem, share_ads=0.0, share_premium=(ca == "premium").mean(),
+             share_none=(ca == "none").mean(), revenue_per_100=E.per100(ra)),
+        dict(menu="B: ads + premium", p_ads=p_ads, p_premium=p_prem, share_ads=(cb == "ads").mean(),
+             share_premium=(cb == "premium").mean(), share_none=(cb == "none").mean(), revenue_per_100=E.per100(rb))])
+    acq = (cb == "ads") & (ca == "none")          # new subscribers won by the ad tier
+    can = (cb == "ads") & (ca == "premium")       # premium subscribers who move down (cannibalised)
+    gain = pd.Series(dict(
+        n_acquired=int(acq.sum()), n_cannibalized=int(can.sum()), n_stay_premium=int(((cb == "premium") & (ca == "premium")).sum()),
+        acquisition=E.per100(rb * acq), price_lost=-E.per100((p_prem - p_ads) * E.M * can),
+        ads_recovered=E.per100(E.ad * E.M * can), delta=E.per100(rb - ra)))
+    people = pd.DataFrame({"choice_premium_only": ca, "choice_ads_and_premium": cb})
+    return menus, gain, people
+
+
+# CASE 2: annual plan at today's premium price (no ads): is today's discount well set?
+def case2(E, T=THRESHOLD, pm=P_PREM_NOW, discounts=None):
+    """Monthly at pm vs annual at pm x (1 - discount), for every discount on the grid plus today's.
+    net = revenue gain vs offering monthly only. Returns (grid, best row, today's row)."""
+    if discounts is None:
+        discounts = sorted({*DISC_CASE.tolist(), CURRENT_ANNUAL_DISCOUNT})
+    discounts = [d for d in discounts if pm * (1 - d) >= PMIN - 1e-9]    # annual never below the tested range
     only = {"monthly": (0, 1, 0, pm)}
     c0 = E.choose(only, T)
     m0 = E.revenue(c0, only)
@@ -52,59 +58,37 @@ def case2(E, T=THRESHOLD, pm=CASE2_MONTHLY, discounts=DISC_CASE):
         delta = E.revenue(c, plans) - m0
         new = (c == "annual") & (c0 == "none")
         switch = (c == "annual") & (c0 == "monthly")
-        rows.append(dict(discount=d, p_annual=pa, net=E.per100(delta),
-                         from_new_subscribers=E.per100(delta * new),
+        rows.append(dict(discount=d, is_today=bool(np.isclose(d, CURRENT_ANNUAL_DISCOUNT)), p_annual=pa,
+                         net=E.per100(delta), from_new_subscribers=E.per100(delta * new),
                          from_switchers_gaining=E.per100((delta * switch).clip(min=0)),
                          from_switchers_losing=E.per100((delta * switch).clip(max=0)),
                          n_annual=int((c == "annual").sum()), n_new_subs=int(new.sum()),
                          n_switch_from_monthly=int(switch.sum()), breakeven_months=round(12 * (1 - d), 2)))
     g = pd.DataFrame(rows)
-    return g, g.loc[g["net"].idxmax()]
+    return g, g.loc[g["net"].idxmax()], g.loc[g["is_today"]].iloc[0]
 
 
-def case2_by_price(E, T=THRESHOLD, step=STEP_CASE):
-    """Case 2 repeated at every premium price: the best discount and its gain at each price level.
-    The annual plan never goes below the lowest tested price."""
-    rows = []
-    for pm in price_grid(PMIN, PMAX, step):
-        discounts = [d for d in DISC_CASE if pm * (1 - d) >= PMIN - 1e-9]
-        _, b = case2(E, T, pm, discounts)
-        rows.append(dict(premium_price=pm, best_discount=b.discount, p_annual=b.p_annual, net=b.net,
-                         from_new_subscribers=b.from_new_subscribers, n_annual=int(b.n_annual),
-                         n_new_subs=int(b.n_new_subs), max_discount_allowed=max(discounts)))
-    return pd.DataFrame(rows)
-
-
-# CASE 3: how much extra can we charge for Hulu? (reservation prices, revenue only)
-def hulu_willing(E, x, base=WTP_FROM):
+# CASE 3: Hulu upcharge from reservation prices, starting from today's prices
+def hulu_willing(E, x, base=P_ADS_NOW):
     """Who pays +$x for Hulu: the points Hulu adds are at least the points lost going from $base to $base + x
     on their own price curve (= they rate D+ & Hulu at base + x at least as high as D+ alone at base)."""
     return E.bh >= E.f_price(base) - E.f_price(round(base + x, 2)) - 1e-9
 
 
-def case3(E, base=WTP_FROM, step=STEP_CASE):
-    """Revenue from the Hulu add-on at each upcharge x = x times the people willing to pay it."""
+def case3(E, base=P_ADS_NOW, step=STEP_CASE):
+    """Reservation-price cascade: as the upcharge rises, people drop out one by one.
+    Revenue from the Hulu add-on at each upcharge = upcharge x people still willing. Today's upcharge is flagged.
+    Returns (grid, best row, today's row)."""
+    ups = sorted({*price_grid(step, PMAX - base, step).tolist(), CURRENT_HULU_UPCHARGE})
+    ups = [x for x in ups if base + x <= PMAX + 1e-9]          # bundle stays within the tested prices
     rows = []
-    for x in price_grid(step, PMAX - base, step):          # bundle stays within the tested prices
+    for x in ups:
         willing = hulu_willing(E, x, base)
-        rows.append(dict(upcharge=x, bundle_price=round(base + x, 2), n_willing=int(willing.sum()),
-                         share_willing=willing.mean(), revenue_per_100_month=100 * x * willing.mean()))
+        rows.append(dict(upcharge=x, is_today=bool(np.isclose(x, CURRENT_HULU_UPCHARGE)), bundle_price=round(base + x, 2),
+                         n_willing=int(willing.sum()), share_willing=willing.mean(),
+                         revenue_per_100_month=100 * x * willing.mean()))
     g = pd.DataFrame(rows)
-    return g, g.loc[g["revenue_per_100_month"].idxmax()]
-
-
-def case3_by_price(E, step=STEP_CASE):
-    """Case 3 repeated at every Disney+ price: the best Hulu upcharge at each price level.
-    at_cap = the best upcharge is the most the $21.99 ceiling allows (the cap, not behaviour, binds)."""
-    rows = []
-    for base in price_grid(PMIN, PMAX - step, step):
-        _, b = case3(E, base, step)
-        room = round(PMAX - base, 2)
-        rows.append(dict(disney_price=base, best_upcharge=b.upcharge, bundle_price=b.bundle_price,
-                         n_willing=int(b.n_willing), share_willing=b.share_willing,
-                         revenue_per_100_month=b.revenue_per_100_month, room_to_cap=room,
-                         at_cap=bool(np.isclose(b.upcharge, room))))
-    return pd.DataFrame(rows)
+    return g, g.loc[g["revenue_per_100_month"].idxmax()], g.loc[g["is_today"]].iloc[0]
 
 
 # CASE 4: full line-up, all prices at once
@@ -117,6 +101,11 @@ def lineup(pa, pp, d, x, hulu_on_ads=False):
     if hulu_on_ads:
         plans["Bundle with ads"] = (1, 0, 0, round(pa + x, 2))
     return plans
+
+
+def today_lineup():
+    """Today's Disney+ line-up in the same 5-plan menu: Basic, Premium, annual, Hulu bundle on both tiers."""
+    return (P_ADS_NOW, P_PREM_NOW, CURRENT_ANNUAL_DISCOUNT, CURRENT_HULU_UPCHARGE, True)
 
 
 def joint(E, T=THRESHOLD):

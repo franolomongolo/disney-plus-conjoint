@@ -10,10 +10,10 @@
 |---|---|---|
 | **A** | What do customers value? | What each feature is worth in \$ and what drives the choice |
 | **B** | Who are our customers? | Customer groups, their size and what each one wants |
-| **C1** | Should Disney+ offer a cheaper plan with ads? | Whether the ad tier wins more new subscribers than it takes from premium |
-| **C2** | How do people react to an annual plan? | Who takes it and where the extra revenue comes from, at each premium price |
-| **C3** | How much is Hulu worth to people? | How many would pay each Hulu upcharge, at each Disney+ price |
-| **C4** | What is the best full line-up? | **The recommended plans and prices**, including whether Hulu goes only with premium or with ads too |
+| **C1** | At today's prices, does the plan with ads pay off? | Market share with and without the ad tier, and how many it wins vs takes from premium |
+| **C2** | Is today's annual discount well set? | Today's discount vs every other one: who takes it and where the extra revenue comes from |
+| **C3** | Is today's Hulu upcharge right? | How many would pay each Hulu upcharge (reservation prices), today's included |
+| **C4** | What is the best full line-up? | **The recommended plans and prices** vs today's, including whether Hulu goes only with premium or with ads too |
 | **D** | Can we trust it? | Checks on the data, the model and the results, and how to run a stronger survey |
 
 ## 2. The survey
@@ -83,7 +83,7 @@ For every combination of prices: build the menu → simulate the market share (u
 
 ### A. What customers value
 
-Average points per feature and price, the price curve, what each feature is worth in \$ (WTP), what drives the choice (importance), demand at each price, and share at today's prices.
+Average points per feature and price, the price curve, what each feature is worth in \$ (WTP), what drives the choice (importance), demand at each price, and market share with today's line-up.
 
 ### B. Who our customers are
 
@@ -91,16 +91,18 @@ Each person joins the group of the attribute that matters most to them (price, a
 
 ### C. Business cases
 
-Each case is the same model with a different menu.
+Each case is the same model with a different menu. Cases 1-3 start from **today's Disney+ prices** (the US price list after the Sept 2026 increase) and look at one decision each; case 4 moves every price at once.
 
-| Case | Menu | What we search | Role |
+| Case | Menu | What we look at | Role |
 |---|---|---|---|
-| **1. Ad tier** | Premium alone vs ads + premium | Ad plan price, premium price | Should the ad tier exist? New subscribers won vs premium subscribers lost |
-| **2. Annual** (supporting) | Premium monthly vs premium annual (no ad plan, to isolate the choice) | Annual discount, **at every premium price** | Explains behaviour: who locks in, and how that changes with the price level |
-| **3. Hulu** (supporting) | Disney+ alone vs Disney+ & Hulu | Hulu upcharge, **at every Disney+ price** | Explains behaviour: how many would pay each upcharge (reservation price), and how that changes with the price level |
-| **4. Full line-up** | Every plan at once; Hulu only with premium, or with ads too | All four prices + where Hulu goes | **The recommendation** |
+| **1. Ad tier** (supporting) | Premium alone vs ads + premium, at today's prices | Market share of each menu | How many new subscribers the ad tier wins vs how many premium subscribers it takes |
+| **2. Annual** (supporting) | Premium monthly vs premium annual, at today's premium price (no ad plan, to isolate the choice) | Today's discount vs every other discount | Is today's discount well set, or would another bring more? |
+| **3. Hulu** (supporting) | Disney+ alone vs Disney+ & Hulu, at today's price | Today's upcharge vs every other upcharge | How many would pay each upcharge (reservation prices): could Disney charge more for Hulu? |
+| **4. Full line-up** | Every plan at once; Hulu only with premium, or with ads too | All four prices + where Hulu goes | **The recommendation**, compared with today's line-up |
 
-**Only case 4 sets final prices.** Cases 2 and 3 are supporting cases: each isolates one decision and repeats it at every price level, to show how behaviour changes with price. Their best prices ignore the other plans. Case 4 also compares setting all prices together against plugging in the prices from cases 1-3, and shows which customer group picks which plan.
+**Only case 4 sets final prices.** Cases 1-3 explain behaviour around today's set-up; their answers ignore the other plans. Case 4 compares the recommended line-up with today's and shows which customer group picks which plan.
+
+The conjoint says which plan each person would pick; the survey says how many months they'd pay for it. We use the simulated plan rather than each person's current plan, because only 2 respondents are current subscribers.
 
 ### D. Can we trust it?
 
@@ -119,5 +121,6 @@ We close with the survey's limits (a low-stakes class survey) and how we'd run a
 ## 5. Next steps
 
 1. More responses, especially current subscribers, then rerun everything.
-2. Today's Disney+ prices and a better ad-revenue estimate.
-3. Build the charts for the deck.
+2. Rework the customer groups (one large price-driven group and several groups of 1-2 people today).
+3. A better ad-revenue estimate.
+4. Build the charts for the deck.

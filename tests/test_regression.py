@@ -27,20 +27,21 @@ def key_results():
     basic = A["basic_partworths"].set_index("measure")
     d1, _ = check_price_sanity(st.ok)
     d3, _, _ = check_holdout(st.ok, st.long)
-    c1b, c2b, c3b, jb = C["c1b"], C["c2b"], C["c3b"], C["jb"]
+    m, g, jb = C["c1_menus"], C["c1_gain"], C["jb"]
     return {
         "n_used": len(st.ok),
         "mean_partworth_hulu": basic.loc["hulu", "mean"],
         "mean_partworth_noads": basic.loc["noads", "mean"],
         "mean_importance_price": basic.loc["imp_Price", "mean"],
         "median_wtp_noads": basic.loc["wtp_noads", "median"],
-        "case1_p_ads": c1b.p_ads, "case1_p_premium": c1b.p_premium, "case1_revenue": c1b.revenue_both,
-        "case2_discount": c2b.discount, "case2_net": c2b.net,
-        "case3_upcharge": c3b.upcharge, "case3_revenue": c3b.revenue_per_100_month,
+        "case1_revenue_premium_only": m.revenue_per_100[0], "case1_revenue_ads_and_premium": m.revenue_per_100[1],
+        "case1_n_acquired": g.n_acquired, "case1_n_cannibalized": g.n_cannibalized,
+        "case2_today_net": C["c2_today"].net, "case2_best_discount": C["c2b"].discount, "case2_best_net": C["c2b"].net,
+        "case3_today_revenue": C["c3_today"].revenue_per_100_month, "case3_best_upcharge": C["c3b"].upcharge,
+        "case3_best_revenue": C["c3b"].revenue_per_100_month,
         "joint_hulu_on_ads": float(jb.hulu_on_ads), "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
         "joint_discount": jb.annual_discount, "joint_upcharge": jb.bundle_upcharge, "joint_revenue": jb.revenue,
-        "one_by_one_revenue": C["obo_revenue"],
-        "case2_sweep_net_sum": float(C["c2_sweep"].net.sum()), "case3_sweep_revenue_sum": float(C["c3_sweep"].revenue_per_100_month.sum()),
+        "today_lineup_revenue": C["today_revenue"],
         "n_segments": int(B["profile"]["segment"].nunique()),
         "d1_share_monotone": d1.share_monotone[0],
         "d3_mae_model": d3.mae_model[0],

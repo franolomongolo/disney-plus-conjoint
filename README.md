@@ -30,10 +30,10 @@ First what customers value (A), then who they are (B), then the pricing decision
 | **Data** | Who answered, and can we trust each answer? | [00 Data and quality](notebooks/00_data_quality.ipynb) |
 | **A. Basic conjoint** | What do customers value, and what is each feature worth in \$? | [01 What customers value](notebooks/01_what_customers_value.ipynb) |
 | **B. Segments** | What customer groups exist, who is in each, and what would each pay for? (each person goes to the attribute that matters most to them) | [02 Segments](notebooks/02_segments.ipynb) |
-| **C. Business cases** | Ad tier: does a cheaper plan with ads pay off? | [03 Ad tier](notebooks/03_ad_tier.ipynb) |
-| | Annual plan: how do people react to it? (explains behaviour) | [04 Annual](notebooks/04_annual.ipynb) |
-| | Hulu bundle: how much is Hulu worth? (each person's reservation price; explains behaviour) | [05 Bundle](notebooks/05_bundle.ipynb) |
-| | **Full line-up (the recommendation):** all prices at once, Hulu only with premium or on both tiers, and does each segment pick its own plan? | [06 Full line-up](notebooks/06_full_lineup.ipynb) |
+| **C. Business cases** | Ad tier at today's prices: how many does it win, how many does it cannibalise? (supporting) | [03 Ad tier](notebooks/03_ad_tier.ipynb) |
+| | Annual plan: is today's 16.6% discount well set? (supporting) | [04 Annual](notebooks/04_annual.ipynb) |
+| | Hulu bundle: is today's +\$0.50 upcharge right? (reservation-price cascade; supporting) | [05 Bundle](notebooks/05_bundle.ipynb) |
+| | **Full line-up (the recommendation):** all prices at once vs today's line-up, Hulu only with premium or on both tiers, and does each segment pick its own plan? | [06 Full line-up](notebooks/06_full_lineup.ipynb) |
 | **D. Checks** | Is the data good, does the model predict, do the results hold? (D1–D5) | [07 Can we trust it?](notebooks/07_can_we_trust_it.ipynb) |
 
 Each notebook starts with its business question, its formula and the assumptions it uses, so it can be read on its own. Outputs are saved in the notebooks, so GitHub shows the results without running anything.
@@ -53,7 +53,7 @@ The full method, with every equation, decision, assumption and known bias, is in
 │   ├── model.py         one OLS per respondent: utilities, WTP (off each price curve), importance
 │   ├── engine.py        market simulator: utility of any plan, choice rule, yearly revenue
 │   ├── segments.py      segment = attribute with the highest importance, then one pooled regression per segment
-│   ├── cases.py         business cases 1–4 (exhaustive grid search; case 3 = Hulu reservation-price revenue; case 4 also tests Hulu placement)
+│   ├── cases.py         business cases 1–4 (cases 1-3 at today's prices; case 3 = Hulu reservation-price cascade; case 4 = exhaustive grid search, Hulu placement, vs today's line-up)
 │   ├── checks.py        checks D1–D4 (price sanity, annual consistency, holdout card, current subscribers); D5 lives in blocks.py
 │   ├── blocks.py        the four blocks as functions; the notebooks and the report call these
 │   ├── charts.py        charts for the deck (price curve → docs/figures/)

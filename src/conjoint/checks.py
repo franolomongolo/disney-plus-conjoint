@@ -7,7 +7,7 @@
 import numpy as np
 import pandas as pd
 
-from .config import CASE2_MONTHLY, CURRENT_PRICE, PMAX, THRESHOLD
+from .config import CURRENT_PRICE, PMAX, THRESHOLD
 from .model import design
 
 
@@ -27,7 +27,8 @@ def check_price_sanity(ok):
 
 def check_annual_consistency(E, ok, discount):
     """D2. Do people who'd pay only a few months a year still take the 12-month plan?"""
-    ch = E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY), "annual": (0, 1, 1, round(CASE2_MONTHLY * (1 - discount), 2))})
+    pm = CURRENT_PRICE[(0, 1)]
+    ch = E.choose({"monthly": (0, 1, 0, pm), "annual": (0, 1, 1, round(pm * (1 - discount), 2))})
     band = pd.cut(E.M, [0, 3, 9, 12], labels=["1-3 months", "4-9 months", "10-12 months"], include_lowest=True)
     df = pd.DataFrame({"months_band": band, "annual": ch == "annual", "beta_annual_positive": ok["annual"].to_numpy() > 0})
     return (df.groupby("months_band", observed=False)

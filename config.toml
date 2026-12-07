@@ -29,11 +29,12 @@ ad_minutes_per_hour = 4.0   # ASSUMPTION: Disney's stated ad load on Disney+ (Am
 ads_per_minute = 2          # 30-second spots
 cpm = 30.0                  # ASSUMPTION: $ advertisers pay per 1,000 ad views (trade press: $50-60 at launch, ~$30 later)
 
-[current_prices]            # ASSUMPTION (placeholders): today's monthly price of each Disney+ plan
-disney_ads = 9.99
-disney_no_ads = 15.99
-bundle_ads = 13.99
-bundle_no_ads = 17.99
+[current_prices]            # Disney+ US price list after the Sept 2026 increase (team EVC doc; checked against press coverage)
+disney_ads = 12.49          # Disney+ Basic, with ads, monthly
+disney_no_ads = 21.49       # Disney+ Premium, no ads, monthly
+annual_per_year = 214.99    # Disney+ Premium annual ($17.92 a month, ~16.6% off monthly)
+bundle_ads = 12.99          # Disney+ & Hulu with ads (+$0.50)
+bundle_no_ads = 21.99       # Disney+ & Hulu no ads (+$0.50)
 
 [optimization]
 step_case = 0.50            # price step in the one-by-one cases ($)
@@ -41,4 +42,3 @@ step_joint = 1.00           # price step in the joint line-up ($)
 discount_max = 0.40         # annual discount tested from 0 to this
 discount_step_case = 0.025
 discount_step_joint = 0.05
-case2_monthly = 17.99       # monthly reference price in case 2 (no ads)

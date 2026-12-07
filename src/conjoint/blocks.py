@@ -12,10 +12,10 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .cases import (case1, case2, case2_by_price, case3, case3_by_price, evaluate_lineup, hulu_placement,
-                    hulu_willing, joint)
+from .cases import (P_ADS_NOW, P_PREM_NOW, case1, case2, case3, evaluate_lineup, hulu_placement, hulu_willing,
+                    joint, lineup, today_lineup)
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
-from .config import (AD_REV_PER_HOUR, CASE2_MONTHLY, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
+from .config import (AD_REV_PER_HOUR, CURRENT_ANNUAL_DISCOUNT, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
                      THRESHOLD_ALT)
 from .engine import Engine, price_grid
 from .load import load
@@ -81,8 +81,9 @@ def block_a(st):
     basic["share_beyond_tested_prices"] = pd.Series(
         {f"wtp_{t}": ok[f"wtp_{t}_beyond_range"].mean() for t in ("noads", "hulu", "annual")})
     basic = basic.reset_index()
-    # Share at today's prices (status quo, all monthly). CURRENT_PRICE is a placeholder in config.toml.
-    sq_plans = {plan_name(h, na): (h, na, 0, P) for (h, na), P in CURRENT_PRICE.items()}
+    # Share at today's prices: today's full line-up (Basic, Premium, annual, Hulu bundle on both tiers)
+    tl = today_lineup()
+    sq_plans = lineup(*tl[:4], hulu_on_ads=tl[4])
     sq_choice = E.choose(sq_plans)
     sq_revenue = E.revenue(sq_choice, sq_plans)
     status_quo = pd.DataFrame([{"plan": k, "price": v[3] if k != "none" else np.nan,
@@ -120,29 +121,31 @@ def block_b(st):
 def block_c(st):
     ok, E = st.ok, st.E
     C = {}
-    C["c1"], C["c1b"], C["c1_prem_p"], C["c1_prem_m"] = case1(E)
-    C["c2"], C["c2b"] = case2(E)
+    # Cases 1-3: today's prices, one question each
+    C["c1_menus"], C["c1_gain"], C["c1_people"] = case1(E)
+    C["c2"], C["c2b"], C["c2_today"] = case2(E)
     C["c2_people"] = pd.DataFrame({"rid": ok["rid"], "months": E.M, "beta_annual": ok["annual"],
-                                   "choice_at_best": E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY),
+                                   "choice_today": E.choose({"monthly": (0, 1, 0, P_PREM_NOW),
+                                                             "annual": (0, 1, 1, C["c2_today"].p_annual)}),
+                                   "choice_at_best": E.choose({"monthly": (0, 1, 0, P_PREM_NOW),
                                                                "annual": (0, 1, 1, C["c2b"].p_annual)})})
-    C["c2_sweep"] = case2_by_price(E)
-    C["c3"], C["c3b"] = case3(E)
-    C["c3_sweep"] = case3_by_price(E)
+    C["c3"], C["c3b"], C["c3_today"] = case3(E)                       # Hulu on the ad tier (room up to $21.99)
+    C["c3_premium"], _, _ = case3(E, base=P_PREM_NOW)                 # Hulu on premium: only +$0.50 fits under $21.99
+    # Case 4: every price at once, compared with today's line-up
     C["jg"], C["jb"] = jg, jb = joint(E)
     C["hulu_placement"] = hulu_placement(jg)
-    c1b = C["c1b"]
-    # one-by-one benchmark: case 1's prices + the discount and upcharge cases 2 and 3 find at case 1's premium price
-    at = lambda sweep, col: sweep.loc[np.isclose(sweep[col], c1b.p_premium)].iloc[0]
-    obo = (c1b.p_ads, c1b.p_premium, at(C["c2_sweep"], "premium_price").best_discount,
-           at(C["c3_sweep"], "disney_price").best_upcharge)
-    C["obo_revenue"], _ = evaluate_lineup(E, *obo)
+    tl = today_lineup()
+    C["today_revenue"], C["today_choice"] = evaluate_lineup(E, *tl[:4], hulu_on_ads=tl[4])
     j_best_revenue, C["j_choice"] = evaluate_lineup(E, jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge,
                                                     hulu_on_ads=bool(jb.hulu_on_ads))
+    plans = list(lineup(*tl[:4], hulu_on_ads=True))
     C["jvo"] = pd.DataFrame([
-        dict(version="one-by-one optima", hulu_on_ads=False, p_ads=obo[0], p_premium=obo[1], annual_discount=obo[2],
-             bundle_upcharge=obo[3], revenue=C["obo_revenue"]),
-        dict(version="joint optimum", hulu_on_ads=bool(jb.hulu_on_ads), p_ads=jb.p_ads, p_premium=jb.p_premium,
-             annual_discount=jb.annual_discount, bundle_upcharge=jb.bundle_upcharge, revenue=j_best_revenue)])
+        dict(version="today's line-up", hulu_on_ads=True, p_ads=tl[0], p_premium=tl[1], annual_discount=tl[2],
+             bundle_upcharge=tl[3], revenue=C["today_revenue"],
+             **{f"share_{k}": (C["today_choice"] == k).mean() for k in [*plans, "none"]}),
+        dict(version="recommended (joint optimum)", hulu_on_ads=bool(jb.hulu_on_ads), p_ads=jb.p_ads,
+             p_premium=jb.p_premium, annual_discount=jb.annual_discount, bundle_upcharge=jb.bundle_upcharge,
+             revenue=j_best_revenue, **{f"share_{k}": (C["j_choice"] == k).mean() for k in [*plans, "none"]})])
     C["ad_stress"] = ad_revenue_stress_test(st)
     if "segment" in ok:
         C.update(segments_by_case(st, C))
@@ -150,18 +153,19 @@ def block_c(st):
 
 
 def ad_revenue_stress_test(st, ad_rev_per_hour=(0.0, 0.12, 0.24, 0.45)):
-    """Stress test of the revenue formula: do the recommended prices move if an ad viewing hour is worth
+    """Stress test of the revenue formula: do the results move if an ad viewing hour is worth
     $0 (ads earn nothing), half, our base ($0.24 = 4 min x 2 ads x $30 CPM) or ~2x (7.5 min of ads per hour)?"""
     E, base = st.E, AD_REV_PER_HOUR
     rows = []
     try:
         for v in ad_rev_per_hour:
             E.ad = st.ok["ad_revenue_per_month"].to_numpy() * (v / base)
-            _, c1b, _, _ = case1(E)
+            menus, gain, _ = case1(E)
             _, jb = joint(E)
             rows.append({"ad_revenue_per_viewing_hour": v,
                          "median_ad_revenue_per_month_if_on_ads": float(np.median(E.ad)),
-                         "case1_p_ads": c1b.p_ads, "case1_p_premium": c1b.p_premium, "case1_revenue": c1b.revenue_both,
+                         "case1_revenue_premium_only": menus.revenue_per_100[0],
+                         "case1_revenue_ads_and_premium": menus.revenue_per_100[1], "case1_gain": gain.delta,
                          "joint_hulu_on_ads": bool(jb.hulu_on_ads), "joint_p_ads": jb.p_ads, "joint_p_premium": jb.p_premium,
                          "joint_annual_discount": jb.annual_discount, "joint_bundle_upcharge": jb.bundle_upcharge,
                          "joint_revenue": jb.revenue, "joint_share_ads": jb["share_Ads monthly"]})
@@ -173,17 +177,15 @@ def ad_revenue_stress_test(st, ad_rev_per_hour=(0.0, 0.12, 0.24, 0.45)):
 def segments_by_case(st, C):
     """Which segment drives each business case, and which plan each segment picks in the best line-up."""
     ok, E = st.ok, st.E
-    c1b, c2b, c3b = C["c1b"], C["c2b"], C["c3b"]
-    c1_both = {"ads": (0, 0, 0, c1b.p_ads), "premium": (0, 1, 0, c1b.p_premium)}
-    c1_cb, c1_co = E.choose(c1_both), E.choose({"premium": c1_both["premium"]})
-    c2_c = E.choose({"monthly": (0, 1, 0, CASE2_MONTHLY), "annual": (0, 1, 1, c2b.p_annual)})
+    ca, cb = C["c1_people"]["choice_premium_only"].to_numpy(), C["c1_people"]["choice_ads_and_premium"].to_numpy()
+    c2_c = C["c2_people"]["choice_today"].to_numpy()
     seg_case = pd.DataFrame({
         "segment": ok["segment"],
-        "case1_acquired_by_ads_tier": (c1_cb == "ads") & (c1_co == "none"),
-        "case1_downgraded_to_ads": (c1_cb == "ads") & (c1_co == "premium"),
-        "case2_takes_annual": c2_c == "annual",
-        "case2_annual_but_months_lt_breakeven": (c2_c == "annual") & (E.M < 12 * (1 - c2b.discount)),
-        "case3_would_pay_hulu_upcharge": hulu_willing(E, c3b.upcharge),
+        "case1_acquired_by_ads_tier": (cb == "ads") & (ca == "none"),
+        "case1_downgraded_to_ads": (cb == "ads") & (ca == "premium"),
+        "case2_takes_annual_today": c2_c == "annual",
+        "case2_annual_but_months_lt_breakeven": (c2_c == "annual") & (E.M < 12 * (1 - CURRENT_ANNUAL_DISCOUNT)),
+        "case3_would_pay_best_hulu_upcharge": hulu_willing(E, C["c3b"].upcharge),
     }).groupby("segment").sum().reset_index()
     seg_plan = pd.crosstab(ok["segment"], C["j_choice"], normalize="index").reset_index()
     return dict(seg_case=seg_case, seg_plan=seg_plan)
@@ -195,28 +197,27 @@ def segments_by_case(st, C):
 def threshold_sensitivity(st, C):
     """D5. Key results with the "would subscribe" bar at 50 vs 70. (Case 3 compares two plans, not the bar.)"""
     E = st.E
-    c1b, c2b, jb = C["c1b"], C["c2b"], C["jb"]
-    _, c1b70, _, _ = case1(E, THRESHOLD_ALT)
-    _, c2b70 = case2(E, THRESHOLD_ALT)
-    _, jb70 = joint(E, THRESHOLD_ALT)
+    out = {}
+    for T in (THRESHOLD, THRESHOLD_ALT):
+        menus, gain, _ = case1(E, T)
+        _, c2b, _ = case2(E, T)
+        _, jb = joint(E, T)
+        out[f"threshold_{T}"] = [menus.revenue_per_100[0], menus.revenue_per_100[1], gain.n_acquired, gain.n_cannibalized,
+                                 c2b.discount, c2b.net, bool(jb.hulu_on_ads), jb.p_ads, jb.p_premium,
+                                 jb.annual_discount, jb.bundle_upcharge, jb.revenue, 1 - jb.share_none]
     return pd.DataFrame({
-        "result": ["Case 1 best P_ads", "Case 1 best P_premium", "Case 1 revenue (both plans)",
-                   "Case 2 best discount", "Case 2 net revenue gain",
-                   "Joint Hulu also on ads", "Joint P_ads", "Joint P_premium", "Joint annual discount", "Joint bundle upcharge", "Joint revenue",
-                   "Joint share subscribing"],
-        f"threshold_{THRESHOLD}": [c1b.p_ads, c1b.p_premium, c1b.revenue_both, c2b.discount, c2b.net,
-                                   bool(jb.hulu_on_ads), jb.p_ads, jb.p_premium, jb.annual_discount, jb.bundle_upcharge, jb.revenue,
-                                   1 - jb.share_none],
-        f"threshold_{THRESHOLD_ALT}": [c1b70.p_ads, c1b70.p_premium, c1b70.revenue_both, c2b70.discount, c2b70.net,
-                                       bool(jb70.hulu_on_ads), jb70.p_ads, jb70.p_premium, jb70.annual_discount, jb70.bundle_upcharge,
-                                       jb70.revenue, 1 - jb70.share_none]})
+        "result": ["Case 1 revenue, premium only (today)", "Case 1 revenue, ads + premium (today)",
+                   "Case 1 new subscribers won", "Case 1 premium subscribers pulled down",
+                   "Case 2 best discount", "Case 2 net revenue gain at best",
+                   "Joint Hulu also on ads", "Joint P_ads", "Joint P_premium", "Joint annual discount",
+                   "Joint bundle upcharge", "Joint revenue", "Joint share subscribing"], **out})
 
 
 def block_d(st, C):
     ok, E = st.ok, st.E
     D = {}
     D["d1"], D["d1_people"] = check_price_sanity(ok)                       # D1
-    D["d2"] = check_annual_consistency(E, ok, C["c2b"].discount)           # D2
+    D["d2"] = check_annual_consistency(E, ok, CURRENT_ANNUAL_DISCOUNT)     # D2 (today's annual plan)
     D["d3"], D["d3_people"], D["d3_predictions"] = check_holdout(ok, st.long)   # D3
     D["d4"], D["d4_price_importance"] = check_current_subscribers(ok, E)   # D4
     D["d5"] = threshold_sensitivity(st, C)                                 # D5
