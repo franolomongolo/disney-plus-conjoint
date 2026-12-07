@@ -1,7 +1,14 @@
 """Regression test: the key results must not change by accident when the code is edited.
 
+It always runs on a FROZEN copy of the survey data (tests/fixtures/), not on the file in config.toml, so new
+survey responses never break it: if it fails, the code changed the results. Then either fix the code or, if the
+change is deliberate, accept the new numbers:
+
     python -m unittest discover tests                # check
-    python tests/test_regression.py --update         # accept new numbers (new data or a deliberate change)
+    python tests/test_regression.py --update         # accept new numbers after a deliberate method change
+
+To move the frozen data forward (e.g. the final sample): copy the anonymised file into tests/fixtures/, point
+FIXTURE below to it, run --update, and say so in the commit message.
 
 Runs in a few seconds.
 """
@@ -17,10 +24,11 @@ from conjoint import block_a, block_b, block_c, load_study  # noqa: E402
 from conjoint.checks import check_holdout, check_price_sanity  # noqa: E402
 
 EXPECTED = Path(__file__).with_name("expected_key_results.json")
+FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-07_responses.csv"
 
 
 def key_results():
-    st = load_study()
+    st = load_study(FIXTURE)
     A = block_a(st)
     B = block_b(st)
     C = block_c(st)

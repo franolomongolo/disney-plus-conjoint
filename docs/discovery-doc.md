@@ -1,6 +1,7 @@
 # Discovery doc: Disney+ conjoint analysis
 
-> **Status:** working draft (last updated 6 Dec 2026). The method is simplified and frozen; numbers are **preliminary** (19 usable responses) and will move as responses come in.
+> **Status:** working draft (last updated 7 Dec 2026). The method is simplified and frozen; numbers are **preliminary** and will move as responses come in.
+> **Which numbers are current:** the latest run (7 Dec, **26 responses, 25 usable**) is in `outputs/summary.md` and `outputs/results.xlsx`, and the charts in `docs/figures/` are drawn from it. The result tables in §4-§7 below are still from the 6 Dec run (19 usable) and are refreshed with the final sample. **The recommended line-up did not change** between the two runs (ads \$11.99 · premium \$17.99 · annual −30% · Hulu +\$2 on both tiers); revenue per 100 is \$11,319 vs \$9,324 for today's line-up (+21%).
 > **Code:** `src/conjoint/` (one module per step), one notebook per block in `notebooks/`, every assumed number in `config.toml`. `python scripts/run_all.py` writes all tables to `outputs/results.xlsx`.
 > Plain-language version: [executive summary](executive-summary.md). Chart specs: [data visualization](data-visualization.md). Repo guide: [README](../README.md).
 
@@ -29,6 +30,10 @@
 | 6 Dec | **Survey weaknesses explained in Block D, with a proposal for a stronger survey** | Most odd results (annual, stated intent) trace back to a low-stakes class survey |
 | 6 Dec | Respondents whose rating barely moves with price (R04, R19) **count as valid** | They may simply not care about price. With the curve method their WTP is just "beyond what we tested" |
 | 6 Dec | Fixed check D4: a subscriber on the bundle **with ads** can now "move to a cheaper plan" (Disney+ only with ads) | Before, that answer could never match |
+| 7 Dec | **Data updated: 26 responses, 25 usable** | New export from the form. The 20 earlier answers are identical in it. The recommended line-up is unchanged (ads \$11.99 · premium \$17.99 · annual −30% · Hulu +\$2); the global fine-grid check still matches the local search (ads \$12.24 · premium \$17.99 · −27.5% · Hulu +\$2.25, \$11,848) |
+| 7 Dec | **One team member's answer (R26) is kept** | It is a valid response and passes every quality rule. Sensitivity check: without it the recommended line-up is the same |
+| 7 Dec | **Missing months or viewing hours → sample median** | One new respondent left the months question blank. The engine already fills a blank with the median of the usable sample, so the person still counts in the market share; now written down here |
+| 7 Dec | **Hardening: frozen test data, invariant tests, no hand-typed numbers in charts** | The regression test runs on a frozen copy of the data (`tests/fixtures/`), so new responses never break it and a failure means the code changed the results. `tests/test_invariants.py` checks what must hold for any data (no timestamps or e-mails, 16 balanced cards, choice rule, revenue rebuilt by hand, case 1 decomposition, shares add to 1, search finds the max, constraints). Chart footnotes read the sample size from the data. `scripts/anonymize_export.py` turns a raw export into the analysis file |
 
 ---
 
@@ -48,7 +53,7 @@
 
 ## 2. Data
 
-- **16 cards** rated **1-100**; **50 = would subscribe**. 20 responses, 19 usable (R17 gave every card the same rating).
+- **16 cards** rated **1-100**; **50 = would subscribe**. 26 responses on 7 Dec, 25 usable (R17 gave every card the same rating). The tables below are from the 6 Dec run (20 responses, 19 usable).
 - **Attributes:**
   - Content: D+ only / D+ & Hulu
   - Ads: with / without
@@ -62,7 +67,7 @@
   - **weekly viewing hours** on the streaming service they watch the most (asked to everyone, including people without Disney+)
   - reaction to **+\$2**
   - student · kids under 13 · Disney+ status and current plan
-- **Questions in the form with no answers in the export** (checked 6 Dec): months actually subscribed last year, weekly hours on Disney+/Hulu, other streaming services paid. The code falls back to the stated months and the most-watched-service hours. Worth checking that the form is saving them.
+- **Questions in the form with no answers in the export** (checked 6 Dec): months actually subscribed last year, weekly hours on Disney+/Hulu, other streaming services paid. The code falls back to the stated months and the most-watched-service hours. Worth checking that the form is saving them. **7 Dec:** the new export no longer has these columns (removed from the form), so the fallback is now permanent.
 - **Who is dropped:** only respondents who rated fewer than 12 cards or gave every card the same rating.
 - **Privacy:** the anonymised file (no timestamps) is in `data/`; the raw export stays out of git.
 

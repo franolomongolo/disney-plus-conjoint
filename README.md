@@ -59,9 +59,12 @@ The full method, with every equation, decision, assumption and known bias, is in
 │   ├── charts.py        charts for the deck (price curve → docs/figures/)
 │   └── report.py        full run → outputs/results.xlsx + outputs/summary.md
 ├── scripts/
+│   ├── anonymize_export.py      raw Google Forms export -> anonymised file in data/
 │   ├── run_all.py               full report in one command
-│   └── execute_notebooks.py     re-run every notebook and save its outputs
-└── tests/               regression test: key results must not change by accident
+│   ├── execute_notebooks.py     re-run every notebook and save its outputs
+│   └── check_global_optimum.py  one-off exhaustive check of the case 4 optimum (~30 s)
+└── tests/               test_regression.py: key results on a frozen copy of the data (tests/fixtures/) must not
+                         change by accident · test_invariants.py: what must hold for any data
 ```
 
 ## How to run it
@@ -75,11 +78,13 @@ python scripts/execute_notebooks.py    # refresh the outputs stored in the noteb
 python -m unittest discover tests      # check that the key results still match
 ```
 
+**New survey responses:** save the raw export in `data/raw/` (git ignores it), run `python scripts/anonymize_export.py data/raw/<file>.csv data/<date>_responses.csv`, point `[data] responses` in `config.toml` to the new file, then run the three commands above. The regression test keeps passing (it uses frozen data); the invariant tests check the new data.
+
 To explore the analysis interactively, open any notebook in Jupyter or VS Code. To change an assumption, edit `config.toml` and re-run.
 
 ## Assumptions and caveats
 
 - **Revenue, not profit.** We have no cost data (cost per subscriber, Hulu's content cost, cannibalised Hulu subscribers), so every case maximises revenue. The price of an ad viewing hour is the only outside number (in `config.toml`); the stress test in notebook 03 shows no recommended price changes between \$0 and \$0.24 per viewing hour.
 - **The annual plan is an upper bound.** The survey showed the 12-month plan as a monthly price, so some people may have rated it as if they could still cancel. Check D2 measures how much this matters.
-- **Small sample.** With about 20 respondents, segments of 1-2 people are illustrations, not segments, and single respondents move results.
+- **Small sample.** With about 25 respondents, segments of 1-2 people are illustrations, not segments, and single respondents move results.
 - **Stated intent.** People overstate whether they'd subscribe; check D5 (bar at 70 instead of 50) shows prices would be lower, so read ours as the top of the range.

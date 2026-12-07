@@ -37,6 +37,8 @@ def load_study(path=DATA_FILE):
     resp, long, n_cards = load(path)
     pw = fit_individuals(resp, long)
     ok = pw[pw["flag"].str.startswith("ok")].reset_index(drop=True)
+    from . import charts
+    charts.SAMPLE_N = len(ok)          # chart footnotes show the real sample size
     return Study(resp, long, n_cards, pw, ok, Engine(ok))
 
 

@@ -6,6 +6,11 @@ from .config import PRICE_LEVELS
 
 INK, MUTED, GRID = "#333333", "#8a8a8a", "#ececec"
 BLUE, ORANGE, GREY = "#257de0", "#f47230", "#cfcfcf"
+SAMPLE_N = None   # usable respondents; set by load_study() so every footnote shows the real sample size
+
+
+def _n():
+    return SAMPLE_N if SAMPLE_N is not None else "?"
 
 
 def price_curve(ok, curve, path=None):
@@ -201,7 +206,7 @@ def demand_curves(demand, path=None):
     lo, hi = demand.iloc[0], demand.iloc[-1]
     return _finish(fig, f"Demand falls fast with price: Disney+ with ads goes from {lo['D+ only · ads']:.0%} at \\$9.99 "
                         f"to {hi['D+ only · ads']:.0%} at \\$21.99",
-                   f"Preliminary, n = {len(fig.axes)*0 + 19}. Each plan on its own (no other plan on the menu), monthly; "
+                   f"Preliminary, n = {_n()}. Each plan on its own (no other plan on the menu), monthly; "
                    "\"would subscribe\" = rating ≥ 50. Steps because each respondent drops out at one price.", path)
 
 
@@ -230,7 +235,7 @@ def market_share_today(status_quo, path=None):
     ax.set_aspect("equal")
     top = PLAN_LABEL[order[0]]
     return _finish(fig, f"Today's line-up: {top} takes the most ({vals[0]:.0%}), just \\$0.50 above Basic",
-                   f"Preliminary, n = 19. Simulated market share at today's Disney+ prices (Sept 2026); "
+                   f"Preliminary, n = {_n()}. Simulated market share at today's Disney+ prices (Sept 2026); "
                    f"revenue \\${rev:,.0f} per 100 respondents a year. 0%: {', '.join(zero) or 'none'}.", path)
 
 
@@ -261,19 +266,25 @@ def annual_revenue_by_discount(c2, path=None):
                     arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
     ax.set_xticks(xs, [f"{100 * d:.1f}".rstrip("0").rstrip(".") + ("\ntoday" if i == t_i else "")
                        for i, d in enumerate(c2["discount"])], fontsize=8)
-    ax.set_xlabel("Annual discount vs \\$21.49 monthly (%)  ·  number above each bar = people on the annual plan (of 19)",
+    ax.set_xlabel(f"Annual discount vs \\$21.49 monthly (%)  ·  number above each bar = people on the annual plan (of {_n()})",
                   color=INK, fontsize=9)
     ax.set_ylabel("Revenue per 100 respondents / year (\\$)", color=INK, fontsize=9)
     ax.set_ylim(0, y.max() * 1.35)
     ax.set_xlim(-0.6, len(c2) - 0.4)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     _style(ax)
-    return _finish(fig, f"In today's line-up the annual discount barely moves revenue: \\${y.min():,.0f}-\\${y.max():,.0f} "
-                        f"at any discount from 0% to {100 * c2['discount'].max():.0f}%",
-                   "Preliminary, n = 19. Today's line-up at today's prices (Basic with ads \\$12.49, Premium \\$21.49, Disney+ & "
+    lo, hi = int(c2["n_annual"].min()), int(c2["n_annual"].max())
+    if (y.max() - y.min()) / y.max() < 0.10:
+        title = (f"In today's line-up the annual discount barely moves revenue: \\${y.min():,.0f}-\\${y.max():,.0f} "
+                 f"at any discount from 0% to {100 * c2['discount'].max():.0f}%")
+    else:
+        title = (f"In today's line-up the annual discount moves revenue from \\${y.min():,.0f} to \\${y.max():,.0f}; "
+                 f"best tested {100 * b.discount:.1f}".rstrip("0").rstrip(".") + "% off")
+    return _finish(fig, title,
+                   f"Preliminary, n = {_n()}. Today's line-up at today's prices (Basic with ads \\$12.49, Premium \\$21.49, Disney+ & "
                    "Hulu +\\$0.50 on both tiers); only the annual price moves: \\$21.49 × (1 − discount). Annual pays 12 months; "
                    "monthly plans the months each person would watch. Price-first viewers are already on the \\$12.99 Disney+ & "
-                   "Hulu with ads, so the discount only moves 2-5 people.", path)
+                   f"Hulu with ads, so the discount only moves {lo}-{hi} people.", path)
 
 
 def hulu_demand_and_revenue(c3, path=None):
@@ -282,9 +293,9 @@ def hulu_demand_and_revenue(c3, path=None):
     x, n, r = c3["upcharge"].to_numpy(), c3["n_willing"].to_numpy(), c3["revenue_per_100_month"].to_numpy()
     a1.step(x, n, where="post", color=S1, lw=2)
     a1.fill_between(x, n, step="post", color=S1, alpha=0.12)
-    a1.set_ylabel("People who'd pay it (of 19)", color=INK, fontsize=9)
+    a1.set_ylabel(f"People who'd pay it (of {_n()})", color=INK, fontsize=9)
     a1.set_title("Aggregate demand: each person's reservation price, sorted", loc="left", fontsize=9.5, color=INK)
-    a1.set_ylim(0, 19)
+    a1.set_ylim(0, n.max() * 1.15)
     a2.plot(x, r, color=S1, lw=2, marker="o", ms=3.5)
     a2.set_ylabel("Hulu revenue per 100 / month (\\$)", color=INK, fontsize=9)
     a2.set_title("Revenue = upcharge × people who pay it", loc="left", fontsize=9.5, color=INK)
@@ -296,15 +307,15 @@ def hulu_demand_and_revenue(c3, path=None):
         ax.axvline(b.upcharge, color=INK, lw=0.9, ls=":")
         _style(ax)
         ax.set_xlabel("Hulu upcharge over the \\$12.49 ad plan (\\$)", color=INK, fontsize=9)
-    a1.text(t.upcharge + 0.15, 17.6, f"today +\\${t.upcharge:.2f}: {int(t.n_willing)} pay", fontsize=8.5, color=INK)
-    a1.text(b.upcharge + 0.15, 12, f"best +\\${b.upcharge:.2f}:\n{int(b.n_willing)} pay", fontsize=8.5, color=INK)
+    a1.text(t.upcharge + 0.15, n.max() * 1.05, f"today +\\${t.upcharge:.2f}: {int(t.n_willing)} pay", fontsize=8.5, color=INK)
+    a1.text(b.upcharge + 0.15, n.max() * 0.65, f"best +\\${b.upcharge:.2f}:\n{int(b.n_willing)} pay", fontsize=8.5, color=INK)
     a2.text(t.upcharge + 0.15, r.max() * 1.18, f"today: \\${t.revenue_per_100_month:,.0f}", fontsize=8.5, color=INK)
     a2.annotate(f"max: \\${b.revenue_per_100_month:,.0f}\n(bundle \\${b.bundle_price:.2f})", xy=(b.upcharge, b.revenue_per_100_month),
                 xytext=(b.upcharge - 4.2, b.revenue_per_100_month * 1.12), fontsize=8.5, color=INK,
                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
     return _finish(fig, f"Today's +\\$0.50 for Hulu earns little: +\\${b.upcharge:.0f} would bring "
                         f"{b.revenue_per_100_month / t.revenue_per_100_month:.0f}× more, paid by the {int(b.n_willing)} Hulu lovers",
-                   "Preliminary, n = 19. Reservation price = the most a person would pay for Hulu on top of Disney+ with ads "
+                   f"Preliminary, n = {_n()}. Reservation price = the most a person would pay for Hulu on top of Disney+ with ads "
                    "at \\$12.49, read off their own price curve; the bundle stays ≤ \\$21.99 (top tested price). Revenue only, "
                    "Hulu add-on alone (case 4 weighs the rest of the menu).", path)
 
@@ -375,7 +386,7 @@ def ad_tier_waterfall(menus, gain, path=None):
     _style(ax)
     return _finish(fig, f"The ad plans add +\\${gain.delta:,.0f} per 100 a year: {int(gain.n_acquired)} new subscribers "
                         f"more than make up for the {int(gain.n_cannibalized)} who move down",
-                   "Preliminary, n = 19. New subscribers = no plan without the ad plans, an ad plan with them. Pay less = what "
+                   f"Preliminary, n = {_n()}. New subscribers = no plan without the ad plans, an ad plan with them. Pay less = what "
                    "the people who move to an ad plan pay there minus what they paid on their plan without ads. Ads shown = "
                    "ad revenue (\\$0.24 per viewing hour) from those who move, while they watch.", path)
 
@@ -440,10 +451,11 @@ def revenue_heatmaps(jg, jb, near_table, path=None, tol=0.05):
     cb.ax.tick_params(labelsize=7.5, colors=INK)
     cb.outline.set_visible(False)
     r = near_table.set_index("lever")
-    fig.suptitle(f"Revenue peaks on a ridge: ads at \\${jb.p_ads:.2f} and Hulu +\\${jb.bundle_upcharge:.0f} matter most; "
-                 "premium and the annual discount can move with little loss", x=0.01, ha="left", fontsize=11, color=INK)
+    fig.suptitle(f"Revenue around the best line-up (ads \\${jb.p_ads:.2f}, premium \\${jb.p_premium:.2f}, "
+                 f"annual {jb.annual_discount:.0%} off, Hulu +\\${jb.bundle_upcharge:.0f}): darker = more revenue",
+                 x=0.01, ha="left", fontsize=11, color=INK)
     fig.text(0.01, -0.02,
-             f"Preliminary, n = 19. Each cell = one line-up from the case 4 grid (\\$1 steps, 5% discount steps), Hulu on "
+             f"Preliminary, n = {_n()}. Each cell = one line-up from the case 4 grid (\\$1 steps, 5% discount steps), Hulu on "
              f"{'both tiers' if jb.hulu_on_ads else 'premium only'}; value = revenue per 100 respondents a year in \\$k. "
              f"Star = best line-up (\\${jb.revenue:,.0f}); outlined = within 5%. Grey = not allowed (premium must cost "
              f"more than ads; plans stay within \\$9.99-\\$21.99). On a finer grid (\\$0.25, 2.5%) the line-ups within 5% "
@@ -481,8 +493,9 @@ def revenue_surface_3d(jg, jb, path=None):
     ax.set_zlabel("Revenue per 100 / year (\\$k)", fontsize=8.5, color=INK)
     ax.tick_params(labelsize=7, colors=INK)
     ax.view_init(elev=30, azim=-60)
-    return _finish(fig, "Appendix: revenue peaks at ads ≈ \\$12 and falls fast as the ad price rises; premium moves it less",
-                   f"Preliminary, n = 19. Same line-ups as heatmap (a): annual {jb.annual_discount:.0%} off, Hulu "
+    return _finish(fig, f"Appendix: revenue over the ad and premium prices; the peak is at ads \\${jb.p_ads:.2f}, "
+                        f"premium \\${jb.p_premium:.2f}",
+                   f"Preliminary, n = {_n()}. Same line-ups as heatmap (a): annual {jb.annual_discount:.0%} off, Hulu "
                    f"+\\${jb.bundle_upcharge:.0f} on {'both tiers' if jb.hulu_on_ads else 'premium'}. Star = best line-up. "
-                   "The surface joins the \\$1 grid points; with 19 people real revenue moves in steps between them "
+                   f"The surface joins the \\$1 grid points; with {_n()} people real revenue moves in steps between them "
                    "(exact values in the heatmap). Vertical axis does not start at 0.", path)

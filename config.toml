@@ -2,7 +2,7 @@
 # Anything marked ASSUMPTION is NOT from the survey: replace it with desk research before the final report.
 
 [data]
-responses = "data/2026-12-03_responses.csv"   # survey export, anonymized (no timestamps)
+responses = "data/2026-12-07_responses.csv"   # survey export, anonymized (no timestamps)
 
 [survey]
 threshold = 50                                # rating >= 50 means "would subscribe"

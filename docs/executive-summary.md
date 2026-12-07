@@ -22,7 +22,7 @@
 - **Four attributes:** content (Disney+ alone or with Hulu) · ads (with or without) · commitment (monthly or 12-month) · price (\$9.99 / \$13.99 / \$17.99 / \$21.99).
 - **Orthogonal design:** 16 of the 32 possible plans, so the model can score all 32.
 - **Profile questions:** months a year they'd pay, weekly viewing hours, reaction to a +\$2 rise, student, kids, current plan.
-- **Sample:** 19 usable responses so far, mostly Ross students. We report shares and revenue per 100 respondents.
+- **Sample:** 25 usable responses so far (7 Dec), mostly Ross students. We report shares and revenue per 100 respondents.
 
 ## 3. The model
 

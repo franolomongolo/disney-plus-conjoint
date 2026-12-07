@@ -18,7 +18,7 @@
    - Segments get their own fixed colours too.
 4. **Thin marks, light grid, labels on the data.** Write the key number on the chart itself; never put a number on every point.
 5. **Text stays in black or grey**, never in a series colour.
-6. **Footnote on every chart:** "Preliminary, n = 19 · revenue per 100 respondents per year" (or whatever applies).
+6. **Footnote on every chart:** "Preliminary, n = <usable responses> · revenue per 100 respondents per year" (the code fills in n from the data) (or whatever applies).
 7. **Never show prices outside \$9.99-\$21.99**: we don't extrapolate.
 
 ## Priority
