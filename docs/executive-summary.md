@@ -11,8 +11,8 @@
 | **A** | What do customers value? | What each feature is worth in \$ and what drives the choice |
 | **B** | Who are our customers? | Customer groups, their size and what each one wants |
 | **C1** | Should Disney+ offer a cheaper plan with ads? | Whether the ad tier wins more new subscribers than it takes from premium |
-| **C2** | How do people react to an annual plan? | Who takes it and where the extra revenue comes from |
-| **C3** | How much is Hulu worth to people? | How many would pay each Hulu upcharge |
+| **C2** | How do people react to an annual plan? | Who takes it and where the extra revenue comes from, at each premium price |
+| **C3** | How much is Hulu worth to people? | How many would pay each Hulu upcharge, at each Disney+ price |
 | **C4** | What is the best full line-up? | **The recommended plans and prices**, including whether Hulu goes only with premium or with ads too |
 | **D** | Can we trust it? | Checks on the data, the model and the results, and how to run a stronger survey |
 
@@ -96,11 +96,11 @@ Each case is the same model with a different menu.
 | Case | Menu | What we search | Role |
 |---|---|---|---|
 | **1. Ad tier** | Premium alone vs ads + premium | Ad plan price, premium price | Should the ad tier exist? New subscribers won vs premium subscribers lost |
-| **2. Annual** | Premium monthly vs premium annual (no ad plan, to isolate the choice) | Annual discount | Explains behaviour: who locks in and where the gain comes from |
-| **3. Hulu** | Disney+ alone vs Disney+ & Hulu | Hulu upcharge | Explains behaviour: how many would pay each upcharge (reservation price) |
+| **2. Annual** (supporting) | Premium monthly vs premium annual (no ad plan, to isolate the choice) | Annual discount, **at every premium price** | Explains behaviour: who locks in, and how that changes with the price level |
+| **3. Hulu** (supporting) | Disney+ alone vs Disney+ & Hulu | Hulu upcharge, **at every Disney+ price** | Explains behaviour: how many would pay each upcharge (reservation price), and how that changes with the price level |
 | **4. Full line-up** | Every plan at once; Hulu only with premium, or with ads too | All four prices + where Hulu goes | **The recommendation** |
 
-**Only case 4 sets final prices.** Cases 2 and 3 isolate one decision each to explain behaviour; their best prices ignore the other plans. Case 4 also compares setting all prices together against plugging in the prices from cases 1-3, and shows which customer group picks which plan.
+**Only case 4 sets final prices.** Cases 2 and 3 are supporting cases: each isolates one decision and repeats it at every price level, to show how behaviour changes with price. Their best prices ignore the other plans. Case 4 also compares setting all prices together against plugging in the prices from cases 1-3, and shows which customer group picks which plan.
 
 ### D. Can we trust it?
 
