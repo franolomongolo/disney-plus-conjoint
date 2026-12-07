@@ -267,8 +267,8 @@ def annual_revenue_by_discount(c2, path=None):
     ax.set_xlim(-0.6, len(c2) - 0.4)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     _style(ax)
-    return _finish(fig, f"Every discount step that wins someone new pays: today's {t.discount:.1%} earns "
-                        f"\\${t.revenue_per_100:,.0f}, {b.discount:.0%} would earn \\${b.revenue_per_100:,.0f}",
+    return _finish(fig, f"Today's {t.discount:.1%} is too shallow: deeper discounts win more annual subscribers, "
+                        "with most of the gain by 25-30%",
                    "Preliminary, n = 19. Menu: premium monthly \\$21.49 + premium annual at \\$21.49 × (1 − discount), no ad plan. "
                    "Annual pays 12 months; monthly pays the months each person would watch. Revenue rises when a step brings "
                    "someone new to the annual plan and dips when it only cuts the price for those already on it. Deeper "
@@ -450,34 +450,32 @@ def revenue_heatmaps(jg, jb, near_table, path=None, tol=0.05):
     return fig
 
 
-def revenue_bars_3d(jg, jb, path=None):
-    """C4g (appendix). Same slice as C4f (a) as 3D bars: one bar per line-up, height = revenue. Bars, not a smooth
-    surface, because with n respondents revenue moves in steps."""
-    from matplotlib.colors import Normalize
+def revenue_surface_3d(jg, jb, path=None):
+    """C4g (appendix). Same slice as C4f (a) as a 3D surface over ad price x premium price. The surface joins the grid
+    points with triangles; real revenue moves in steps between them (the heatmap shows the exact values)."""
     t = _slice(jg, jb, "p_premium", "p_ads", ["annual_discount", "bundle_upcharge"])
-    fig = plt.figure(figsize=(8, 5.6))
-    ax = fig.add_subplot(projection="3d")
-    norm = Normalize(vmin=np.nanmin(t.to_numpy()), vmax=jb.revenue)
-    cmap = plt.get_cmap("Blues")
     xs, ys, zs = [], [], []
     for (i, j), v in np.ndenumerate(t.to_numpy()):
         if not np.isnan(v):
-            xs.append(j), ys.append(i), zs.append(v)
+            xs.append(t.columns[j]), ys.append(t.index[i]), zs.append(v / 1000)
     xs, ys, zs = map(np.array, (xs, ys, zs))
-    cols = [("#f2a600" if np.isclose(z, jb.revenue) else cmap(0.25 + 0.75 * norm(z))) for z in zs]
-    floor = np.floor(zs.min() / 1000) - 1                                  # $k; bars start here so the steps show
-    ax.bar3d(xs - 0.4, ys - 0.4, np.full_like(zs, floor), 0.8, 0.8, zs / 1000 - floor, color=cols, edgecolor="white",
-             linewidth=0.3, shade=True)
-    ax.set_zlim(floor, np.ceil(zs.max() / 1000))
-    ax.set_xticks(range(len(t.columns)), [f"\\${c:.2f}" for c in t.columns], fontsize=7)
-    ax.set_yticks(range(len(t.index)), [f"\\${r:.2f}" for r in t.index], fontsize=7)
-    ax.set_xlabel("Basic with ads price", fontsize=8.5, color=INK, labelpad=8)
-    ax.set_ylabel("Premium price", fontsize=8.5, color=INK, labelpad=8)
+    fig = plt.figure(figsize=(8, 5.8))
+    ax = fig.add_subplot(projection="3d")
+    ax.plot_trisurf(xs, ys, zs, cmap="Blues", vmin=zs.min() - 0.3 * (zs.max() - zs.min()), vmax=zs.max(),
+                    edgecolor="white", linewidth=0.25, antialiased=True, alpha=0.95)
+    ax.scatter([jb.p_ads], [jb.p_premium], [jb.revenue / 1000 + 0.05], marker="*", s=160, color="#f2a600",
+               edgecolor=INK, linewidths=0.6, depthshade=False, zorder=10)
+    ax.text(jb.p_ads, jb.p_premium, jb.revenue / 1000 + 0.45,
+            f"best: \\${jb.p_ads:.2f} / \\${jb.p_premium:.2f}\n\\${jb.revenue:,.0f}", fontsize=8, color=INK, ha="center")
+    ax.set_xticks(t.columns[::2], [f"\\${c:.2f}" for c in t.columns[::2]], fontsize=7)
+    ax.set_yticks(t.index, [f"\\${r:.2f}" for r in t.index], fontsize=7)
+    ax.set_xlabel("Basic with ads price", fontsize=8.5, color=INK, labelpad=6)
+    ax.set_ylabel("Premium price", fontsize=8.5, color=INK, labelpad=6)
     ax.set_zlabel("Revenue per 100 / year (\\$k)", fontsize=8.5, color=INK)
     ax.tick_params(labelsize=7, colors=INK)
-    ax.view_init(elev=32, azim=-55)
-    return _finish(fig, "Appendix: the revenue landscape is a bumpy plateau, not a smooth hill",
+    ax.view_init(elev=30, azim=-60)
+    return _finish(fig, "Appendix: revenue peaks at ads ≈ \\$12 and falls fast as the ad price rises; premium moves it less",
                    f"Preliminary, n = 19. Same line-ups as heatmap (a): annual {jb.annual_discount:.0%} off, Hulu "
-                   f"+\\${jb.bundle_upcharge:.0f} on {'both tiers' if jb.hulu_on_ads else 'premium'}. Yellow = best line-up. "
-                   "Bars, not a surface: with 19 people revenue jumps each time one of them changes plan. Vertical axis does not "
-                   "start at 0.", path)
+                   f"+\\${jb.bundle_upcharge:.0f} on {'both tiers' if jb.hulu_on_ads else 'premium'}. Star = best line-up. "
+                   "The surface joins the \\$1 grid points; with 19 people real revenue moves in steps between them "
+                   "(exact values in the heatmap). Vertical axis does not start at 0.", path)
