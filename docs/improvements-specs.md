@@ -14,9 +14,10 @@ Started 2026-12-08. Data: 26 responses, 25 usable (final export).
 | S4 | Fix stale text in notebooks and summary | Agreed, to build |
 | S5 | Case 5 (new annual plans) into the repo | Proposed |
 | S6 | Case 4: "who moves" decomposition | Proposed |
-| D1 | Hulu: raise the upcharge | Decided |
+| S7 | Case 3: add full-menu revenue next to add-on revenue | Agreed, to build |
+| D1 | Hulu: raise the ad-tier upcharge to about +$2 (not +$7) | Decided |
 | O1 | Case 2 (annual): how to present it | Open |
-| O2 | Case 4: storyline | Open |
+| O2 | Case 4: robust local maximum instead of global top | Open |
 
 ---
 
@@ -126,9 +127,33 @@ A table or chart of today's line-up → recommended line-up, by move, so the +$1
 
 ## D1. Decided
 
-- **Hulu:** raise the upcharge from +$0.50 to about +$2 on both tiers (range $1.25-$4.00).
+- **Hulu:** raise the upcharge from +$0.50 to about +$2 on the ad tier.
+
+Why +$2 and not the +$7 of case 3 (checked 2026-12-08):
+
+- Case 3's +$7 maximises **only the add-on money** (upcharge × people still willing: 5 × $7). It ignores what the other 11 do when they drop Hulu: some stay on ads only, some leave Disney+.
+- On the **full menu at today's other prices**, the ad-tier upcharge peaks at +$1.50 ($9,555 per 100, +$231 vs today). At +$2.50 revenue falls to $8,430 because people leave. Case 4 also lands on +$2.
+- The premium tier cannot go up: premium is $21.49 and $21.99 is the top price we tested, so +$0.50 is all that fits.
+- **To build (S7):** case 3 also reports full-menu revenue next to the add-on revenue. The cascade stays as the reservation-price exhibit; the recommendation comes from full-menu revenue.
 
 ## Open for discussion
 
-- **O1. Case 2 (annual):** how to present it, given that at today's other prices the discount barely moves revenue and the 30% only appears in the full line-up.
-- **O2. Case 4 storyline:** how to tell "cases 1-3 one lever at a time → case 4 all levers together → case 5 new plan", and how to present the near-tied alternative (ads $9.99, premium $21.99, no annual discount, Hulu +$0: $11,271).
+- **O1. Case 2 (annual):** confirmed it runs at today's prices: only the annual discount moves, everything else stays as today. Still open: how to present it, given that the discount alone barely moves revenue (best 0% off, +$1,032 vs no annual plan) and the 30% only appears once premium drops in case 4.
+- **O2. Case 4: from "global maximum" to a robust local maximum.** Today case 4 searches 5,464 line-ups ($1 steps, 5-point discount steps, both Hulu placements) and reports the top one. The team wants a maximum we can defend: robust, explainable from today, with its risks assessed. First scan (2026-12-08, scratch, not in the repo):
+
+| Candidate | Ads / Premium / annual off / Hulu | Revenue per 100 | vs today | Bootstrap: beats today / P10 | Threshold 70 vs today | Ads at $0.12/h vs today | Worst neighbour (one step on one lever) | Note |
+|---|---|---|---|---|---|---|---|---|
+| Today | 12.49 / 21.49 / 16.6% / +0.50 | 9,324 | — | — | — | — | 9,210 | |
+| A. Climb from today | 11.99 / 21.49 / ~0% / +0.50 | 10,392 | +1,068 | — | +1,236 | — | 9,829 | Change one lever at a time, each step pays; stops here (local maximum) |
+| B. Global top (current case 4) | 11.99 / 17.99 / 30% / +2 | 11,319 | +1,995 | 95% / +480 | +2,763 | +2,095 | 9,460 | Best on bootstrap and worst scenario, but a sharp peak: ads $1 cheaper → 9,460 |
+| C. Flattest | 9.99 / 21.99 / 0% / +0 | 11,271 | +1,948 | 96% / +466 | +1,894 | +1,478 | 11,076 | Flat top, but at the corner of the tested range (lowest and highest price, no discount, Hulu free) and leans on ad revenue |
+| D. Small move | 11.99 / 19.99 / 40% / +2 | 11,294 | +1,971 | 96% / +472 | +2,340 | +2,089 | 9,495 | Premium only $1.50 below today; also a sharp peak |
+
+  Readings:
+  - With 25 respondents, one person is worth about $400-600 per 100. Every peak is 2-4 people crossing a line, so robustness has to be shown, not assumed.
+  - The flat zone sits at the edge of the tested prices (ads at $9.99): no flat **interior** maximum exists in this data.
+
+  Proposed method (to agree):
+  - Score each candidate on: (1) gain vs today; (2) bootstrap, i.e. it beats today in at least 90% of resamples with P10 above 0; (3) it still wins at threshold 70 and with ad revenue of $0.12 and $0.45 per hour; (4) worst neighbour at least today's revenue; (5) inside the tested range, no corner; (6) reachable from today one lever at a time, so each move maps to a case (1-3) and can be told.
+  - Recommend the best line-up that passes all six, and show the global top as the upside.
+  - Keep the near-tie and the who-moves table (S6) as the risk discussion.
