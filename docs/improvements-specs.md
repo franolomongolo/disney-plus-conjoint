@@ -17,7 +17,7 @@ Started 2026-12-08. Data: 26 responses, 25 usable (final export).
 | S7 | Case 3: add full-menu revenue next to add-on revenue | Agreed, to build |
 | D1 | Hulu: raise the ad-tier upcharge to about +$2 (not +$7) | Decided |
 | O1 | Case 2 (annual): how to present it | Open |
-| O2 | Case 4: robust local maximum instead of global top | Open |
+| O2 | Case 4: recommend a stable zone (bootstrap) instead of the single top | Open, leaning Z1 |
 
 ---
 
@@ -139,21 +139,32 @@ Why +$2 and not the +$7 of case 3 (checked 2026-12-08):
 ## Open for discussion
 
 - **O1. Case 2 (annual):** confirmed it runs at today's prices: only the annual discount moves, everything else stays as today. Still open: how to present it, given that the discount alone barely moves revenue (best 0% off, +$1,032 vs no annual plan) and the 30% only appears once premium drops in case 4.
-- **O2. Case 4: from "global maximum" to a robust local maximum.** Today case 4 searches 5,464 line-ups ($1 steps, 5-point discount steps, both Hulu placements) and reports the top one. The team wants a maximum we can defend: robust, explainable from today, with its risks assessed. First scan (2026-12-08, scratch, not in the repo):
+- **O2. Case 4: recommend a stable zone, not a single peak.** Today case 4 searches 5,464 line-ups and reports the top one. With 25 respondents, one person is worth about $400-600 per 100, so a single top line-up can be 2-4 people crossing a line. Proposed approach, first run 2026-12-08 (scratch, not in the repo):
+  - **Grid:** every line-up at $0.50 price steps, 5-point annual-discount steps, Hulu on both tiers (19,374 line-ups).
+  - **Bootstrap:** 1,000 resamples of the 25 people. In each resample, flag the line-ups within 5% of that resample's best.
+  - **Stable zone:** line-ups flagged in at least 25% of resamples. Then check the zone at threshold 70 and with ad revenue of $0.12 and $0.45 per hour.
+  - **Result:** 16 line-ups pass, in two zones.
 
-| Candidate | Ads / Premium / annual off / Hulu | Revenue per 100 | vs today | Bootstrap: beats today / P10 | Threshold 70 vs today | Ads at $0.12/h vs today | Worst neighbour (one step on one lever) | Note |
-|---|---|---|---|---|---|---|---|---|
-| Today | 12.49 / 21.49 / 16.6% / +0.50 | 9,324 | — | — | — | — | 9,210 | |
-| A. Climb from today | 11.99 / 21.49 / ~0% / +0.50 | 10,392 | +1,068 | — | +1,236 | — | 9,829 | Change one lever at a time, each step pays; stops here (local maximum) |
-| B. Global top (current case 4) | 11.99 / 17.99 / 30% / +2 | 11,319 | +1,995 | 95% / +480 | +2,763 | +2,095 | 9,460 | Best on bootstrap and worst scenario, but a sharp peak: ads $1 cheaper → 9,460 |
-| C. Flattest | 9.99 / 21.99 / 0% / +0 | 11,271 | +1,948 | 96% / +466 | +1,894 | +1,478 | 11,076 | Flat top, but at the corner of the tested range (lowest and highest price, no discount, Hulu free) and leans on ad revenue |
-| D. Small move | 11.99 / 19.99 / 40% / +2 | 11,294 | +1,971 | 96% / +472 | +2,340 | +2,089 | 9,495 | Premium only $1.50 below today; also a sharp peak |
+| | Z1 "annual lock-in" (proposed recommendation) | Z2 "cheap ads, little discount" |
+|---|---|---|
+| Line-ups in the zone | 10 | 6 |
+| Ads | $11.49-12.99 | $9.99 (lowest price tested) |
+| Premium | $16.49-19.49 | $14.49-21.99 |
+| Annual discount | 25-35% | 0-35% |
+| Hulu upcharge | +$1.50-3.00 | +$0-4.50 |
+| Revenue per 100 (today $9,324) | $11,285-11,668 (mean $11,494) | $11,166-11,556 (mean $11,352) |
+| Beats today in the bootstrap | 97% | 95% |
+| Gain vs today at threshold 70 (mean / worst) | +$2,355 / +$1,382 | +$2,317 / +$1,788 |
+| Gain vs today, ads at $0.12/h | +$2,291 | +$1,817 |
+| Gain vs today, ads at $0.45/h | +$1,960 | +$2,400 |
 
   Readings:
-  - With 25 respondents, one person is worth about $400-600 per 100. Every peak is 2-4 people crossing a line, so robustness has to be shown, not assumed.
-  - The flat zone sits at the edge of the tested prices (ads at $9.99): no flat **interior** maximum exists in this data.
+  - No single line-up wins often: the most frequent bootstrap winner wins only 12% of resamples. So we recommend a **zone with ranges**, not exact prices.
+  - Z1 is the case 4 line-up ($11.99 / $17.99 / 30% / +$2) seen as the centre of a stable zone rather than a lucky peak. It is inside the tested range and holds when ad revenue is low.
+  - Z2 sits at the edge of the tested prices (ads at $9.99, the lowest we tested) and depends more on ad revenue. Present it as the alternative and risk discussion, with the near-tie line-up.
+  - Note: the bootstrap mean of a line-up equals its plain revenue, so the bootstrap adds the spread and the "how often near the best", not a different average.
 
-  Proposed method (to agree):
-  - Score each candidate on: (1) gain vs today; (2) bootstrap, i.e. it beats today in at least 90% of resamples with P10 above 0; (3) it still wins at threshold 70 and with ad revenue of $0.12 and $0.45 per hour; (4) worst neighbour at least today's revenue; (5) inside the tested range, no corner; (6) reachable from today one lever at a time, so each move maps to a case (1-3) and can be told.
-  - Recommend the best line-up that passes all six, and show the global top as the upside.
-  - Keep the near-tie and the who-moves table (S6) as the risk discussion.
+  To build (S8, once agreed):
+  - Bootstrap zone search in `cases.py`, with tests.
+  - Zone table and a chart: revenue vs bootstrap frequency, coloured by zone.
+  - Case 4 text rewritten as "recommended zone + centre line-up + risks".
