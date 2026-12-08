@@ -4,10 +4,35 @@ A living list of what to change before the final report. Each item says what to 
 
 Started 2026-12-08. Data: 26 responses, 25 usable (final export).
 
+## Analysis structure (agreed 2026-12-08)
+
+1. **Q1-Q3 diagnose**, one lever at a time at today's prices: ad plans (03), annual discount (04), Hulu (05, on the whole menu).
+2. **Q4 compares three scenarios** with today's line-up on one scorecard (notebook 08):
+   - A. Fine-tune: today's structure with the best single moves of cases 2 and 3.
+   - B. Annual lock-in: the most robust line-up of stable zone Z1.
+   - C. Cheap ads: the most robust line-up of stable zone Z2.
+3. **Each scenario gets the same read:** data (revenue, plan shares, who moves), robustness (bootstrap, bar 70, ad revenue $0.12 / $0.45, worst neighbour, edge of tested prices), a qualitative read and risks.
+4. **Final recommendation** from that comparison (draft in notebook 08 §6: zone Z1, phased; C as the alternative, A as the floor).
+
+Data visualization follows that thinking: importance as the headline, flows (who moves) for case 1 and for each scenario, the waterfall split by money type, Hulu on the whole menu, the zone map and the scenario scorecard.
+
 ## Status
 
 | # | Item | Status |
 |---|---|---|
+| S1 | Conjoint core exhibits, starting with importance | Built 2026-12-08 (S1.1-S1.9; S1.10 questionnaire still to add, no file in the repo) |
+| S2 | Case 1: flow (Sankey) chart of who moves | Built: `figures/ad-tier-flow.png` (count matrix kept as appendix) |
+| S3 | Case 1: waterfall split into subscription and ads | Built: `figures/ad-tier-waterfall.png` |
+| S4 | Fix stale text in notebooks and summary | Done (banners, D4 count, summary title, chart footnotes) |
+| S5 | Case 5 (new annual plans) into the repo | Proposed, not built (numbers in the narrated Word doc, appendix) |
+| S6 | Case 4: "who moves" decomposition | Built for every scenario: `q4_moves` sheet, `figures/scenario-flow-b.png`, `-c.png` |
+| S7 | Case 3: add full-menu revenue next to add-on revenue | Built: `case3_full_menu` sheet, `figures/hulu-full-menu.png` |
+| S8 | Bootstrap zone search, three scenarios, scorecard | Built: `src/conjoint/scenarios.py`, notebook 08, `q4_*` sheets, tests |
+| D1 | Hulu: raise the ad-tier upcharge to about +$2 (not +$7) | Decided |
+| O1 | Case 2 (annual): how to present it | Resolved: case 2 is a diagnostic (the discount alone barely moves revenue); the annual discount only pays together with a cheaper premium (scenario B) |
+| O2 | Case 4: recommend a stable zone instead of the single top | Resolved: zones + three scenarios (notebook 08); final pick open for team feedback |
+
+---|---|---|
 | S1 | Conjoint core exhibits, starting with importance | Agreed, to build |
 | S2 | Case 1: flow (Sankey) chart of who moves | Agreed, to build |
 | S3 | Case 1: waterfall split into subscription and ads | Agreed, to build |

@@ -1,6 +1,8 @@
 # Executive summary: how should Disney+ price its plans?
 
 > MKT 608 · Group 9 · Working draft (6 Dec 2026). Full method, every calculation and the results: [discovery doc](discovery-doc.md).
+>
+> **Update 8 Dec 2026:** the data is final (25 respondents used) and the recommendation now comes from three scenarios tested against today's line-up ([notebook 08](../notebooks/08_scenarios.ipynb), numbers in `outputs/summary.md`). Numbers below are the 6 Dec snapshot until this summary is rewritten.
 
 ## 1. Objectives
 

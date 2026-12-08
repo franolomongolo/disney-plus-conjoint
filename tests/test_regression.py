@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from conjoint import block_a, block_b, block_c, load_study  # noqa: E402
+from conjoint import block_a, block_b, block_c, block_s, load_study  # noqa: E402
 from conjoint.checks import check_holdout, check_price_sanity  # noqa: E402
 
 EXPECTED = Path(__file__).with_name("expected_key_results.json")
@@ -35,6 +35,8 @@ def key_results():
     basic = A["basic_partworths"].set_index("measure")
     d1, _ = check_price_sanity(st.ok)
     d3, _, _ = check_holdout(st.ok, st.long)
+    S = block_s(st)
+    card = S["scorecard"].set_index("scenario")
     m, g, jb = C["c1_menus"], C["c1_gain"], C["jb"]
     return {
         "n_used": len(st.ok),
@@ -55,6 +57,12 @@ def key_results():
         "n_segments": int(B["profile"]["segment"].nunique()),
         "d1_share_monotone": d1.share_monotone[0],
         "d3_mae_model": d3.mae_model[0],
+        "case1_acquisition_subscription": g.acquisition_subscription, "case1_acquisition_ads": g.acquisition_ads,
+        "case3_full_best_upcharge": C["c3_full_best"].upcharge_on_ads, "case3_full_best_revenue": C["c3_full_best"].revenue_per_100,
+        "importance_price_n_top": A["importance"].n_top_attribute.iloc[0],
+        "q4_n_zone_lineups": int((S["grid"].zone != "").sum()),
+        **{f"q4_revenue_{k[0]}": card.loc[k, "revenue_per_100"] for k in card.index if k != "Today"},
+        **{f"q4_share_beats_today_{k[0]}": card.loc[k, "share_beats_today"] for k in card.index if k != "Today"},
     }
 
 

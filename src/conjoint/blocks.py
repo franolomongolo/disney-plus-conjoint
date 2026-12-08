@@ -6,13 +6,14 @@ so every number is computed in exactly one place.
     B  = block_b(st)         # who are they? segments (adds a `segment` column)
     C  = block_c(st)         # business cases 1-4 (+ which segment drives each, if B ran first)
     D  = block_d(st, C)      # checks D1-D5
+    S  = block_s(st)         # Q4: stable zones (bootstrap) and the three scenarios vs today
 """
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 
-from .cases import (AD_PLANS, P_ADS_NOW, P_PREM_NOW, case1, case2, case3, evaluate_lineup, hulu_placement, hulu_reservation_prices, hulu_willing,
+from .cases import (AD_PLANS, P_ADS_NOW, P_PREM_NOW, case1, case2, case3, case3_full_menu, evaluate_lineup, hulu_placement, hulu_reservation_prices, hulu_willing,
                     joint, lineup, near_optimal, refine_joint, today_lineup)
 from .checks import check_annual_consistency, check_current_subscribers, check_holdout, check_price_sanity
 from .config import (AD_REV_PER_HOUR, CURRENT_ANNUAL_DISCOUNT, CURRENT_PRICE, DATA_FILE, PMAX, PMIN, PRICE_LEVELS, STEP_CASE, TERMS, THRESHOLD,
@@ -20,6 +21,7 @@ from .config import (AD_REV_PER_HOUR, CURRENT_ANNUAL_DISCOUNT, CURRENT_PRICE, DA
 from .engine import Engine, price_grid
 from .load import load
 from .model import fit_individuals
+from . import scenarios as sc
 from .segments import segments
 
 
@@ -66,6 +68,79 @@ def price_curve(ok):
     return curve
 
 
+ATTRIBUTES = [("Price", "imp_Price"), ("Ads", "imp_Ads"), ("Hulu", "imp_Hulu"), ("Commitment", "imp_Commitment")]
+
+
+def design_table():
+    """The conjoint design: attributes, levels and the base case every part-worth is measured against."""
+    return pd.DataFrame([
+        ("Content", "Disney+ only · Disney+ & Hulu", "Disney+ only"),
+        ("Ads", "With ads · No ads", "With ads"),
+        ("Commitment", "Monthly · Annual (shown as a monthly price)", "Monthly"),
+        ("Monthly price", " · ".join(f"${p:.2f}" for p in PRICE_LEVELS), f"${PRICE_LEVELS[-1]:.2f}"),
+    ], columns=["attribute", "levels", "base case"])
+
+
+def sample_table(st):
+    """Who answered and who is used."""
+    ok, pw = st.ok, st.pw
+    excl = pw.loc[~pw["flag"].str.startswith("ok"), ["rid", "flag"]]
+    rows = [("Responses", len(pw)), ("Used in the analysis", len(ok)),
+            ("Excluded", "; ".join(f"{r.rid} ({r.flag})" for r in excl.itertuples()) or "none"),
+            ("Cards rated per person", st.n_cards),
+            ("Parameters per person (no overfitting)", f"7 from {st.n_cards} ratings ({st.n_cards - 7} left over)"),
+            ("Median fit of each person's regression (R²)", f"{ok['r2'].median():.2f}"),
+            ("Students", f"{(ok['student'] == 'Yes').sum()} of {len(ok)}"),
+            ("Disney+ today", " · ".join(f"{k}: {v}" for k, v in ok["status"].value_counts().items())),
+            ("Age", " · ".join(f"{k}: {v}" for k, v in ok["age"].value_counts().sort_index().items())),
+            ("Months a year they'd keep a service like Disney+ (median)", f"{ok['months'].median():.0f}"),
+            ("Streaming hours a week (median)", f"{ok['hours'].median():.1f}")]
+    return pd.DataFrame(rows, columns=["item", "value"]).astype({"value": str})
+
+
+def importance_table(ok):
+    """Importance of each attribute: mean, median, and for how many people it is the top attribute."""
+    imp = ok[[c for _, c in ATTRIBUTES]]
+    top = imp.idxmax(axis=1).value_counts()
+    t = pd.DataFrame([dict(attribute=a, mean=imp[c].mean(), median=imp[c].median(),
+                           q25=imp[c].quantile(0.25), q75=imp[c].quantile(0.75), n_top_attribute=int(top.get(c, 0)))
+                      for a, c in ATTRIBUTES])
+    return t.sort_values("mean", ascending=False).reset_index(drop=True)
+
+
+def partworth_ci(ok, n_boot=2000, seed=3):
+    """95% bootstrap intervals (resampling respondents): mean part-worths and importances, median WTP.
+    A claim only stands if its interval does not cross the line that would reverse it (0 for part-worths and WTP)."""
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(ok), size=(n_boot, len(ok)))
+    items = ([(c, "mean", c) for c in ("noads", "hulu", "annual", "p9.99", "p13.99", "p17.99")]
+             + [(c, "mean", c) for _, c in ATTRIBUTES] + [(c, "median", c) for c in ("wtp_noads", "wtp_hulu", "wtp_annual")])
+    rows = []
+    for name, stat, col in items:
+        v = ok[col].to_numpy()
+        f = np.mean if stat == "mean" else np.median
+        b = f(v[idx], axis=1)
+        lo, hi = np.percentile(b, [2.5, 97.5])
+        rows.append(dict(measure=name, statistic=stat, estimate=f(v), ci_low=lo, ci_high=hi,
+                         crosses_zero=bool(lo < 0 < hi)))
+    return pd.DataFrame(rows)
+
+
+def wtp_vs_today(ok):
+    """Median WTP for each feature next to what Disney charges for it today."""
+    a, pp = CURRENT_PRICE[(0, 0)], CURRENT_PRICE[(0, 1)]
+    annual_off = pp * CURRENT_ANNUAL_DISCOUNT
+    rows = [("No ads", "wtp_noads", pp - a, f"Premium ${pp:.2f} vs Basic with ads ${a:.2f}"),
+            ("Hulu", "wtp_hulu", CURRENT_PRICE[(1, 0)] - a, "Disney+ & Hulu +$0.50 on both tiers"),
+            ("Annual commitment", "wtp_annual", -annual_off, f"annual = ${pp - annual_off:.2f}/mo, ${annual_off:.2f} off monthly")]
+    out = []
+    for feat, col, today, how in rows:
+        v = ok[col]
+        out.append(dict(feature=feat, median_wtp=v.median(), wtp_q25=v.quantile(0.25), wtp_q75=v.quantile(0.75),
+                        disney_today=today, gap=v.median() - today, how_disney_prices_it=how))
+    return pd.DataFrame(out)
+
+
 def block_a(st):
     ok, long, E = st.ok, st.long, st.E
     card_means = (long[long["rid"].isin(ok["rid"])].groupby(["hulu", "noads", "annual", "price"])["rating"]
@@ -93,7 +168,8 @@ def block_a(st):
                                 "revenue_per_100": E.per100(sq_revenue * (sq_choice == k))}
                                for k, v in [*sq_plans.items(), ("none", None)]])
     return dict(card_means=card_means, demand_by_price=demand, basic_partworths=basic, status_quo=status_quo,
-                price_curve=price_curve(ok))
+                price_curve=price_curve(ok), design=design_table(), sample=sample_table(st),
+                importance=importance_table(ok), ci=partworth_ci(ok), wtp_vs_today=wtp_vs_today(ok))
 
 
 # -----------------------------------------------------------------------------
@@ -133,6 +209,7 @@ def block_c(st):
     C["c3"], C["c3b"], C["c3_today"] = case3(E)                       # Hulu on the ad tier (room up to $21.99)
     C["c3_rp"] = hulu_reservation_prices(E, ok["rid"].to_numpy())  # each person's reservation price (ad plan)
     C["c3_premium"], _, _ = case3(E, base=P_PREM_NOW)                 # Hulu on premium: only +$0.50 fits under $21.99
+    C["c3_full"], C["c3_full_best"], C["c3_full_today"] = case3_full_menu(E)   # same lever, whole-menu revenue
     # Case 4: every price at once, compared with today's line-up
     C["jg"], C["jb"] = jg, jb = joint(E)
     C["hulu_placement"] = hulu_placement(jg)
@@ -228,3 +305,22 @@ def block_d(st, C):
     D["d4"], D["d4_price_importance"] = check_current_subscribers(ok, E)   # D4
     D["d5"] = threshold_sensitivity(st, C)                                 # D5
     return D
+
+
+# -----------------------------------------------------------------------------
+# Block S: Q4 scenarios (stable zones by bootstrap, three scenarios on one scorecard)
+# -----------------------------------------------------------------------------
+def block_s(st):
+    E, rid = st.E, st.ok["rid"].to_numpy()
+    S = {}
+    S["grid"] = g = sc.zone_grid(E)
+    S["zones"] = sc.zone_summary(E, g)
+    S["scenarios"] = scen = sc.build_scenarios(E, g)
+    S["scorecard"] = sc.scorecard(E, scen)
+    today = sc.today_menu()
+    S["moves"], S["people"] = {}, {}
+    for s_ in scen.itertuples():
+        if s_.scenario == "Today":
+            continue
+        S["people"][s_.scenario], S["moves"][s_.scenario] = sc.who_moves(E, today, sc.scenario_menu(s_), rid)
+    return S

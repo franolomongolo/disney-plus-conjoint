@@ -41,7 +41,7 @@ def price_curve(ok, curve, path=None):
     ax.legend(frameon=False, fontsize=8.5)
     ax.text(PRICE_LEVELS[-1], ax.get_ylim()[0] + 1, "grey = each respondent", ha="right", va="bottom",
             fontsize=7.5, color=MUTED)
-    fig.text(0.01, -0.02, f"Preliminary, n = {len(ok)}. Each grey line = one respondent's price part-worths at the 4 tested prices "
+    fig.text(0.01, -0.02, f"n = {len(ok)}. Each grey line = one respondent's price part-worths at the 4 tested prices "
              "(points vs \\$21.99, from their own regression), joined by straight lines; nothing is read outside \\$9.99-\\$21.99. "
              "Balanced design: each price is on 4 cards with the same mix of Hulu, ads and commitment, so the comparison is "
              "like for like. Blue = average, every respondent weighted equally.", ha="left", va="top", fontsize=7.5,
@@ -139,7 +139,7 @@ def sample_profile(pw, path=None):
     a2.set_title(f"Current plan, self-reported ({int(t2.to_numpy().sum())} answered)", loc="left", fontsize=9.5, color=INK)
     n_st = int((df["student"] == "Yes").sum())
     return _finish(fig, f"Mostly students ({n_st} of {len(df)}), and most don't have Disney+ today",
-                   f"Preliminary, n = {len(df)} usable responses; each cell = number of respondents. Status and plan are "
+                   f"n = {len(df)} usable responses; each cell = number of respondents. Status and plan are "
                    "self-reported; only the Disney+ & Hulu plans are plans the conjoint covers.", path)
 
 
@@ -167,7 +167,7 @@ def utilities_box(ok, path=None):
     ax.axhline(0, color=MUTED, lw=0.8)
     ax.set_ylabel("Rating points vs the base plan (1-100 scale)", color=INK, fontsize=9)
     return _finish(fig, "Price moves ratings most; no ads and Hulu add 10-15 points; annual adds nothing",
-                   f"Preliminary, n = {len(ok)}. Base plan: Disney+ only, with ads, monthly, \\$21.99. "
+                   f"n = {len(ok)}. Base plan: Disney+ only, with ads, monthly, \\$21.99. "
                    "Box = middle 50% of respondents, line = median, diamond = mean, dots = each respondent.", path)
 
 
@@ -179,7 +179,7 @@ def importance_box(ok, path=None):
     ax.set_ylim(0, 100)
     ax.set_ylabel("Importance (% of the person's decision)", color=INK, fontsize=9)
     return _finish(fig, "Price drives half of every decision; ads and Hulu about a fifth each",
-                   f"Preliminary, n = {len(ok)}. Importance = range of an attribute's part-worths ÷ sum of ranges, per person. "
+                   f"n = {len(ok)}. Importance = range of an attribute's part-worths ÷ sum of ranges, per person. "
                    "Box = middle 50%, line = median, diamond = mean, dots = each respondent.", path)
 
 
@@ -206,7 +206,7 @@ def demand_curves(demand, path=None):
     lo, hi = demand.iloc[0], demand.iloc[-1]
     return _finish(fig, f"Demand falls fast with price: Disney+ with ads goes from {lo['D+ only · ads']:.0%} at \\$9.99 "
                         f"to {hi['D+ only · ads']:.0%} at \\$21.99",
-                   f"Preliminary, n = {_n()}. Each plan on its own (no other plan on the menu), monthly; "
+                   f"n = {_n()}. Each plan on its own (no other plan on the menu), monthly; "
                    "\"would subscribe\" = rating ≥ 50. Steps because each respondent drops out at one price.", path)
 
 
@@ -235,7 +235,7 @@ def market_share_today(status_quo, path=None):
     ax.set_aspect("equal")
     top = PLAN_LABEL[order[0]]
     return _finish(fig, f"Today's line-up: {top} takes the most ({vals[0]:.0%}), just \\$0.50 above Basic",
-                   f"Preliminary, n = {_n()}. Simulated market share at today's Disney+ prices (Sept 2026); "
+                   f"n = {_n()}. Simulated market share at today's Disney+ prices (Sept 2026); "
                    f"revenue \\${rev:,.0f} per 100 respondents a year. 0%: {', '.join(zero) or 'none'}.", path)
 
 
@@ -281,7 +281,7 @@ def annual_revenue_by_discount(c2, path=None):
         title = (f"In today's line-up the annual discount moves revenue from \\${y.min():,.0f} to \\${y.max():,.0f}; "
                  f"best tested {100 * b.discount:.1f}".rstrip("0").rstrip(".") + "% off")
     return _finish(fig, title,
-                   f"Preliminary, n = {_n()}. Today's line-up at today's prices (Basic with ads \\$12.49, Premium \\$21.49, Disney+ & "
+                   f"n = {_n()}. Today's line-up at today's prices (Basic with ads \\$12.49, Premium \\$21.49, Disney+ & "
                    "Hulu +\\$0.50 on both tiers); only the annual price moves: \\$21.49 × (1 − discount). Annual pays 12 months; "
                    "monthly plans the months each person would watch. Price-first viewers are already on the \\$12.99 Disney+ & "
                    f"Hulu with ads, so the discount only moves {lo}-{hi} people.", path)
@@ -313,9 +313,9 @@ def hulu_demand_and_revenue(c3, path=None):
     a2.annotate(f"max: \\${b.revenue_per_100_month:,.0f}\n(bundle \\${b.bundle_price:.2f})", xy=(b.upcharge, b.revenue_per_100_month),
                 xytext=(b.upcharge - 4.2, b.revenue_per_100_month * 1.12), fontsize=8.5, color=INK,
                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
-    return _finish(fig, f"Today's +\\$0.50 for Hulu earns little: +\\${b.upcharge:.0f} would bring "
-                        f"{b.revenue_per_100_month / t.revenue_per_100_month:.0f}× more, paid by the {int(b.n_willing)} Hulu lovers",
-                   f"Preliminary, n = {_n()}. Reservation price = the most a person would pay for Hulu on top of Disney+ with ads "
+    return _finish(fig, f"Counting the add-on alone, Hulu would peak at +\\${b.upcharge:.0f}, paid by only "
+                        f"{int(b.n_willing)} people (the full menu says +\\$1.50-2)",
+                   f"n = {_n()}. Reservation price = the most a person would pay for Hulu on top of Disney+ with ads "
                    "at \\$12.49, read off their own price curve; the bundle stays ≤ \\$21.99 (top tested price). Revenue only, "
                    "Hulu add-on alone (case 4 weighs the rest of the menu).", path)
 
@@ -349,46 +349,58 @@ def ad_tier_switch(people, menus, path=None):
     n_down = int(((A != "none") & B.isin(_AD)).sum())
     m = menus.iloc[1]
     return _finish(fig, f"The ad plans win {n_new} new subscribers and pull {n_down} down from plans without ads",
-                   f"Preliminary, n = {len(A)}; each cell = number of respondents. Today's prices: Basic with ads "
+                   f"n = {len(A)}; each cell = number of respondents. Today's prices: Basic with ads "
                    f"\\${m.p_ads:.2f}, Disney+ & Hulu with ads \\${m.p_ads + m.hulu_upcharge:.2f}, Premium \\${m.p_premium:.2f} "
                    f"(\\${m.p_annual:.2f}/mo annual), Disney+ & Hulu no ads \\${m.p_premium + m.hulu_upcharge:.2f}. "
                    "Without the ad plans = the same line-up minus Basic with ads and Disney+ & Hulu with ads. "
                    "Outlined = people who end up on an ad plan.", path)
 
 
+SUB_C, ADS_C, TOT_C = "#257de0", "#f2a600", "#5a5a5a"   # subscription money, ad money, totals
+
+
 def ad_tier_waterfall(menus, gain, path=None):
-    """C1b. Where the ad plans' revenue comes from: without -> + new subscribers -> − movers pay less -> + their ads -> today."""
+    """C1b. Where the ad plans' revenue comes from, split into subscription and ad money for each group:
+    without -> acquired (subscription, ads) -> cannibalised (subscription lost, ads gained) -> today."""
+    from matplotlib.patches import Patch
     a, b = menus.revenue_per_100.iloc[0], menus.revenue_per_100.iloc[1]
-    steps = [("Without\nthe ad plans", a, "total"),
-             (f"{int(gain.n_acquired)} new\nsubscribers on\nad plans", gain.acquisition, "step"),
-             (f"{int(gain.n_cannibalized)} move to an\nad plan:\npay less", gain.price_lost, "step"),
-             ("ads shown\nto them", gain.ads_recovered, "step"),
-             ("Today's\nline-up", b, "total")]
-    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    na, nc = int(gain.n_acquired), int(gain.n_cannibalized)
+    steps = [("Without\nthe ad plans", a, "total", TOT_C),
+             ("Subscription", gain.acquisition_subscription, "step", SUB_C), ("Ads", gain.acquisition_ads, "step", ADS_C),
+             ("Subscription\n(pay less)", gain.price_lost, "step", SUB_C), ("Ads", gain.ads_recovered, "step", ADS_C),
+             ("Today's\nline-up", b, "total", TOT_C)]
+    fig, ax = plt.subplots(figsize=(8.8, 4.4))
     run = 0
-    for i, (lab, v, kind) in enumerate(steps):
+    for i, (lab, v, kind, col) in enumerate(steps):
         if kind == "total":
-            ax.bar(i, v, color=S1, width=0.6)
+            ax.bar(i, v, color=col, width=0.6)
             ax.text(i, v + b * 0.02, f"\\${v:,.0f}", ha="center", va="bottom", fontsize=9, color=INK)
             run = v
         else:
             lo, hi = sorted([run, run + v])
-            ax.bar(i, hi - lo, bottom=lo, color=S3 if v >= 0 else "#ec4647", width=0.6)
-            ax.text(i, hi + b * 0.02, f"{'+' if v >= 0 else '−'}\\${abs(v):,.0f}", ha="center", va="bottom",
-                    fontsize=9, color=INK)
+            ax.bar(i, hi - lo, bottom=lo, color=col, width=0.6)
+            ax.text(i, hi + b * 0.02, f"{'+' if v >= 0 else '−'}\\${abs(v):,.0f}", ha="center", va="bottom", fontsize=9, color=INK)
             ax.plot([i - 1 + 0.3, i - 0.3], [run, run], color=MUTED, lw=0.8)
             run += v
     ax.plot([len(steps) - 2 + 0.3, len(steps) - 1 - 0.3], [run, run], color=MUTED, lw=0.8)
-    ax.set_xticks(range(len(steps)), [s[0] for s in steps], fontsize=8.5)
+    top = b * 1.22
+    net_c = gain.price_lost + gain.ads_recovered
+    for (x0, x1), lab in (((1, 2), f"{na} acquired: +\\${gain.acquisition:,.0f}"),
+                          ((3, 4), f"{nc} cannibalised: {'+' if net_c >= 0 else '−'}\\${abs(net_c):,.0f}")):
+        ax.plot([x0 - 0.3, x0 - 0.3, x1 + 0.3, x1 + 0.3], [top * 0.95, top * 0.97, top * 0.97, top * 0.95], color=MUTED, lw=0.8)
+        ax.text((x0 + x1) / 2, top * 0.985, lab, ha="center", va="bottom", fontsize=9, color=INK)
+    ax.set_xticks(range(len(steps)), [s_[0] for s_ in steps], fontsize=8.5)
     ax.set_ylabel("Revenue per 100 respondents / year (\\$)", color=INK, fontsize=9)
-    ax.set_ylim(0, b * 1.15)
+    ax.set_ylim(0, top * 1.06)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.legend(handles=[Patch(color=SUB_C, label="subscription money"), Patch(color=ADS_C, label="ad money")],
+              frameon=False, fontsize=8.5, loc="upper left")
     _style(ax)
-    return _finish(fig, f"The ad plans add +\\${gain.delta:,.0f} per 100 a year: {int(gain.n_acquired)} new subscribers "
-                        f"more than make up for the {int(gain.n_cannibalized)} who move down",
-                   f"Preliminary, n = {_n()}. New subscribers = no plan without the ad plans, an ad plan with them. Pay less = what "
-                   "the people who move to an ad plan pay there minus what they paid on their plan without ads. Ads shown = "
-                   "ad revenue (\\$0.24 per viewing hour) from those who move, while they watch.", path)
+    return _finish(fig, f"The ad plans add +\\${gain.delta:,.0f} per 100 a year: the {na} new subscribers bring far more "
+                        f"than the {nc} who move down cost",
+                   f"n = {_n()}. Acquired = no plan without the ad plans, an ad plan with them. Cannibalised = would pay for a plan "
+                   "without ads, move to one with ads: they pay less in subscription, and their viewing earns ad money "
+                   "(\\$0.24 per viewing hour, while they watch).", path)
 
 
 def _slice(jg, jb, rows, cols, fixed):
@@ -455,7 +467,7 @@ def revenue_heatmaps(jg, jb, near_table, path=None, tol=0.05):
                  f"annual {jb.annual_discount:.0%} off, Hulu +\\${jb.bundle_upcharge:.0f}): darker = more revenue",
                  x=0.01, ha="left", fontsize=11, color=INK)
     fig.text(0.01, -0.02,
-             f"Preliminary, n = {_n()}. Each cell = one line-up from the case 4 grid (\\$1 steps, 5% discount steps), Hulu on "
+             f"n = {_n()}. Each cell = one line-up from the case 4 grid (\\$1 steps, 5% discount steps), Hulu on "
              f"{'both tiers' if jb.hulu_on_ads else 'premium only'}; value = revenue per 100 respondents a year in \\$k. "
              f"Star = best line-up (\\${jb.revenue:,.0f}); outlined = within 5%. Grey = not allowed (premium must cost "
              f"more than ads; plans stay within \\$9.99-\\$21.99). On a finer grid (\\$0.25, 2.5%) the line-ups within 5% "
@@ -495,7 +507,244 @@ def revenue_surface_3d(jg, jb, path=None):
     ax.view_init(elev=30, azim=-60)
     return _finish(fig, f"Appendix: revenue over the ad and premium prices; the peak is at ads \\${jb.p_ads:.2f}, "
                         f"premium \\${jb.p_premium:.2f}",
-                   f"Preliminary, n = {_n()}. Same line-ups as heatmap (a): annual {jb.annual_discount:.0%} off, Hulu "
+                   f"n = {_n()}. Same line-ups as heatmap (a): annual {jb.annual_discount:.0%} off, Hulu "
                    f"+\\${jb.bundle_upcharge:.0f} on {'both tiers' if jb.hulu_on_ads else 'premium'}. Star = best line-up. "
                    f"The surface joins the \\$1 grid points; with {_n()} people real revenue moves in steps between them "
                    "(exact values in the heatmap). Vertical axis does not start at 0.", path)
+
+
+# -----------------------------------------------------------------------------
+# Added 8 Dec 2026: importance headline, flow (Sankey) charts, Hulu on the full menu, Q4 zones and scenarios
+# -----------------------------------------------------------------------------
+GROUP_COLOR = {"acquired": "#00b894", "new subscriber": "#00b894", "cannibalised": "#f2a600", "switches": "#257de0",
+               "stays": "#cfcfcf", "leaves": "#ec4647", "no subscription either way": "#ececec"}
+SCEN_COLOR = {"A. Fine-tune": "#8a8a8a", "B. Annual lock-in": "#257de0", "C. Cheap ads": "#f47230"}
+_SHORT = {"Premium monthly": "Premium monthly", "Premium annual": "Premium annual", "Bundle monthly": "Disney+ & Hulu, no ads",
+          "Ads monthly": "Basic with ads", "Bundle with ads": "Disney+ & Hulu with ads", "none": "No subscription"}
+
+
+def importance_headline(imp, ok, path=None):
+    """A2 (headline). Mean importance per attribute as ordered horizontal bars, every person as a dot, the median as a
+    tick, and for how many people each attribute is the top one."""
+    from .blocks import ATTRIBUTES
+    col = dict(ATTRIBUTES)
+    fig, ax = plt.subplots(figsize=(8.6, 3.9))
+    rng = np.random.default_rng(0)
+    order = list(imp["attribute"])
+    for i, r in enumerate(imp.itertuples()):
+        y = len(order) - 1 - i
+        ax.barh(y, 100 * r.mean, height=0.56, color="#cfe0f7", zorder=1)
+        v = 100 * ok[col[r.attribute]].to_numpy()
+        ax.scatter(v, y + rng.uniform(-0.18, 0.18, len(v)), s=13, color=INK, alpha=0.5, linewidths=0, zorder=3)
+        ax.plot([100 * r.median] * 2, [y - 0.3, y + 0.3], color=S1, lw=2.2, zorder=4)
+        ax.text(100 * r.mean + 1, y + 0.33, f"{100 * r.mean:.0f}%", va="bottom", ha="left", fontsize=9.5, color=INK, weight="bold")
+        ax.text(101, y, f"top attribute for {r.n_top_attribute} of {len(ok)}", va="center", ha="left", fontsize=9, color=INK)
+    ax.set_yticks(range(len(order)), order[::-1], fontsize=10)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Importance (% of each person's decision)", color=INK, fontsize=9)
+    _style(ax, "x")
+    return _finish(fig, f"Price drives half of every decision: it is the top attribute for {int(imp.n_top_attribute.iloc[0])} "
+                        f"of {len(ok)} people",
+                   f"n = {len(ok)}. Importance = range of an attribute's part-worths ÷ sum of the four ranges, per person. "
+                   "Bar = mean, blue tick = median, dots = each respondent. Bootstrap 95% intervals of the means in the "
+                   "notebook table.", path)
+
+
+def _band(ax, x0, x1, y0a, y0b, y1a, y1b, color):
+    from matplotlib.patches import PathPatch
+    from matplotlib.path import Path as MPath
+    xm = (x0 + x1) / 2
+    verts = [(x0, y0a), (xm, y0a), (xm, y1a), (x1, y1a), (x1, y1b), (xm, y1b), (xm, y0b), (x0, y0b), (x0, y0a)]
+    codes = [MPath.MOVETO, MPath.CURVE4, MPath.CURVE4, MPath.CURVE4, MPath.LINETO, MPath.CURVE4, MPath.CURVE4,
+             MPath.CURVE4, MPath.CLOSEPOLY]
+    ax.add_patch(PathPatch(MPath(verts, codes), facecolor=color, edgecolor="white", lw=0.6, alpha=0.85))
+
+
+def flow_sankey(before, after, group, legend, left_title, right_title, title, note, path=None):
+    """Flow chart between two menus: one band per (plan before, plan after), width = people, colour = group
+    (e.g. acquired / cannibalised / stays). legend: {group: label with people and money}."""
+    import pandas as pd
+    from matplotlib.patches import Patch
+    before, after, group = map(np.asarray, (before, after, group))
+    L = [k for k in _ORDER if (before == k).any()]
+    R = [k for k in _ORDER if (after == k).any()]
+    gap, w = 0.7, 0.035
+    fig, ax = plt.subplots(figsize=(9.2, 6.6))
+
+    def tops(nodes, arr):
+        y, out = 0.0, {}
+        for k in nodes:
+            out[k] = y
+            y += (arr == k).sum() + gap
+        return out
+    ly, ry = tops(L, before), tops(R, after)
+    lcur, rcur = dict(ly), dict(ry)
+    pairs = pd.DataFrame({"b": before, "a": after, "g": group}).value_counts().reset_index(name="n")
+    pairs["bi"], pairs["ai"] = pairs.b.map(L.index), pairs.a.map(R.index)
+    right_slot = {}
+    for r in pairs.sort_values(["ai", "bi"]).itertuples():           # incoming order on the right
+        right_slot[(r.b, r.a, r.g)] = rcur[r.a]
+        rcur[r.a] += r.n
+    for r in pairs.sort_values(["bi", "ai"]).itertuples():
+        y0 = lcur[r.b]
+        y1 = right_slot[(r.b, r.a, r.g)]
+        _band(ax, w, 1 - w, y0, y0 + r.n, y1, y1 + r.n, GROUP_COLOR[r.g])
+        lcur[r.b] += r.n
+    for nodes, ys, arr, x, ha, dx in ((L, ly, before, 0, "right", -0.012), (R, ry, after, 1 - w, "left", w + 0.012)):
+        for k in nodes:
+            n = int((arr == k).sum())
+            ax.add_patch(plt.Rectangle((x, ys[k]), w, n, color="#5a5a5a"))
+            ax.text(x + dx, ys[k] + n / 2, f"{_SHORT[k]} · {n}", ha=ha, va="center", fontsize=8.8, color=INK)
+    H = max(ly[L[-1]] + (before == L[-1]).sum(), ry[R[-1]] + (after == R[-1]).sum())
+    ax.set_xlim(-0.42, 1.42)
+    ax.set_ylim(H + 0.5, -1.6)
+    ax.text(w / 2, -0.8, left_title, ha="center", fontsize=9.5, color=INK, weight="bold")
+    ax.text(1 - w / 2, -0.8, right_title, ha="center", fontsize=9.5, color=INK, weight="bold")
+    ax.axis("off")
+    ax.legend(handles=[Patch(color=GROUP_COLOR[g], label=lab) for g, lab in legend.items()], frameon=False, fontsize=8.5,
+              loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2)
+    return _finish(fig, title, note, path)
+
+
+def ad_tier_flow(people, gain, path=None):
+    """C1 (flow). Today's line-up without its ad plans -> today's line-up: who is acquired, cannibalised or stays."""
+    b, a = people["choice_without_ad_plans"].to_numpy(), people["choice_today"].to_numpy()
+    on_ads = np.isin(a, _AD)
+    grp = np.where(on_ads & (b == "none"), "acquired", np.where(on_ads, "cannibalised",
+                   np.where(b == "none", "no subscription either way", "stays")))
+    net_c = gain.price_lost + gain.ads_recovered
+    legend = {"acquired": f"acquired: {int(gain.n_acquired)} people, +\\${gain.acquisition:,.0f}",
+              "cannibalised": f"cannibalised: {int(gain.n_cannibalized)} people, {'+' if net_c >= 0 else '−'}\\${abs(net_c):,.0f}",
+              "stays": f"stay on their plan: {int(gain.n_stay)} people, \\$0",
+              "no subscription either way": f"no subscription either way: {int((grp == 'no subscription either way').sum())}"}
+    return flow_sankey(b, a, grp, legend, "Without the ad plans", "Today's line-up",
+                       f"The ad plans bring in {int(gain.n_acquired)} new subscribers and pull only {int(gain.n_cannibalized)} "
+                       f"down: +\\${gain.delta:,.0f} per 100 a year",
+                       f"n = {len(b)}; band width = people. Money = revenue per 100 respondents a year (subscription + ads at "
+                       "\\$0.24 per viewing hour). Today's prices in both menus; 'without' = the same line-up minus Basic with "
+                       "ads and Disney+ & Hulu with ads.", path)
+
+
+def scenario_flow(people, moves, scenario, path=None):
+    """Q4 (flow). Today's line-up -> a scenario: who joins, switches, stays (and pays more or less) or leaves."""
+    grp = np.where(people.plan_before == people.plan_after, np.where(people.plan_before == "none",
+                   "no subscription either way", "stays"),
+                   np.where(people.plan_before == "none", "new subscriber",
+                            np.where(people.plan_after == "none", "leaves", "switches")))
+    legend = {}
+    for g_, lab in (("new subscriber", "new subscribers"), ("switches", "switch plan"), ("stays", "stay (price changes)"),
+                    ("leaves", "leave"), ("no subscription either way", "no subscription either way")):
+        sel = grp == g_
+        if sel.any():
+            money = people.change[sel].sum() * 100 / len(people)
+            legend[g_] = f"{lab}: {int(sel.sum())} people" + ("" if g_ == "no subscription either way" else
+                                                               f", {'+' if money >= 0 else '−'}\\${abs(money):,.0f}")
+    total = people.change.sum() * 100 / len(people)
+    return flow_sankey(people.plan_before, people.plan_after, grp, legend, "Today's line-up", scenario,
+                       f"{scenario}: {'+' if total >= 0 else '−'}\\${abs(total):,.0f} per 100 a year vs today, "
+                       "and where it comes from",
+                       f"n = {len(people)}; band width = people. Money = change in revenue per 100 respondents a year "
+                       "(subscription + ads).", path)
+
+
+def hulu_full_menu(c3full, c3, path=None):
+    """C3 (full menu). The add-on revenue alone (case 3 cascade) next to the whole menu's yearly revenue,
+    as the Hulu upcharge on the ad plan rises."""
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.9), sharex=True)
+    a1.plot(c3.upcharge, c3.revenue_per_100_month, color=MUTED, lw=2, marker="o", ms=3)
+    a1.set_title("Add-on money only (cascade)", loc="left", fontsize=9.5, color=INK)
+    a1.set_ylabel("Hulu add-on revenue per 100 / month (\\$)", color=INK, fontsize=9)
+    b3 = c3.loc[c3.revenue_per_100_month.idxmax()]
+    a1.set_ylim(0, c3.revenue_per_100_month.max() * 1.2)
+    a1.annotate(f"peaks at +\\${b3.upcharge:.0f}\n({int(b3.n_willing)} pay)", xy=(b3.upcharge, b3.revenue_per_100_month),
+                xytext=(b3.upcharge - 1.5, b3.revenue_per_100_month * 0.45), fontsize=8.5, color=INK,
+                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    a2.plot(c3full.upcharge_on_ads, c3full.revenue_per_100, color=S1, lw=2, marker="o", ms=3)
+    a2.set_title("The whole menu (what Disney earns)", loc="left", fontsize=9.5, color=INK)
+    a2.set_ylabel("Revenue per 100 / year, all plans (\\$)", color=INK, fontsize=9)
+    bf, tf = c3full.loc[c3full.revenue_per_100.idxmax()], c3full[c3full.is_today].iloc[0]
+    a2.annotate(f"best +\\${bf.upcharge_on_ads:.2f}: \\${bf.revenue_per_100:,.0f}", xy=(bf.upcharge_on_ads, bf.revenue_per_100),
+                xytext=(bf.upcharge_on_ads + 1.2, bf.revenue_per_100 * 1.01), fontsize=8.5, color=INK,
+                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    a2.text(tf.upcharge_on_ads + 0.2, tf.revenue_per_100 * 0.965, f"today +\\$0.50: \\${tf.revenue_per_100:,.0f}", fontsize=8.5, color=INK)
+    a2.set_ylim(c3full.revenue_per_100.min() * 0.9, bf.revenue_per_100 * 1.06)
+    a2.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    for ax in (a1, a2):
+        ax.axvline(0.5, color=MUTED, lw=0.9, ls="--")
+        ax.set_xlabel("Hulu upcharge on the \\$12.49 ad plan (\\$)", color=INK, fontsize=9)
+        _style(ax)
+    return _finish(fig, f"On the whole menu, Hulu on the ad plan pays most at +\\${bf.upcharge_on_ads:.2f}; above +\\$2 "
+                        "people leave Disney+ and revenue falls",
+                   f"n = {_n()}. Left: case 3 cascade, upcharge × people still willing (ignores what the others do). Right: "
+                   "today's other prices, every person picks their best plan or none; the premium bundle stays at +\\$0.50 "
+                   "(premium \\$21.49 + \\$0.50 = \\$21.99, the top tested price). Dashed line = today.", path)
+
+
+def zone_map(grid, card, path=None):
+    """Q4. Every line-up on the zone grid: revenue (x) vs how often it is near the best across bootstrap resamples (y).
+    The two stable zones in colour, today and the three scenarios marked."""
+    from .scenarios import MIN_FREQ
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    lo = 8000
+    rest = grid[(grid.zone == "") & (grid.revenue_base >= lo)]
+    ax.scatter(rest.revenue_base, 100 * rest.share_near_best, s=5, color=GREY, alpha=0.5, linewidths=0, rasterized=True)
+    for z, c, lab in (("Z1", S1, "Z1 annual lock-in"), ("Z2", S2, "Z2 cheap ads")):
+        t = grid[grid.zone == z]
+        ax.scatter(t.revenue_base, 100 * t.share_near_best, s=26, color=c, linewidths=0, label=f"{lab} ({len(t)} line-ups)", zorder=3)
+    ax.axhline(100 * MIN_FREQ, color=MUTED, lw=0.8, ls="--")
+    ax.text(grid.revenue_base.max() + 200, 100 * MIN_FREQ - 0.8, "stable zone: near the best\nin ≥ 25% of resamples",
+            fontsize=8, color=MUTED, ha="right", va="top")
+    top = 100 * grid.share_near_best.max()
+    for r in card.itertuples():
+        if r.scenario in ("Today", "A. Fine-tune"):
+            ax.axvline(r.revenue_per_100, color=INK if r.scenario == "Today" else MUTED, lw=0.9, ls=":")
+            ax.text(r.revenue_per_100 - 40, top * 0.6, f"{r.scenario}: \\${r.revenue_per_100:,.0f}", ha="right", va="top", rotation=90,
+                    fontsize=8.5, color=INK)
+    for r in card[card.scenario.str.startswith(("B", "C"))].itertuples():
+        g = grid[(np.isclose(grid.p_ads, r.p_ads)) & (np.isclose(grid.p_premium, r.p_premium))
+                 & (np.isclose(grid.annual_discount, r.annual_discount))
+                 & (np.isclose(grid.p_premium + grid.hulu_upcharge, r.p_bundle_no_ads))].iloc[0]
+        ax.annotate(f"{r.scenario}\n\\${r.revenue_per_100:,.0f}", xy=(g.revenue_base, 100 * g.share_near_best),
+                    xytext=(g.revenue_base - 1500, 100 * g.share_near_best + (6 if r.scenario.startswith("B") else -2)), fontsize=8.5, color=INK, ha="right",
+                    arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    ax.set_ylim(0, top * 1.25)
+    ax.set_xlim(lo, grid.revenue_base.max() + 250)
+    ax.set_xlabel("Revenue per 100 respondents / year (\\$)", color=INK, fontsize=9)
+    ax.set_ylabel("Resamples where it is within 5% of the best (%)", color=INK, fontsize=9)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+    _style(ax)
+    return _finish(fig, "No single line-up wins often, but two zones stay near the best across resamples",
+                   f"n = {_n()}. Each dot = one line-up (\\$0.50 price steps, 5-point annual discount steps, Hulu on both tiers). "
+                   "1,000 bootstrap resamples of the respondents; in each, line-ups within 5% of that resample's best count as "
+                   "near the best. Z2 = ads at \\$9.99, the lowest tested price. Line-ups under \\$8,000 not shown.", path)
+
+
+def scenario_scorecard(card, path=None):
+    """Q4. Gain vs today of each scenario: base (bar), bootstrap middle 80% (line), and the same gain under each stress."""
+    from matplotlib.lines import Line2D
+    c = card[card.scenario != "Today"].reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(9, 3.9))
+    marks = [("gain_threshold_70", "D", "bar at 70 instead of 50"), ("gain_ads_0.12", "v", "ads worth \\$0.12 / h"),
+             ("gain_ads_0.45", "^", "ads worth \\$0.45 / h"), ("worst_neighbour_gain", "x", "worst one-step neighbour")]
+    for i, (_, r) in enumerate(c.iterrows()):
+        y = len(c) - 1 - i
+        ax.barh(y, r.gain_vs_today, height=0.5, color=SCEN_COLOR.get(r.scenario, S1), alpha=0.35)
+        ax.plot([r.gain_p10, r.gain_p90], [y, y], color=INK, lw=1.4)
+        ax.text(r.gain_vs_today, y + 0.3, f"+\\${r.gain_vs_today:,.0f} (+{r.gain_pct:.0%}) · beats today in "
+                f"{r.share_beats_today:.0%} of resamples", fontsize=8.5, color=INK, va="bottom",
+                ha="left" if r.gain_vs_today < 1500 else "right")
+        for col, m, _ in marks:
+            ax.scatter(r[col], y, marker=m, s=34, color=INK, zorder=4, linewidths=1.2)
+    ax.axvline(0, color=MUTED, lw=0.8)
+    ax.set_yticks(range(len(c)), list(c.scenario)[::-1], fontsize=9.5)
+    ax.set_xlabel("Gain vs today's line-up, revenue per 100 / year (\\$)", color=INK, fontsize=9)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.legend(handles=[Line2D([], [], color=INK, lw=1.4, label="bootstrap 10th-90th percentile")]
+              + [Line2D([], [], marker=m, ls="", color=INK, label=l) for _, m, l in marks],
+              frameon=False, fontsize=8, loc="lower right", ncol=1)
+    _style(ax, "x")
+    return _finish(fig, "B adds the most and keeps it under every stress; A is the safe floor; C leans on ad revenue",
+                   f"n = {_n()}. Bar = gain at base assumptions (bar 50, ads \\$0.24 per viewing hour). Every marker is the "
+                   "gain vs today's line-up under the same assumption. Worst neighbour = one \\$0.50 or 5-point step on one lever.",
+                   path)

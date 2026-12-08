@@ -2,7 +2,7 @@
 
 MKT 608 Pricing Analytics & Strategy (Prof. Krishna) · Michigan Ross · Group 9 · Fall 2026
 
-> **Status: preliminary.** About 20 survey responses so far. The method and code are final; the numbers will move as responses come in.
+> **Status: final data.** The survey is closed: 26 responses, 25 used. The recommendation is built as three scenarios tested against today's line-up ([notebook 08](notebooks/08_scenarios.ipynb)).
 
 ## The question
 
@@ -19,7 +19,8 @@ $$
 $$
 
    Months watching and weekly viewing hours come from the survey. Months paid = months watching on a monthly plan, 12 on the annual plan. Ad revenue per month = weekly viewing hours × 4.33 × \$0.24 per viewing hour (4 ad minutes × 2 ads × \$30 CPM / 1,000).
-4. **Search for the best prices**, first one decision at a time and then all prices together.
+4. **Search for the best prices**, first one decision at a time (Q1-Q3, at today's prices) and then all prices together.
+5. **Three scenarios instead of one lucky peak (Q4).** With 25 respondents one person moves revenue by \$400-600 per 100, so we bootstrap the respondents (1,000 resamples), keep the line-ups that stay near the best (two stable zones), and compare three scenarios with today's line-up on one scorecard: fine-tune, annual lock-in (zone Z1), cheap ads (zone Z2).
 
 ## The analysis in four blocks
 
@@ -33,8 +34,9 @@ First what customers value (A), then who they are (B), then the pricing decision
 | **C. Business cases** | Ad tier at today's prices: how many does it win, how many does it cannibalise? (supporting) | [03 Ad tier](notebooks/03_ad_tier.ipynb) |
 | | Annual plan: is today's 16.6% discount well set? (supporting) | [04 Annual](notebooks/04_annual.ipynb) |
 | | Hulu bundle: is today's +\$0.50 upcharge right? (reservation-price cascade; supporting) | [05 Bundle](notebooks/05_bundle.ipynb) |
-| | **Full line-up (the recommendation):** all prices at once vs today's line-up, Hulu only with premium or on both tiers, and does each segment pick its own plan? | [06 Full line-up](notebooks/06_full_lineup.ipynb) |
+| | Full line-up (the search): all prices at once, Hulu only with premium or on both tiers, how flat is the top? | [06 Full line-up](notebooks/06_full_lineup.ipynb) |
 | **D. Checks** | Is the data good, does the model predict, do the results hold? (D1–D5) | [07 Can we trust it?](notebooks/07_can_we_trust_it.ipynb) |
+| **Q4. Recommendation** | Stable zones (bootstrap) → three scenarios on one scorecard vs today → who moves, risks, proposed recommendation | [08 Scenarios](notebooks/08_scenarios.ipynb) |
 
 Each notebook starts with its business question, its formula and the assumptions it uses, so it can be read on its own. Outputs are saved in the notebooks, so GitHub shows the results without running anything.
 
@@ -55,7 +57,8 @@ The full method, with every equation, decision, assumption and known bias, is in
 │   ├── segments.py      segment = attribute with the highest importance, then one pooled regression per segment
 │   ├── cases.py         business cases 1–4 (cases 1-3 at today's prices; case 3 = Hulu reservation-price cascade; case 4 = exhaustive grid search, Hulu placement, vs today's line-up)
 │   ├── checks.py        checks D1–D4 (price sanity, annual consistency, holdout card, current subscribers); D5 lives in blocks.py
-│   ├── blocks.py        the four blocks as functions; the notebooks and the report call these
+│   ├── scenarios.py     Q4: zone grid + bootstrap, the three scenarios, scorecard, who moves
+│   ├── blocks.py        the blocks as functions (A-D, and S for the Q4 scenarios); the notebooks and the report call these
 │   ├── charts.py        charts for the deck (price curve → docs/figures/)
 │   └── report.py        full run → outputs/results.xlsx + outputs/summary.md
 ├── scripts/

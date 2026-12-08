@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from conjoint import block_c, load_study  # noqa: E402
+from conjoint import block_a, block_c, block_s, load_study  # noqa: E402
 from conjoint.cases import lineup, today_lineup  # noqa: E402
 from conjoint.config import DATA_FILE, PRICE_LEVELS, THRESHOLD  # noqa: E402
 
@@ -115,6 +115,58 @@ class TestEngineAndCases(unittest.TestCase):
 
     def test_case2_today_is_on_the_grid(self):
         self.assertEqual(int(self.C["c2"]["is_today"].sum()), 1)
+
+    def test_case1_split_adds_up(self):
+        """Waterfall bars: acquired subscription + acquired ads + subscription lost + ads gained = the gain."""
+        g = self.C["c1_gain"]
+        self.assertAlmostEqual(g.acquisition_subscription + g.acquisition_ads, g.acquisition, places=4)
+        self.assertAlmostEqual(g.acquisition_subscription + g.acquisition_ads + g.price_lost + g.ads_recovered, g.delta,
+                               places=4)
+
+    def test_case1_flow_groups_cover_everyone(self):
+        g, n = self.C["c1_gain"], self.E.n
+        p = self.C["c1_people"]
+        none_both = int(((p.choice_without_ad_plans == "none") & (p.choice_today == "none")).sum())
+        self.assertEqual(int(g.n_acquired + g.n_cannibalized + g.n_stay) + none_both, n)
+
+    def test_case3_full_menu_today_matches_today(self):
+        self.assertAlmostEqual(self.C["c3_full_today"].revenue_per_100, self.C["today_revenue"], places=6)
+
+
+class TestQ4Scenarios(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.st = load_study()
+        cls.S = block_s(cls.st)
+        cls.A = block_a(cls.st)
+
+    def test_today_row_matches_and_gains_are_vs_today(self):
+        card = self.S["scorecard"].set_index("scenario")
+        self.assertAlmostEqual(card.loc["Today", "gain_vs_today"], 0, places=6)
+        for s, r in card.iterrows():
+            self.assertAlmostEqual(r.revenue_per_100 - card.loc["Today", "revenue_per_100"], r.gain_vs_today, places=6)
+
+    def test_zone_lineups_are_near_the_best_often(self):
+        g = self.S["grid"]
+        z = g[g.zone != ""]
+        self.assertGreater(len(z), 0, "no stable zone found")
+        self.assertTrue((z.share_near_best >= 0.25).all())
+        self.assertTrue(set(z.zone) <= {"Z1", "Z2"})
+
+    def test_moves_add_up_to_the_gain(self):
+        card = self.S["scorecard"].set_index("scenario")
+        for k, m in self.S["moves"].items():
+            self.assertAlmostEqual(m.change_per_100.sum(), card.loc[k, "gain_vs_today"], places=4)
+            self.assertEqual(int(m.people.sum()), self.st.E.n)
+
+    def test_scenario_prices_stay_in_the_tested_range(self):
+        card = self.S["scorecard"]
+        for c in ("p_ads", "p_premium", "p_annual_month", "p_bundle_with_ads", "p_bundle_no_ads"):
+            self.assertTrue(card[c].between(min(PRICE_LEVELS) - 0.01, max(PRICE_LEVELS) + 0.01).all(), c)
+
+    def test_intervals_contain_the_estimate(self):
+        ci = self.A["ci"]
+        self.assertTrue(((ci.ci_low <= ci.estimate + TOL) & (ci.estimate <= ci.ci_high + TOL)).all())
 
 
 if __name__ == "__main__":

@@ -4,13 +4,18 @@
 """
 import pandas as pd
 
-from .blocks import block_a, block_b, block_c, block_d, load_study
+from .blocks import block_a, block_b, block_c, block_d, block_s, load_study
 from .config import (AD_MINUTES_PER_HOUR, AD_REV_PER_HOUR, ADS_PER_MINUTE, CPM, CURRENT_ANNUAL_DISCOUNT,
                      CURRENT_HULU_UPCHARGE, CURRENT_PRICE,
                      DATA_FILE, OUTPUTS,
                      STEP_CASE, STEP_JOINT, THRESHOLD, THRESHOLD_ALT, WTP_FROM)
 
 README = [
+    ("design", "Conjoint design: attributes, levels and the base case"),
+    ("sample", "Sample: responses, exclusions, fit, who answered"),
+    ("importance", "Block A: importance of each attribute (mean, median, quartiles) and for how many people it is the top one"),
+    ("partworth_ci", "Block A: 95% bootstrap intervals of mean part-worths and importances, and of median WTP"),
+    ("wtp_vs_today", "Block A: median WTP per feature next to what Disney charges for it today"),
     ("respondents", "One row per respondent: answers, part-worths (beta), WTP ($/mo, read off their price curve), importance, segment, flags"),
     ("basic_partworths", "Block A: mean / median / sd / share positive of each utility, importance and WTP"),
     ("price_curve", "Block A: average price curve (points vs $21.99) and what a point is worth in each price step"),
@@ -27,6 +32,7 @@ README = [
     ("case3_reservation_prices", "Block C case 3: each person's reservation price for Hulu on top of today's $12.49 ad plan"),
     ("case3_hulu_cascade", "Block C case 3: reservation-price cascade on today's ad plan: who pays each Hulu upcharge, revenue"),
     ("case3_premium_tier", "Block C case 3: the same on today's premium plan (only +$0.50 fits under the $21.99 ceiling)"),
+    ("case3_full_menu", "Block C case 3: whole-menu yearly revenue at today's other prices, per Hulu upcharge on the ad plan"),
     ("joint_top", "Block C case 4: top 25 line-ups (all prices + Hulu placement at once) with plan shares"),
     ("hulu_placement", "Block C case 4: best line-up with Hulu only on premium vs Hulu on premium and on ads"),
     ("joint_near_optimal", "Block C case 4: range of each lever among line-ups within 5% of the best, $1 grid and finer grid"),
@@ -44,6 +50,11 @@ README = [
     ("check_d4_price_importance", "Block D, D4: median price importance by stated reaction to +$2"),
     ("check_d5_threshold70", "Block D, D5: key results with the 'would subscribe' bar at 50 vs 70"),
     ("assumptions", "Every parameter not taken from the survey"),
+    ("q4_zones", "Q4: the two stable zones (near the best in >= 25% of 1,000 bootstrap resamples): ranges and stress results"),
+    ("q4_zone_grid", "Q4: every line-up on the $0.50 / 5-point grid with revenue under each stress and bootstrap scores (zone ones first)"),
+    ("q4_scenarios", "Q4: the three scenarios (A fine-tune, B annual lock-in, C cheap ads) and today: lever settings and logic"),
+    ("q4_scorecard", "Q4: same scorecard for each scenario vs today: revenue, plan shares, bootstrap, stress tests, neighbours, edges"),
+    ("q4_moves", "Q4: who moves from today's line-up to each scenario, grouped (from plan, to plan), with the revenue change"),
 ]
 
 
@@ -61,6 +72,18 @@ def assumptions_table():
                    "$214.99/yr vs 12 x $21.49", "$12.99 - $12.49 = $21.99 - $21.49", "grid resolution"]})
 
 
+def _q4_lines(card):
+    out = []
+    for _, r in card.iterrows():
+        line = (f"- {r.scenario}: ads ${r.p_ads:.2f} · premium ${r.p_premium:.2f} · annual -{r.annual_discount:.0%} "
+                f"(${r.p_annual_month:.2f}/mo) · D+ & Hulu with ads ${r.p_bundle_with_ads:.2f} -> ${r.revenue_per_100:,.0f}/yr per 100")
+        if r.scenario != "Today":
+            line += (f" ({r.gain_pct:+.0%}) · beats today in {r.share_beats_today:.0%} of resamples · gain with bar 70 "
+                     f"{r['gain_threshold_70']:+,.0f} · ads $0.12/h {r['gain_ads_0.12']:+,.0f} · ads $0.45/h {r['gain_ads_0.45']:+,.0f}")
+        out.append(line)
+    return out
+
+
 def main(path=DATA_FILE):
     OUTPUTS.mkdir(exist_ok=True)
     st = load_study(path)
@@ -68,10 +91,13 @@ def main(path=DATA_FILE):
     B = block_b(st)
     C = block_c(st)
     D = block_d(st, C)
+    S = block_s(st)
     pw = st.pw
 
     sheets = {
         "README": pd.DataFrame(README, columns=["sheet", "content"]),
+        "design": A["design"], "sample": A["sample"], "importance": A["importance"], "partworth_ci": A["ci"],
+        "wtp_vs_today": A["wtp_vs_today"],
         "respondents": pw.drop(columns=["hours_raw"]),
         # Block A
         "basic_partworths": A["basic_partworths"], "price_curve": A["price_curve"], "card_means": A["card_means"],
@@ -82,6 +108,7 @@ def main(path=DATA_FILE):
         "case1_today_menus": C["c1_menus"], "case1_today_gain": C["c1_gain"].rename("value").rename_axis("item").reset_index(),
         "case2_annual_grid": C["c2"], "case2_people": C["c2_people"],
         "case3_reservation_prices": C["c3_rp"], "case3_hulu_cascade": C["c3"], "case3_premium_tier": C["c3_premium"],
+        "case3_full_menu": C["c3_full"],
         "joint_top": C["jg"].head(25), "hulu_placement": C["hulu_placement"], "joint_near_optimal": pd.concat({"case4_grid": C["j_near"], "finer_grid": C["jfine_near"]}).reset_index(level=0).rename(columns={"level_0": "grid"}), "joint_finer_grid": C["jfine"].head(25), "revenue_stress_test": C["ad_stress"],
         "joint_vs_today": C["jvo"],
         "seg_x_case": C["seg_case"], "seg_x_plan": C["seg_plan"],
@@ -89,6 +116,11 @@ def main(path=DATA_FILE):
         "check_d1_price_sanity": D["d1"], "check_d1_people": D["d1_people"], "check_d2_annual": D["d2"],
         "check_d3_holdout": D["d3"], "check_d3_people": D["d3_people"], "check_d4_subscribers": D["d4"],
         "check_d4_price_importance": D["d4_price_importance"], "check_d5_threshold70": D["d5"], "assumptions": assumptions_table(),
+        # Q4 scenarios
+        "q4_zones": S["zones"],
+        "q4_zone_grid": S["grid"].sort_values(["zone", "share_near_best"], ascending=[False, False]).head(500),
+        "q4_scenarios": S["scenarios"], "q4_scorecard": S["scorecard"],
+        "q4_moves": pd.concat({k: v for k, v in S["moves"].items()}).reset_index(level=0).rename(columns={"level_0": "scenario"}),
     }
     assert [s for s, _ in README] == [s for s in sheets if s != "README"]
     with pd.ExcelWriter(OUTPUTS / "results.xlsx") as xw:
@@ -101,12 +133,12 @@ def main(path=DATA_FILE):
     flags = pw.loc[pw["flag"] != "ok", ["rid", "flag"]]
     d4, d5 = D["d4"], D["d5"].set_index("result")
     lines = [
-        "# Disney+ conjoint: run summary (preliminary)", "",
+        "# Disney+ conjoint: run summary", "",
         f"- Responses {len(pw)} · used {len(ok)} · cards {st.n_cards} · threshold {THRESHOLD} (check {THRESHOLD_ALT})",
         *[f"- {r.rid}: {r.flag}" for r in flags.itertuples()],
         f"- Median R² of individual regressions: {ok['r2'].median():.2f}", "",
         "## A. What customers value",
-        f"- Importance: price {ok['imp_Price'].mean():.0%} · ads {ok['imp_Ads'].mean():.0%} · "
+        f"- Importance: price {ok['imp_Price'].mean():.0%} (top attribute for {int(A['importance'].n_top_attribute.iloc[0])} of {len(ok)}) · ads {ok['imp_Ads'].mean():.0%} · "
         f"Hulu {ok['imp_Hulu'].mean():.0%} · commitment {ok['imp_Commitment'].mean():.0%}",
         f"- Median WTP: no ads ${ok['wtp_noads'].median():.2f} · Hulu ${ok['wtp_hulu'].median():.2f} · "
         f"annual ${ok['wtp_annual'].median():.2f} per month (read off each price curve from ${WTP_FROM})",
@@ -125,9 +157,14 @@ def main(path=DATA_FILE):
         f"+${c3t.upcharge:.2f} -> {int(c3t.n_willing)} pay, ${c3t.revenue_per_100_month:,.0f}/month per 100 · best "
         f"+${c3b.upcharge:.2f} -> {int(c3b.n_willing)} pay, ${c3b.revenue_per_100_month:,.0f} · premium tier: "
         f"+${p3.upcharge:.2f} (all that fits) -> {int(p3.n_willing)} pay",
+        f"- Case 3 on the whole menu: best Hulu upcharge on the ad plan +${C['c3_full_best'].upcharge_on_ads:.2f} -> "
+        f"${C['c3_full_best'].revenue_per_100:,.0f}/yr per 100 (today +${C['c3_full_today'].upcharge_on_ads:.2f}: "
+        f"${C['c3_full_today'].revenue_per_100:,.0f})",
         f"- Case 4 (joint): Hulu {'on premium and ads' if jb.hulu_on_ads else 'only on premium'} · ads ${jb.p_ads:.2f} · premium ${jb.p_premium:.2f} · annual -{jb.annual_discount:.0%} · "
         f"bundle +${jb.bundle_upcharge:.2f} -> ${jb.revenue:,.0f}/yr per 100 "
         f"(today's line-up: ${C['today_revenue']:,.0f})", "",
+        "## Q4. Three scenarios vs today (same scorecard)",
+        *_q4_lines(S["scorecard"]), "",
         "## D. Checks",
         f"- D1 price sanity: {D['d1'].share_monotone[0]:.0%} fall at every price step; flagged: {D['d1'].flagged[0] or 'none'}",
         f"- D2 annual (today's {CURRENT_ANNUAL_DISCOUNT:.1%} off): of people paying 1-3 months a year, {int(D['d2'].n_take_annual[0])} of {int(D['d2'].n[0])} "

@@ -5,7 +5,8 @@ Cases 1-3 start from TODAY'S Disney+ line-up and prices (config.toml [current_pr
   1. ad tier: in today's line-up, how many do the ad plans win, and how many do they pull down from plans without ads?
   2. annual: in today's line-up, is the annual discount well set, or would another discount bring in more?
   3. Hulu: reading each person's reservation price for Hulu, could the bundle upcharge be set better?
-Case 4 then optimises every price at once and is the only one that sets the recommended prices.
+Case 4 then searches every price at once; scenarios.py turns it into three scenarios (fine-tune, and the two
+stable zones found by bootstrap) that are compared with today's line-up on the same scorecard.
 """
 import numpy as np
 import pandas as pd
@@ -45,7 +46,8 @@ def case1(E, T=THRESHOLD):
         n_acquired=int(acq.sum()), n_cannibalized=int(can.sum()),
         **{f"n_cannibalized_from_{k.lower().replace(' ', '_')}": int((can & (ca == k)).sum()) for k in A},
         n_stay=int(((~on_ads) & (ca != "none")).sum()),
-        acquisition=E.per100(rb * acq), price_lost=E.per100((rb - ads_rev - ra) * can),
+        acquisition=E.per100(rb * acq), acquisition_subscription=E.per100((rb - ads_rev) * acq),
+        acquisition_ads=E.per100(ads_rev * acq), price_lost=E.per100((rb - ads_rev - ra) * can),
         ads_recovered=E.per100(ads_rev * can), delta=E.per100(rb - ra)))
     people = pd.DataFrame({"choice_without_ad_plans": ca, "choice_today": cb})
     return menus, gain, people
@@ -115,6 +117,25 @@ def case3(E, base=P_ADS_NOW, step=STEP_CASE):
                          revenue_per_100_month=100 * x * willing.mean()))
     g = pd.DataFrame(rows)
     return g, g.loc[g["revenue_per_100_month"].idxmax()], g.loc[g["is_today"]].iloc[0]
+
+
+def case3_full_menu(E, step=STEP_CASE, T=THRESHOLD):
+    """Case 3 on the whole menu: today's other prices, Hulu upcharge on the ad plan from $0 up to the $21.99 ceiling
+    (the premium bundle stays at today's +$0.50, all that fits under $21.99). Unlike the cascade, this counts what the
+    people who drop Hulu do next (stay on ads only, move to another plan, or leave) and reports yearly revenue.
+    Returns (grid, best row, today's row)."""
+    pa, pp, d, x0, _ = today_lineup()
+    rows = []
+    for x in sorted({*price_grid(0, PMAX - pa, step).tolist(), CURRENT_HULU_UPCHARGE}):
+        plans = lineup(pa, pp, d, x0, True)
+        plans["Bundle with ads"] = (1, 0, 0, round(pa + x, 2))
+        c = E.choose(plans, T)
+        rows.append(dict(upcharge_on_ads=x, is_today=bool(np.isclose(x, CURRENT_HULU_UPCHARGE)),
+                         bundle_with_ads_price=round(pa + x, 2), revenue_per_100=E.per100(E.revenue(c, plans)),
+                         n_subscribing=int((c != "none").sum()), n_bundle_with_ads=int((c == "Bundle with ads").sum()),
+                         n_ads_only=int((c == "Ads monthly").sum())))
+    g = pd.DataFrame(rows)
+    return g, g.loc[g["revenue_per_100"].idxmax()], g.loc[g["is_today"]].iloc[0]
 
 
 # CASE 4: full line-up, all prices at once

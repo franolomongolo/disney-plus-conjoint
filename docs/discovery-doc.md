@@ -1,6 +1,6 @@
 # Discovery doc: Disney+ conjoint analysis
 
-> **Status:** working draft (last updated 7 Dec 2026). The method is simplified and frozen; numbers are **preliminary** and will move as responses come in.
+> **Status:** working draft (last updated 7 Dec 2026). The method is simplified and frozen. Numbers in this doc are the **n = 19 snapshot**; the final data (26 responses, 25 used) and the Q4 scenarios are in `outputs/summary.md` and notebooks 00-08.
 > **Which numbers are current:** the latest run (7 Dec, **26 responses, 25 usable**) is in `outputs/summary.md` and `outputs/results.xlsx`, and the charts in `docs/figures/` are drawn from it. The result tables in §4-§7 below are still from the 6 Dec run (19 usable) and are refreshed with the final sample. **The recommended line-up did not change** between the two runs (ads \$11.99 · premium \$17.99 · annual −30% · Hulu +\$2 on both tiers); revenue per 100 is \$11,319 vs \$9,324 for today's line-up (+21%).
 > **Code:** `src/conjoint/` (one module per step), one notebook per block in `notebooks/`, every assumed number in `config.toml`. `python scripts/run_all.py` writes all tables to `outputs/results.xlsx`.
 > Plain-language version: [executive summary](executive-summary.md). Chart specs: [data visualization](data-visualization.md). Repo guide: [README](../README.md).
