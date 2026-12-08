@@ -523,31 +523,55 @@ _SHORT = {"Premium monthly": "Premium monthly", "Premium annual": "Premium annua
           "Ads monthly": "Basic with ads", "Bundle with ads": "Disney+ & Hulu with ads", "none": "No subscription"}
 
 
+IMP_COLOR = {"Price": "#257de0", "Ads": "#f2a600", "Hulu": "#00b894", "Commitment": "#ec4647"}
+
+
 def importance_headline(imp, ok, path=None):
-    """A2 (headline). Mean importance per attribute as ordered horizontal bars, every person as a dot, the median as a
-    tick, and for how many people each attribute is the top one."""
+    """A2 (headline). One 100% bar per respondent: how each person splits the decision between price, ads, Hulu and
+    commitment. People are grouped by the attribute that weighs most for them, price-first sorted by price weight."""
+    from matplotlib.patches import Patch
     from .blocks import ATTRIBUTES
-    col = dict(ATTRIBUTES)
-    fig, ax = plt.subplots(figsize=(8.6, 3.9))
-    rng = np.random.default_rng(0)
-    order = list(imp["attribute"])
-    for i, r in enumerate(imp.itertuples()):
-        y = len(order) - 1 - i
-        ax.barh(y, 100 * r.mean, height=0.56, color="#cfe0f7", zorder=1)
-        v = 100 * ok[col[r.attribute]].to_numpy()
-        ax.scatter(v, y + rng.uniform(-0.18, 0.18, len(v)), s=13, color=INK, alpha=0.5, linewidths=0, zorder=3)
-        ax.plot([100 * r.median] * 2, [y - 0.3, y + 0.3], color=S1, lw=2.2, zorder=4)
-        ax.text(100 * r.mean + 1, y + 0.33, f"{100 * r.mean:.0f}%", va="bottom", ha="left", fontsize=9.5, color=INK, weight="bold")
-        ax.text(101, y, f"top attribute for {r.n_top_attribute} of {len(ok)}", va="center", ha="left", fontsize=9, color=INK)
-    ax.set_yticks(range(len(order)), order[::-1], fontsize=10)
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("Importance (% of each person's decision)", color=INK, fontsize=9)
-    _style(ax, "x")
-    return _finish(fig, f"Price drives half of every decision: it is the top attribute for {int(imp.n_top_attribute.iloc[0])} "
-                        f"of {len(ok)} people",
-                   f"n = {len(ok)}. Importance = range of an attribute's part-worths ÷ sum of the four ranges, per person. "
-                   "Bar = mean, blue tick = median, dots = each respondent. Bootstrap 95% intervals of the means in the "
-                   "notebook table.", path)
+    names = [a for a, _ in ATTRIBUTES]
+    W = 100 * ok[[c for _, c in ATTRIBUTES]].to_numpy()
+    top = W.argmax(axis=1)
+    order = sorted(range(len(W)), key=lambda i: (top[i], -W[i, top[i]]))
+    W, top, rid = W[order], top[order], ok["rid"].to_numpy()[order]
+    mean = dict(zip(imp["attribute"], 100 * imp["mean"]))
+    fig, ax = plt.subplots(figsize=(9.2, 4.6))
+    x = np.arange(len(W))
+    bottom = np.zeros(len(W))
+    for k, a in enumerate(names):
+        ax.bar(x, W[:, k], bottom=bottom, width=0.86, color=IMP_COLOR[a], edgecolor="white", linewidth=1.0)
+        bottom += W[:, k]
+    ax.axhline(50, color=INK, lw=0.8, ls=(0, (3, 3)), zorder=5)
+    ax.text(len(W) - 0.3, 50, " half", ha="left", va="center", fontsize=8, color=INK, clip_on=False)
+    # brackets under the bars: who is in each group
+    y0 = -16
+    for k, a in enumerate(names):
+        idx = np.where(top == k)[0]
+        if not len(idx):
+            continue
+        x0, x1 = idx[0] - 0.4, idx[-1] + 0.4
+        ax.plot([x0, x0, x1, x1], [y0 + 3, y0, y0, y0 + 3], color=MUTED, lw=0.8, clip_on=False)
+        short = {"Commitment": "Commit."}.get(a, a)
+        lab = (f"{a} weighs most: {len(idx)} people" if len(idx) > 3 else
+               f"{a}: {len(idx)}" if len(idx) > 1 else f"{short}\n{len(idx)}")
+        # one-person groups sit side by side at the end: push their labels outwards so they don't overlap
+        xt, ha = ((x1, "right") if k < len(names) - 1 else (x0, "left")) if len(idx) == 1 else ((x0 + x1) / 2, "center")
+        ax.text(xt, y0 - 2, lab, ha=ha, va="top", fontsize=8.5, color=INK, linespacing=1.1)
+    ax.set_xticks(x, rid, fontsize=6.5, rotation=90)
+    ax.tick_params(axis="x", length=0, pad=2)
+    ax.set_ylim(0, 100)
+    ax.set_xlim(-0.6, len(W) - 0.4)
+    ax.set_ylabel("Share of each person's decision (%)", color=INK, fontsize=9)
+    ax.legend(handles=[Patch(color=IMP_COLOR[a], label=f"{a} (avg {mean[a]:.0f}%)") for a in names],
+              frameon=False, fontsize=8.5, ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
+    _style(ax, None)
+    return _finish(fig, f"Price is the biggest part of the decision for {int(imp.n_top_attribute.iloc[0])} of {len(ok)} "
+                        f"people, about half on average; a few care most about ads or Hulu",
+                   f"n = {len(ok)}. One bar per respondent. Importance = range of an attribute's part-worths ÷ sum of the four "
+                   "ranges. Grouped by the attribute that weighs most; the box plot of the same data is in the notebook "
+                   "appendix, bootstrap 95% intervals of the means in the notebook table.", path)
 
 
 def _band(ax, x0, x1, y0a, y0b, y1a, y1b, color):
