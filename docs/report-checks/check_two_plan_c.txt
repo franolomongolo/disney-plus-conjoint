@@ -1,0 +1,74 @@
+lineup          C repo (5 plans, annual at 0%)  C two plans, Hulu free to ignore, no annual  C two plans, Hulu forced, no annual  C two plans + annual at 0%, Hulu forced
+gain                                  1947.917                                      892.397                              -82.056                                  973.464
+pct                                      0.209                                        0.096                               -0.009                                    0.104
+subscribing                              0.880                                        0.840                                0.720                                    0.760
+beats                                    0.963                                        0.717                                0.454                                    0.813
+bar60                                 3221.482                                     2165.962                             1536.797                                 2592.317
+bar70                                 1893.744                                      838.224                             -217.296                                  838.224
+bar75                                 1816.382                                      760.862                              760.862                                  760.862
+bar80                                 2060.429                                     2060.429                             1745.846                                 1745.846
+ads_0.12                              1478.198                                      422.678                             -404.208                                  651.312
+ads_0.45                              2769.924                                     1714.404                              481.710                                 1537.230
+months_watched                        1801.397                                     1537.517                              563.064                                  826.944
+
+respondents with a negative Hulu part-worth: 7 of 25
+
+who moves, free:
+        plan_before       plan_after  people                                    rids  change_per_100            move
+0              none  Bundle with ads       3                           R02, R09, R25       1488.5616  new subscriber
+1              none      Ads monthly       3                           R01, R16, R26        974.4528  new subscriber
+2    Premium annual   Bundle monthly       1                                     R15        195.3600        switches
+3    Premium annual  Premium monthly       1                                     R19        195.3600        switches
+4   Premium monthly  Premium monthly       1                                     R24         24.0000           stays
+5              none             none       3                           R12, R14, R22          0.0000           stays
+6       Ads monthly      Ads monthly       1                                     R21        -60.0000           stays
+7    Bundle monthly  Bundle with ads       1                                     R07       -213.1776        switches
+8       Ads monthly  Bundle with ads       2                                R06, R11       -240.0000        switches
+9   Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -612.0000           stays
+10   Premium annual             none       1                                     R04       -860.1600          leaves
+
+who moves, forced:
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none  Bundle with ads       3                           R02, R09, R25       1488.5616  new subscriber
+1   Premium annual   Bundle monthly       2                                R15, R19        390.7200        switches
+2  Premium monthly   Bundle monthly       1                                     R24         24.0000        switches
+3             none             none       6            R01, R12, R14, R16, R22, R26          0.0000           stays
+4   Bundle monthly  Bundle with ads       1                                     R07       -213.1776        switches
+5      Ads monthly  Bundle with ads       3                           R06, R11, R21       -300.0000        switches
+6  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -612.0000           stays
+7   Premium annual             none       1                                     R04       -860.1600          leaves
+
+lineup          Stage 1: $9.99 ad plan with Hulu (free to ignore)  Stage 1: $9.99 ad plan, Hulu forced
+gain                                                     1337.837                              363.384
+pct                                                         0.143                                0.039
+subscribing                                                 0.880                                0.760
+beats                                                       0.879                                0.612
+bar60                                                    2806.762                             2177.597
+bar70                                                    1479.024                             1479.024
+bar75                                                    1597.022                             1597.022
+bar80                                                    2036.429                             1721.846
+ads_0.12                                                  868.118                               41.232
+ads_0.45                                                 2159.844                              927.150
+months_watched                                           1337.837                              363.384
+
+who moves, stage 1 free:
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none  Bundle with ads       3                           R02, R09, R25       1488.5616  new subscriber
+1             none      Ads monthly       3                           R01, R16, R26        974.4528  new subscriber
+2   Premium annual   Premium annual       3                           R04, R15, R19          0.0000           stays
+3  Premium monthly  Premium monthly       1                                     R24          0.0000           stays
+4             none             none       3                           R12, R14, R22          0.0000           stays
+5      Ads monthly      Ads monthly       1                                     R21        -60.0000           stays
+6   Bundle monthly  Bundle with ads       1                                     R07       -213.1776        switches
+7      Ads monthly  Bundle with ads       2                                R06, R11       -240.0000        switches
+8  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -612.0000           stays
+
+who moves, stage 1 forced:
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none  Bundle with ads       3                           R02, R09, R25       1488.5616  new subscriber
+1   Premium annual   Premium annual       3                           R04, R15, R19          0.0000           stays
+2  Premium monthly  Premium monthly       1                                     R24          0.0000           stays
+3             none             none       6            R01, R12, R14, R16, R22, R26          0.0000           stays
+4   Bundle monthly  Bundle with ads       1                                     R07       -213.1776        switches
+5      Ads monthly  Bundle with ads       3                           R06, R11, R21       -300.0000        switches
+6  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -612.0000           stays

@@ -1,0 +1,45 @@
+short_term_menu() = {'Ads monthly': (0, 0, 0, 11.99), 'Premium monthly': (0, 1, 0, 21.49), 'Premium annual': (0, 1, 1, 17.92), 'Bundle monthly': (1, 1, 0, 21.99), 'Bundle with ads': (1, 0, 0, 13.49)}
+                                                                       revenue      gain    pct  subscribing  beats     bar60     bar70     bar75     bar80  ads_0.12  ads_0.45  months_watched   lowest
+lineup                                                                                                                                                                                                  
+Short-term move as reported: $11.99, ad bundle $13.49 (Hulu +$1.50)  10090.728   767.165  0.082         0.68  0.924   759.165  1049.984    58.000    34.000   692.342   898.104         767.165   34.000
+Short-term, ad bundle held at $12.99 (Hulu +$1.00)                    9988.728   665.165  0.071         0.68  0.635   689.165   987.984     0.000     0.000   590.342   796.104         665.165    0.000
+Short-term, ad bundle $12.49 (Hulu +$0.50)                            9886.728   563.165  0.060         0.68  0.635   835.632   925.984   -58.000   715.165   488.342   694.104         563.165  -58.000
+$9.99 ad plan, Hulu free (C's ad tier)                               10661.400  1337.837  0.143         0.88  0.879  2806.762  1479.024  1597.022  2036.429   868.118  2159.844        1337.837  868.118
+$9.99 ad plan, Hulu +$0.50 (bundle $10.49)                           10494.818  1171.254  0.126         0.84  0.846  1765.488  1557.024  1325.264  2098.429   738.947  1927.792        1171.254  738.947
+$9.99 ad plan, Hulu +$1.00 (bundle $10.99)                           10642.818  1319.254  0.141         0.84  0.885  1867.488  1635.024  1387.264  2014.314   886.947  2075.792        1319.254  886.947
+$9.99 ad plan, Hulu +$1.50 (bundle $11.49)                            9514.838   191.275  0.021         0.76  0.577  1969.488  1287.149  1449.264  2072.314     6.298   514.986         191.275    6.298
+$9.99 ad plan, Hulu +$2.00 (bundle $11.99)                            9762.016   438.453  0.047         0.76  0.703  1114.797  1349.149  1511.264  2130.314   290.886   696.694         438.453  290.886
+$9.99 ad plan, Hulu +$3.00 (bundle held at $12.99)                    9950.016   626.453  0.067         0.76  0.819  1254.797  1473.149  1473.149  1473.149   478.886   884.694         626.453  478.886
+
+who moves, $9.99 ad plan, Hulu free (C's ad tier):
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none  Bundle with ads       3                           R02, R09, R25       1488.5616  new subscriber
+1             none      Ads monthly       3                           R01, R16, R26        974.4528  new subscriber
+2   Premium annual   Premium annual       3                           R04, R15, R19          0.0000           stays
+3  Premium monthly  Premium monthly       1                                     R24          0.0000           stays
+4             none             none       3                           R12, R14, R22          0.0000           stays
+5      Ads monthly      Ads monthly       1                                     R21        -60.0000           stays
+6   Bundle monthly  Bundle with ads       1                                     R07       -213.1776        switches
+7      Ads monthly  Bundle with ads       2                                R06, R11       -240.0000        switches
+8  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -612.0000           stays
+
+who moves, $9.99 ad plan, Hulu +$0.50 (bundle $10.49):
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none  Bundle with ads       2                                R02, R09       1207.9792  new subscriber
+1             none      Ads monthly       3                           R01, R16, R26        974.4528  new subscriber
+2   Premium annual   Premium annual       3                           R04, R15, R19          0.0000           stays
+3  Premium monthly  Premium monthly       1                                     R24          0.0000           stays
+4             none             none       4                      R12, R14, R22, R25          0.0000           stays
+5   Bundle monthly  Bundle with ads       1                                     R07       -201.1776        switches
+6      Ads monthly      Ads monthly       3                           R06, R11, R21       -300.0000           stays
+7  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -510.0000           stays
+
+who moves, $9.99 ad plan, Hulu +$1.50 (bundle $11.49):
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none      Ads monthly       3                           R01, R16, R26        974.4528  new subscriber
+1   Premium annual   Premium annual       3                           R04, R15, R19          0.0000           stays
+2  Premium monthly  Premium monthly       1                                     R24          0.0000           stays
+3             none             none       6            R02, R09, R12, R14, R22, R25          0.0000           stays
+4   Bundle monthly  Bundle with ads       1                                     R07       -177.1776        switches
+5      Ads monthly      Ads monthly       3                           R06, R11, R21       -300.0000           stays
+6  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23       -306.0000           stays

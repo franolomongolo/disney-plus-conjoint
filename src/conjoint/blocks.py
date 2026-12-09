@@ -225,7 +225,7 @@ def block_c(st):
         dict(version="today's line-up", hulu_on_ads=True, p_ads=tl[0], p_premium=tl[1], annual_discount=tl[2],
              bundle_upcharge=tl[3], revenue=C["today_revenue"],
              **{f"share_{k}": (C["today_choice"] == k).mean() for k in [*plans, "none"]}),
-        dict(version="recommended (joint optimum)", hulu_on_ads=bool(jb.hulu_on_ads), p_ads=jb.p_ads,
+        dict(version="joint optimum (case 4)", hulu_on_ads=bool(jb.hulu_on_ads), p_ads=jb.p_ads,
              p_premium=jb.p_premium, annual_discount=jb.annual_discount, bundle_upcharge=jb.bundle_upcharge,
              revenue=j_best_revenue, **{f"share_{k}": (C["j_choice"] == k).mean() for k in [*plans, "none"]})])
     C["ad_stress"] = ad_revenue_stress_test(st)

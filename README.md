@@ -2,7 +2,17 @@
 
 MKT 608 Pricing Analytics & Strategy (Prof. Krishna) · Michigan Ross · Group 9 · Fall 2026
 
-> **Status: final data.** The survey is closed: 26 responses, 25 used. The recommendation is built as three scenarios tested against today's line-up ([notebook 08](notebooks/08_scenarios.ipynb)).
+> **Status: final (9 Dec 2026).** The survey is closed: 26 responses, 25 used. This repository backs our final report; every number in it comes from the code here.
+
+## The recommendation
+
+Revenue per 100 respondents a year; today's line-up earns \$9,324 in the simulation.
+
+- **Now: the short-term move.** Ad plan \$12.49 → \$11.99 and Disney+ & Hulu with ads \$12.99 → \$13.49; Premium, the ad-free bundle and the annual plan unchanged. +\$767 (+8%), above today under every stress test, beats today in 92% of 1,000 resamples.
+- **2027, after a market test: one \$9.99 ad plan with Hulu included** ("C's ad tier"), replacing both ad plans; the rest of the menu unchanged. +\$1,338 (+14%), at least +\$868 under every stress test, beats today in 88% of resamples. Test \$8.99 / \$9.99 / \$10.99 first, because \$9.99 is the edge of the tested range.
+- **Not B. Annual lock-in** (+25% on paper): 88% of its gain comes from people who watch six months or less prepaying a year, and at bar 75 (one of the two bars that bracket the real 24% subscribing) it falls below today.
+
+Where each number comes from: scenarios A, B and C and the short-term move in [notebook 08](notebooks/08_scenarios.ipynb) and `outputs/summary.md`; C's ad tier, the Hulu-price and two-plan variants in [`scripts/report_checks/`](scripts/report_checks/), with their saved output in [`docs/report-checks/`](docs/report-checks/).
 
 ## The question
 
@@ -40,15 +50,14 @@ First what customers value (A), then who they are (B), then the pricing decision
 
 Each notebook starts with its business question, its formula and the assumptions it uses, so it can be read on its own. Outputs are saved in the notebooks, so GitHub shows the results without running anything.
 
-The full method, with every equation, decision, assumption and known bias, is in the [discovery doc](docs/discovery-doc.md). The plain-language version for the team is the [executive summary](docs/executive-summary.md). Both are markdown, so we keep iterating on them here.
+Every assumption is in `config.toml`, and each notebook states the equations and assumptions it uses.
 
 ## Repository map
 
 ```
 ├── config.toml          every number we assumed (ad revenue, today's prices, grids) in one place
 ├── data/                survey responses, anonymized
-├── docs/                discovery-doc.md (full method), executive-summary.md (plain language),
-│                        data-visualization.md (chart specs), figures/
+├── docs/                figures/ (charts), report-checks/ (saved output of scripts/report_checks/)
 ├── notebooks/           one notebook per block: the story, tables and charts
 ├── src/conjoint/        the analysis code; every number is computed here, once
 │   ├── load.py          read the survey export, parse the 16 cards
@@ -65,7 +74,9 @@ The full method, with every equation, decision, assumption and known bias, is in
 │   ├── anonymize_export.py      raw Google Forms export -> anonymised file in data/
 │   ├── run_all.py               full report in one command
 │   ├── execute_notebooks.py     re-run every notebook and save its outputs
-│   └── check_global_optimum.py  one-off exhaustive check of the case 4 optimum (~30 s)
+│   ├── check_global_optimum.py  one-off exhaustive check of the case 4 optimum (~30 s)
+│   └── report_checks/           extra line-ups in the final report (short-term move, C's ad tier,
+│                                Hulu price on the ad tier, two-plan C, new annual plans, Hulu dislike)
 └── tests/               test_regression.py: key results on a frozen copy of the data (tests/fixtures/) must not
                          change by accident · test_invariants.py: what must hold for any data
 ```
@@ -79,6 +90,7 @@ pip install -r requirements.txt
 python scripts/run_all.py              # full report (a few seconds)
 python scripts/execute_notebooks.py    # refresh the outputs stored in the notebooks
 python -m unittest discover tests      # check that the key results still match
+python scripts/report_checks/check_hulu_price_ad_tier.py   # e.g. C's ad tier and the short-term move
 ```
 
 **New survey responses:** save the raw export in `data/raw/` (git ignores it), run `python scripts/anonymize_export.py data/raw/<file>.csv data/<date>_responses.csv`, point `[data] responses` in `config.toml` to the new file, then run the three commands above. The regression test keeps passing (it uses frozen data); the invariant tests check the new data.

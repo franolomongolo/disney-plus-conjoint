@@ -1,0 +1,16 @@
+short-term menu: {'Ads monthly': (0, 0, 0, 11.99), 'Premium monthly': (0, 1, 0, 21.49), 'Premium annual': (0, 1, 1, 17.92), 'Bundle monthly': (1, 1, 0, 21.99), 'Bundle with ads': (1, 0, 0, 13.49)}
+revenue today 9,323.6  short-term 10,090.7  gain 767.2  pct 8.228%
+share subscribing today 0.64  short-term 0.68
+bootstrap: beats today 0.924 · ties 0.005 · p10 13.8 · p90 1,562.5
+stress threshold_70: gain 1,050.0
+stress ads_0.12: gain 692.3
+stress ads_0.45: gain 898.1
+       plan_before       plan_after  people                                    rids  change_per_100            move
+0             none      Ads monthly       1                                     R01        725.1648  new subscriber
+1  Bundle with ads  Bundle with ads       8  R03, R05, R08, R10, R13, R18, R20, R23        102.0000           stays
+2   Bundle monthly   Bundle monthly       1                                     R07          0.0000           stays
+3   Premium annual   Premium annual       3                           R04, R15, R19          0.0000           stays
+4  Premium monthly  Premium monthly       1                                     R24          0.0000           stays
+5             none             none       8  R02, R09, R12, R14, R16, R22, R25, R26          0.0000           stays
+6      Ads monthly      Ads monthly       3                           R06, R11, R21        -60.0000           stays
+plan shares short-term: {'none': 0.32, 'Bundle with ads': 0.32, 'Ads monthly': 0.16, 'Premium annual': 0.12, 'Bundle monthly': 0.04, 'Premium monthly': 0.04}

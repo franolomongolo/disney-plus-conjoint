@@ -38,7 +38,7 @@ README = [
     ("joint_near_optimal", "Block C case 4: range of each lever among line-ups within 5% of the best, $1 grid and finer grid"),
     ("joint_finer_grid", "Block C case 4: top 25 line-ups on a finer grid ($0.25, 2.5%) around the optimum"),
     ("revenue_stress_test", "Block C: case 1 and the joint optimum if an ad viewing hour is worth $0 / 0.12 / 0.24 / 0.45"),
-    ("joint_vs_today", "Block C case 4: recommended line-up vs today's line-up: prices, plan shares, revenue"),
+    ("joint_vs_today", "Block C case 4: joint optimum vs today's line-up: prices, plan shares, revenue"),
     ("seg_x_case", "Block C: who is acquired / downgrades (case 1), takes today's annual (case 2), pays the best Hulu upcharge (case 3)"),
     ("seg_x_plan", "Block C: share of each segment choosing each plan in the best line-up"),
     ("check_d1_price_sanity", "Block D, D1: share of people whose rating falls at every price step (flagged ones listed)"),
