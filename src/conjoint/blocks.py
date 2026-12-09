@@ -317,6 +317,9 @@ def block_s(st):
     S["zones"] = sc.zone_summary(E, g)
     S["scenarios"] = scen = sc.build_scenarios(E, g)
     S["scorecard"] = sc.scorecard(E, scen)
+    S["calibration"] = sc.calibration(E, scen)
+    S["real_share_subscribing"] = (st.ok["status"] == "Subscribe now").mean()
+    S["months_check"] = sc.months_watched_check(E, scen)
     today = sc.today_menu()
     S["moves"], S["people"] = {}, {}
     for s_ in scen.itertuples():

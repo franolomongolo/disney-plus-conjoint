@@ -159,6 +159,15 @@ class TestQ4Scenarios(unittest.TestCase):
             self.assertAlmostEqual(m.change_per_100.sum(), card.loc[k, "gain_vs_today"], places=4)
             self.assertEqual(int(m.people.sum()), self.st.E.n)
 
+    def test_extra_checks_match_the_scorecard(self):
+        card = self.S["scorecard"].set_index("scenario")
+        cal = self.S["calibration"].set_index("bar")
+        mc = self.S["months_check"].set_index("scenario")
+        for k in ("A. Fine-tune", "B. Annual lock-in", "C. Cheap ads"):
+            self.assertAlmostEqual(cal.loc[50, f"gain_{k}"], card.loc[k, "gain_vs_today"], places=4)
+            self.assertAlmostEqual(mc.loc[k, "gain_vs_today"], card.loc[k, "gain_vs_today"], places=4)
+        self.assertTrue(cal.share_subscribing_today.is_monotonic_decreasing)
+
     def test_scenario_prices_stay_in_the_tested_range(self):
         card = self.S["scorecard"]
         for c in ("p_ads", "p_premium", "p_annual_month", "p_bundle_with_ads", "p_bundle_no_ads"):

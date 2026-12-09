@@ -55,6 +55,8 @@ README = [
     ("q4_scenarios", "Q4: the three scenarios (A fine-tune, B annual lock-in, C cheap ads) and today: lever settings and logic"),
     ("q4_scorecard", "Q4: same scorecard for each scenario vs today: revenue, plan shares, bootstrap, stress tests, neighbours, edges"),
     ("q4_moves", "Q4: who moves from today's line-up to each scenario, grouped (from plan, to plan), with the revenue change"),
+    ("q4_calibration", "Q4: gain vs today at each 'would subscribe' bar (50-80), incl. the short-term move; compare share_subscribing_today with the real 24%"),
+    ("q4_months_check", "Q4: gain from people who watch 6 months or less, annual subscribers, and the gain if annual plans were paid only for months watched"),
 ]
 
 
@@ -121,6 +123,7 @@ def main(path=DATA_FILE):
         "q4_zone_grid": S["grid"].sort_values(["zone", "share_near_best"], ascending=[False, False]).head(500),
         "q4_scenarios": S["scenarios"], "q4_scorecard": S["scorecard"],
         "q4_moves": pd.concat({k: v for k, v in S["moves"].items()}).reset_index(level=0).rename(columns={"level_0": "scenario"}),
+        "q4_calibration": S["calibration"], "q4_months_check": S["months_check"],
     }
     assert [s for s, _ in README] == [s for s in sheets if s != "README"]
     with pd.ExcelWriter(OUTPUTS / "results.xlsx") as xw:

@@ -186,3 +186,60 @@ def who_moves(E, plans_from, plans_to, rid):
                              np.where(moves.plan_before == "none", "new subscriber",
                                       np.where(moves.plan_after == "none", "leaves", "switches")))
     return people, moves.sort_values("change_per_100", ascending=False).reset_index(drop=True)
+
+
+# -----------------------------------------------------------------------------
+# Extra checks: a bar calibrated to reality, and where the annual money comes from
+# -----------------------------------------------------------------------------
+CALIBRATION_BARS = (50, 60, 70, 75, 80)
+SHORT_TERM = "Short-term move"
+
+
+def short_term_menu():
+    """The no-regret short-term move: today's line-up with the ad plan at $11.99 and Hulu +$1.50 on the ad bundle only."""
+    _, pp, d, x, _ = today_lineup()
+    return menu(11.99, pp, d, 1.5, x)
+
+
+def _menus(scen):
+    out = {s.scenario: scenario_menu(s) for s in scen.itertuples() if s.scenario != "Today"}
+    out[SHORT_TERM] = short_term_menu()
+    return out
+
+
+def calibration(E, scen, bars=CALIBRATION_BARS):
+    """Gain vs today at each 'would subscribe' bar. The model's share subscribing today at each bar can be compared
+    with the real share in the sample (status 'Subscribe now'): the bar that matches reality is the calibrated one."""
+    today, rows = today_menu(), []
+    for T in bars:
+        rt, ct = revenue_vector(E, today, T)
+        row = dict(bar=T, share_subscribing_today=(ct != "none").mean())
+        for k, m in _menus(scen).items():
+            row[f"gain_{k}"] = E.per100(revenue_vector(E, m, T)[0]) - E.per100(rt)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _annual_paid_months_watched(E, c, plans, r):
+    r = r.copy()
+    i = c == "Premium annual"
+    r[i] = plans["Premium annual"][3] * E.M[i]
+    return r
+
+
+def months_watched_check(E, scen, short_stay=6):
+    """Where each scenario's gain comes from by months watched, and a sensitivity: the gain if annual subscribers paid
+    only the months they watch (applied to today and to the scenario alike). The base case keeps 12 months paid."""
+    today = today_menu()
+    rt, ct = revenue_vector(E, today)
+    rt2 = _annual_paid_months_watched(E, ct, today, rt)
+    short = E.M <= short_stay
+    rows = []
+    for k, m in _menus(scen).items():
+        r, c = revenue_vector(E, m)
+        ann = c == "Premium annual"
+        rows.append(dict(scenario=k, gain_vs_today=E.per100(r) - E.per100(rt),
+                         gain_from_short_stay=(r - rt)[short].sum() * 100 / E.n,
+                         annual_subscribers=int(ann.sum()), annual_subscribers_short_stay=int((ann & short).sum()),
+                         gain_if_annual_paid_months_watched=E.per100(_annual_paid_months_watched(E, c, m, r)) - E.per100(rt2)))
+    return pd.DataFrame(rows)
