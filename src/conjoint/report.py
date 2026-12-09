@@ -86,6 +86,20 @@ def _q4_lines(card):
     return out
 
 
+def _extra_lines(S):
+    cal, mc = S["calibration"], S["months_check"].set_index("scenario")
+    names = [c[5:] for c in cal.columns if c.startswith("gain_")]
+    out = [f"- Calibration (real share subscribing {S['real_share_subscribing']:.0%}): gain vs today by bar"]
+    for _, r in cal.iterrows():
+        out.append(f"  - bar {int(r.bar)} (model: {r.share_subscribing_today:.0%} subscribe today): "
+                   + " · ".join(f"{k} {r[f'gain_{k}']:+,.0f}" for k in names))
+    for k, r in mc.iterrows():
+        out.append(f"- {k}: {r.gain_from_short_stay:+,.0f} of {r.gain_vs_today:+,.0f} from people watching <= 6 months · "
+                   f"{int(r.annual_subscribers)} annual ({int(r.annual_subscribers_short_stay)} watch <= 6 months) · "
+                   f"if annual paid only months watched {r.gain_if_annual_paid_months_watched:+,.0f}")
+    return out
+
+
 def main(path=DATA_FILE):
     OUTPUTS.mkdir(exist_ok=True)
     st = load_study(path)
@@ -167,7 +181,8 @@ def main(path=DATA_FILE):
         f"bundle +${jb.bundle_upcharge:.2f} -> ${jb.revenue:,.0f}/yr per 100 "
         f"(today's line-up: ${C['today_revenue']:,.0f})", "",
         "## Q4. Three scenarios vs today (same scorecard)",
-        *_q4_lines(S["scorecard"]), "",
+        *_q4_lines(S["scorecard"]),
+        *_extra_lines(S), "",
         "## D. Checks",
         f"- D1 price sanity: {D['d1'].share_monotone[0]:.0%} fall at every price step; flagged: {D['d1'].flagged[0] or 'none'}",
         f"- D2 annual (today's {CURRENT_ANNUAL_DISCOUNT:.1%} off): of people paying 1-3 months a year, {int(D['d2'].n_take_annual[0])} of {int(D['d2'].n[0])} "
