@@ -51,7 +51,7 @@ def check_holdout(ok, long):
                              naive=train["rating"].mean()))   # benchmark: the person's average rating
     h = pd.DataFrame(rows)
     h["abs_err"], h["abs_err_naive"] = (h["predicted"] - h["actual"]).abs(), (h["naive"] - h["actual"]).abs()
-    h["same_side_of_50"] = (h["predicted"] >= THRESHOLD) == (h["actual"] >= THRESHOLD)
+    h["same_side_of_50"] = (h["predicted"].round(9) >= THRESHOLD) == (h["actual"] >= THRESHOLD)
     summ = pd.DataFrame([dict(predictions=len(h), mae_model=h["abs_err"].mean(), mae_naive=h["abs_err_naive"].mean(),
                               share_within_10pts=(h["abs_err"] <= 10).mean(),
                               share_same_side_of_50=h["same_side_of_50"].mean())])
@@ -90,9 +90,9 @@ def check_current_subscribers(ok, E, T=THRESHOLD):
         plan = _plan_of(r["current_plan"])
         if r["status"] != "Subscribe now" or plan is None:
             continue
-        keep = E.U(plan[0], plan[1], 0, min(CURRENT_PRICE[plan] + 2, PMAX))[i]
+        keep = round(E.U(plan[0], plan[1], 0, min(CURRENT_PRICE[plan] + 2, PMAX))[i], 9)
         down = _cheaper(plan)
-        cheaper = E.U(down[0], down[1], 0, CURRENT_PRICE[down])[i] if down else -np.inf
+        cheaper = round(E.U(down[0], down[1], 0, CURRENT_PRICE[down])[i], 9) if down else -np.inf
         pred = "cancel" if max(keep, cheaper) < T else ("cheaper plan" if cheaper > keep else "keep")
         s = str(r["price_up_reaction"]).lower()
         stated = "keep" if "keep" in s else "cheaper plan" if "switch" in s or "cheaper" in s else "cancel"

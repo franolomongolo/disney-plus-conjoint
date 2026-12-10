@@ -83,7 +83,7 @@ Every assumption is in `config.toml`, and each notebook states the equations and
 
 ## How to run it
 
-Requires Python 3.11 or newer.
+Requires Python 3.11 or newer. Results are identical on numpy 1.26 / pandas 2.3 and numpy 2.5 / pandas 3.1: predicted ratings are rounded to 9 decimals before the bar of 50 is applied, so float noise can't flip a rating that sits exactly at 50.
 
 ```bash
 pip install -r requirements.txt

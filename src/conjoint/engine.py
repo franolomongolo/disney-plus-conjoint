@@ -27,7 +27,9 @@ class Engine:
     def choose(self, plans, T=THRESHOLD):
         """plans: {name: (hulu, noads, annual, price)} -> chosen plan name per respondent ('none' if < T)."""
         names = list(plans)
-        Um = np.column_stack([self.U(*plans[p]) for p in names])
+        # Rounded so that float noise (which differs across numpy versions) can't flip a rating that is exactly
+        # at the bar of 50, or a tie between two plans: ties go to the first plan listed, on every machine.
+        Um = np.round(np.column_stack([self.U(*plans[p]) for p in names]), 9)
         out = np.array(names, dtype=object)[Um.argmax(axis=1)]
         out[Um.max(axis=1) < T] = "none"
         return out

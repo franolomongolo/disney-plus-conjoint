@@ -145,7 +145,7 @@ def block_a(st):
     ok, long, E = st.ok, st.long, st.E
     card_means = (long[long["rid"].isin(ok["rid"])].groupby(["hulu", "noads", "annual", "price"])["rating"]
                   .agg(["mean", "std", "count"]).reset_index().sort_values("mean", ascending=False))
-    demand = pd.DataFrame([{"price": p, **{plan_name(h, na): (E.U(h, na, 0, p) >= THRESHOLD).mean()
+    demand = pd.DataFrame([{"price": p, **{plan_name(h, na): (np.round(E.U(h, na, 0, p), 9) >= THRESHOLD).mean()
                                              for h in (0, 1) for na in (0, 1)}}
                            for p in price_grid(PMIN, PMAX, STEP_CASE)])
     basic_cols = ["a"] + TERMS + [c for c in ok.columns if c.startswith(("imp_", "wtp_"))
